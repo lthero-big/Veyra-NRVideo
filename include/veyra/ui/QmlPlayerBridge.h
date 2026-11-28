@@ -214,6 +214,10 @@ class QmlPlayerBridge : public QObject {
     // enabled, background, state: off|starting|connected|pin|recovering|failed|
     // nopair, message, keepaliveFps (-1 = not yet), pad, gyro, touch}
     Q_PROPERTY(QVariantMap ps5Control READ ps5Control NOTIFY ps5ControlChanged)
+    // PS5 stepless keyboard & mouse mapping (shared by PS5 Remote Play and capture-card PS5 control).
+    Q_PROPERTY(QVariantMap ps5Kbm READ ps5Kbm NOTIFY ps5KbmChanged)
+    Q_PROPERTY(bool ps5KbmCaptured READ ps5KbmCaptured NOTIFY ps5KbmChanged)
+    Q_PROPERTY(QVariantMap ps5KbmLive READ ps5KbmLive NOTIFY ps5KbmLiveChanged)
     // PC streaming (Moonlight / Sunshine): hosts, pairing, apps and stream settings live in
     // `moonlight` (null when the build has no Moonlight); capture state and the stats overlay here.
     Q_PROPERTY(QObject* moonlight READ moonlightModel CONSTANT)
@@ -873,6 +877,26 @@ public:
     // key: enabled | background (saved preferences ps5CaptureControl / ps5ControlBackground).
     Q_INVOKABLE void ps5ControlSet(const QString& key, const QVariant& value);
     Q_INVOKABLE void ps5ControlRestart();
+    // PS5 stepless keyboard & mouse mapping API (live-applied, persisted to preferences).
+    QVariantMap ps5Kbm() const;
+    bool ps5KbmCaptured() const;
+    QVariantMap ps5KbmLive() const;
+    Q_INVOKABLE bool ps5KbmSet(const QString& key, const QVariant& value);
+    Q_INVOKABLE bool ps5KbmApplyPreset(const QString& presetId);
+    Q_INVOKABLE bool ps5KbmResetDefaults();
+    Q_INVOKABLE bool ps5KbmSetBinding(const QString& actionId, int slot, int keyCode);
+    Q_INVOKABLE QString ps5KbmKeyName(int keyCode) const;
+    Q_INVOKABLE QString ps5KbmExportJson() const;
+    Q_INVOKABLE bool ps5KbmImportJson(const QString& json);
+    Q_INVOKABLE bool ps5KbmExportJsonDialog();
+    Q_INVOKABLE bool ps5KbmImportJsonDialog();
+    Q_INVOKABLE bool ps5KbmCapture(bool on);
+    Q_INVOKABLE bool ps5KbmToggleCapture();
+    Q_INVOKABLE void ps5KbmSetPreviewActive(bool active);
+    Q_INVOKABLE void ps5KbmFeedPreviewMove(double dx, double dy);
+    Q_INVOKABLE void ps5KbmFeedPreviewKey(int keyCode, bool down);
+    Q_INVOKABLE void ps5KbmFeedPreviewWheel(int delta);
+    Q_INVOKABLE QVariantList ps5KbmSampleCurve(int steps = 64) const;
     QString remotePlayHost() const;
     void setRemotePlayHost(const QString& value);
     QString remotePlayPin() const;
@@ -1542,6 +1566,8 @@ signals:
     void nodeAnchorsChanged();
     void ps5Changed();
     void ps5ControlChanged();
+    void ps5KbmChanged();
+    void ps5KbmLiveChanged();
     void moonlightUiChanged();
     void imageBatchChanged();
     void audioDevicesChanged();
@@ -1649,6 +1675,11 @@ private:
     void tickCapture();
     void tickPs5();
     void tickPs5Control(bool force = false);
+    void setupPs5Kbm();
+    void tickPs5Kbm();
+    bool ps5KbmCanCapture() const;
+    bool savePs5KbmConfig(bool immediate);
+    void flushPs5KbmSave();
     // restart: replace a running session (another pairing, or the user asked).
     void startPs5Control(bool restart);
     void stopPs5Control();

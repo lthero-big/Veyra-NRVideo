@@ -13,7 +13,8 @@ add_library(veyra_remoteplay_core STATIC
     "${VEYRA_ROOT}/src/remoteplay/AnnexB.cpp"
     "${VEYRA_ROOT}/src/remoteplay/Timeline.cpp"
     "${VEYRA_ROOT}/src/remoteplay/VideoIngress.cpp"
-    "${VEYRA_ROOT}/src/remoteplay/SessionInbox.cpp")
+    "${VEYRA_ROOT}/src/remoteplay/SessionInbox.cpp"
+    "${VEYRA_ROOT}/src/remoteplay/SteplessKbmMapper.cpp")
 target_include_directories(veyra_remoteplay_core PUBLIC "${VEYRA_ROOT}/include")
 target_compile_features(veyra_remoteplay_core PUBLIC cxx_std_20)
 set_target_properties(veyra_remoteplay_core PROPERTIES CXX_EXTENSIONS OFF)
@@ -34,6 +35,10 @@ add_executable(veyra_remoteplay_trigger_filter_tests "${VEYRA_ROOT}/tests/remote
 target_link_libraries(veyra_remoteplay_trigger_filter_tests PRIVATE veyra_remoteplay_core)
 add_test(NAME rp.trigger_filter COMMAND veyra_remoteplay_trigger_filter_tests)
 set_tests_properties(rp.trigger_filter PROPERTIES TIMEOUT 30 LABELS "offline-core")
+add_executable(veyra_remoteplay_kbm_tests "${VEYRA_ROOT}/tests/remoteplay/SteplessKbmMapperTests.cpp")
+target_link_libraries(veyra_remoteplay_kbm_tests PRIVATE veyra_remoteplay_core)
+add_test(NAME rp.stepless_kbm COMMAND veyra_remoteplay_kbm_tests)
+set_tests_properties(rp.stepless_kbm PROPERTIES TIMEOUT 30 LABELS "offline-core")
 # Deliberately no NVIDIA/FFmpeg/Win32 dependency in these tests. A pass here does
 # NOT establish native Chiaki compilation, video decoding, PS5 connection or latency.
 file(STRINGS "${VEYRA_ROOT}/tests/remoteplay/CoreTests.cpp" TEST_DECLS REGEX "^TEST\\([A-Za-z0-9_]+\\)")

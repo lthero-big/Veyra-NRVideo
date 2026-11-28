@@ -1,14 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #pragma once
-// Keyboard and mouse capture for a Moonlight session. While captured, the app window's keyboard
-// and mouse messages go to the host instead of the UI: the native event filter sees them before Qt
-// does. The mouse is read as raw relative movement, the cursor is hidden and kept inside the
-// window. Ctrl+Alt+Shift+Z releases the capture, +Q asks to end the session, +S toggles the stats.
-// Not captured: the Windows key, Alt+Tab and Ctrl+Alt+Del (the system keeps them; losing the focus
-// releases the capture and everything held on the host).
+// Reusable Win32 Raw Input keyboard and mouse capture for streaming sessions (Moonlight & PS5 KBM).
+// While captured, the app window's keyboard and mouse messages go to the active InputSink instead
+// of Qt: the native event filter sees them first. The mouse is read as raw relative movement
+// (WM_INPUT), the cursor is hidden and clipped inside the window. Ctrl+Alt+Shift+Z always releases
+// capture; an optional single-key toggle hotkey (e.g. F8 for PS5 KBM) can also release capture.
+// Not captured: the Windows key, Alt+Tab and Ctrl+Alt+Del (losing focus releases capture and resets input).
 #include <QAbstractNativeEventFilter>
 #include <QObject>
 #include <windows.h>
+
+#include <cstdint>
+#include <functional>
+#include <utility>
 
 #include "veyra/moonlight/InputRouter.h"
 
@@ -20,7 +24,14 @@ class MoonlightInputCapture final : public QObject, public QAbstractNativeEventF
     Q_OBJECT
 public:
     explicit MoonlightInputCapture(engine::EngineController& engine, QObject* parent = nullptr);
+    explicit MoonlightInputCapture(moonlight::InputSink* target, std::function<void()> onRelease = {}, QObject* parent = nullptr);
     ~MoonlightInputCapture() override;
+
+    // Retarget capture output to an arbitrary InputSink (nullptr restores default Moonlight engine target).
+    void setTarget(moonlight::InputSink* target, std::function<void()> onRelease = {});
+    // Optional single-key capture release hotkey (PC scan code + 0x100 extended bit; 0 disables).
+    void setToggleHotkey(uint32_t scanCodeWithExt) { toggleHotkey_ = scanCodeWithExt; }
+    uint32_t toggleHotkey() const { return toggleHotkey_; }
 
     void setWindow(HWND topLevel) { window_ = topLevel; }
     bool captured() const { return captured_; }
@@ -31,20 +42,25 @@ public:
 
 signals:
     void capturedChanged(bool captured);
-    void releaseRequested();   // Ctrl+Alt+Shift+Z was pressed (capture is already released)
-    void quitRequested();      // Ctrl+Alt+Shift+Q
-    void statsRequested();     // Ctrl+Alt+Shift+S
+    void releaseRequested();   // Ctrl+Alt+Shift+Z or toggle hotkey was pressed (capture is already released)
+    void quitRequested();      // Ctrl+Alt+Shift+Q (Moonlight engine target only)
+    void statsRequested();     // Ctrl+Alt+Shift+S (Moonlight engine target only)
 
 private:
+    void initFilter();
     void key(uint32_t virtualKey, uint32_t scanCode, bool extended, bool down) override;
     void mouseMove(int dx, int dy) override;
     void mouseButton(int button, bool down) override;
     void scroll(int delta, bool horizontal) override;
     void clipToWindow();
 
-    engine::EngineController& engine_;
+    engine::EngineController* engine_ = nullptr;
+    moonlight::InputSink* target_ = nullptr;
+    std::function<void()> onRelease_;
     moonlight::InputRouter router_;
     HWND window_ = nullptr;
+    uint32_t toggleHotkey_ = 0;
+    uint32_t swallowedToggleKey_ = 0;
     bool captured_ = false;
 };
 

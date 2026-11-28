@@ -253,6 +253,7 @@ jobs:
             veyra_remoteplay_feedback_wire_tests `
             veyra_remoteplay_udp_buffer_tests `
             veyra_remoteplay_trigger_filter_tests `
+            veyra_remoteplay_kbm_tests `
             veyra_remoteplay_profile_tests `
             veyra_remoteplay_boundary_tests `
             veyra_moonlight_protocol_tests
@@ -269,6 +270,7 @@ jobs:
           $env:PATH = "C:\v\installed\x64-windows\bin;C:\dovi\bin;$env:PATH"
           ctest --test-dir C:\b -R 'remoteplay-(feedback-wire|udp-buffer)' --output-on-failure --timeout 30
           & C:\b\veyra_remoteplay_trigger_filter_tests.exe
+          & C:\b\veyra_remoteplay_kbm_tests.exe
           & C:\b\veyra_remoteplay_profile_tests.exe
           & C:\b\veyra_remoteplay_boundary_tests.exe
           & C:\b\veyra_remoteplay_boundary_tests.exe --virtual
