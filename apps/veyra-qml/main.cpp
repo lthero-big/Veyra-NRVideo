@@ -659,7 +659,10 @@ static int runApplication(int argc, char** argv, QString& restartProgram, QStrin
         return 0; // An already-open UI isn't a managed launcher crash or rollback condition.
 
     struct CloseLog {
-        ~CloseLog() { Logger::instance().closeFile(); }
+        ~CloseLog() {
+            qInstallMessageHandler(nullptr);
+            Logger::instance().closeFile();
+        }
     } closeLog;
     // Bounded: earlier sessions move to veyra-qml.old.log once this file passes
     // 16 MB at start, and a session that alone reaches 64 MB (about five hours of
@@ -685,6 +688,21 @@ static int runApplication(int argc, char** argv, QString& restartProgram, QStrin
     g_crashDumpDirectory = logPath.parent_path().wstring();
     veyra::engine::EngineWatchdog::setDumpDirectory(g_crashDumpDirectory);
     SetUnhandledExceptionFilter(crashFilter);
+
+    // Install Qt's message handler before QApplication is constructed so early
+    // platform-plugin (QPA) warnings or qFatal aborts reach veyra-qml.log and
+    // flush before termination instead of vanishing silently in a WIN32 app.
+    qInstallMessageHandler([](QtMsgType type, const QMessageLogContext&, const QString& message) {
+        const std::string utf8 = message.toUtf8().toStdString();
+        if (type == QtWarningMsg || type == QtCriticalMsg || type == QtFatalMsg) {
+            veyra::log::error("qml", utf8);
+            if (type == QtCriticalMsg || type == QtFatalMsg) {
+                veyra::Logger::instance().flush();
+            }
+        } else {
+            veyra::log::info("qml", utf8);
+        }
+    });
 
     // Interface scale (设置 → 界面缩放) has to be fixed before Qt starts, so the
     // preference file is read here, from the same data directory the bridge uses.
@@ -887,17 +905,6 @@ static int runApplication(int argc, char** argv, QString& restartProgram, QStrin
         bridge.bringToFront();bridge.openNetworkAddress(url);
     });
     if (!updateProbe) playbackServer.listen(18765);
-
-    // Qt reports QML failures through its own message handler. Routing them to
-    // the log is the difference between "it did not load" and why.
-    qInstallMessageHandler([](QtMsgType type, const QMessageLogContext&, const QString& message) {
-        const std::string utf8 = message.toUtf8().toStdString();
-        if (type == QtWarningMsg || type == QtCriticalMsg || type == QtFatalMsg) {
-            veyra::log::error("qml", utf8);
-        } else {
-            veyra::log::info("qml", utf8);
-        }
-    });
 
     // Compiled QML goes to a cache folder of this build's own QML (see
     // QmlDiskCache.h): with Qt's shared folder, 2.1.3 extracted over 2.1.2 ran
@@ -1102,12 +1109,14 @@ static int runApplication(int argc, char** argv, QString& restartProgram, QStrin
 
     if (engine.rootObjects().isEmpty()) {
         veyra::log::error("qml", "no root object: the QML module failed to load");
+        veyra::Logger::instance().flush();
         return 1;
     }
 
     auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
     if (!window) {
         veyra::log::error("qml", "root object is not a window");
+        veyra::Logger::instance().flush();
         return 1;
     }
     if (testSize.isValid()) window->resize(testSize);

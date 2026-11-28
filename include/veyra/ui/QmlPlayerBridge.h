@@ -1432,6 +1432,7 @@ public:
     // Reopens the last capture session with the same device and format.
     Q_INVOKABLE void resumeCaptureSession();
     Q_INVOKABLE void openPs5Dialog();
+    Q_INVOKABLE void openPs5KbmDialog();
     Q_INVOKABLE void openScreenCaptureDialog();
     Q_INVOKABLE void openAudioDialog();
     Q_INVOKABLE void openSubtitleDialog();

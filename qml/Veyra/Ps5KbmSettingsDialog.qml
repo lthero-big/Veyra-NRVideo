@@ -265,7 +265,9 @@ DialogLayer {
         parent: kbmDialog
         objectName: "ps5-kbm-record-banner"
         visible: kbmDialog.recording
-        anchors.fill: parent
+        x: 0; y: 0
+        width: kbmDialog.width
+        height: kbmDialog.height
         radius: kbmDialog.radius
         z: 50
         color: Qt.rgba(0.05, 0.04, 0.09, 0.68)
@@ -297,7 +299,7 @@ DialogLayer {
             height: recordCol.implicitHeight + 36
             radius: 14
             color: Theme.dialog
-            border.width: 1.5
+            border.width: 2
             border.color: Theme.accent
 
             ColumnLayout {

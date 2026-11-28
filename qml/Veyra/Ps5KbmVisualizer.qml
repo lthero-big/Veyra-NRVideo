@@ -353,7 +353,7 @@ Rectangle {
                         text: "LS " + root.leftX.toFixed(2) + ", " + root.leftY.toFixed(2)
                         color: Theme.t3
                         font.family: Theme.fontMono
-                        font.pixelSize: 9.5
+                        font.pixelSize: 10
                     }
                 }
 
@@ -432,7 +432,7 @@ Rectangle {
                         text: "RS " + root.rightX.toFixed(2) + ", " + root.rightY.toFixed(2)
                         color: Theme.t2
                         font.family: Theme.fontMono
-                        font.pixelSize: 9.5
+                        font.pixelSize: 10
                     }
                 }
 
@@ -500,7 +500,7 @@ Rectangle {
                             text: modelData.label
                             color: active ? Theme.accentInk : Theme.t3
                             font.family: Theme.fontMono
-                            font.pixelSize: 9.5
+                            font.pixelSize: 10
                             font.weight: active ? Font.DemiBold : Font.Normal
                             font.variableAxes: active ? Theme.axesDemiBold : ({})
                         }
@@ -516,7 +516,7 @@ Rectangle {
                   : qsTr("鼠标移入上方圆盘可即时预览摇杆，点击圆盘后可叠加键盘离线试手感")
             color: previewInput.activeFocus ? Theme.ok : Theme.t3
             font.family: Theme.fontUi
-            font.pixelSize: 10.5
+            font.pixelSize: 11
             elide: Text.ElideRight
         }
     }
