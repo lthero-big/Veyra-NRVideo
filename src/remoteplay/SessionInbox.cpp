@@ -16,7 +16,8 @@ struct SessionInbox::Shared {
     struct Sample {HostTime time;double value;};
     std::deque<Sample> received,decoded,decodeTimes,ingressWait;
     static void add(std::deque<Sample>& q,HostTime now,double value){
-        while(!q.empty()&&(q.size()>=4096||q.front().time<=now-10000000))q.pop_front();q.push_back({now,value});
+        while(!q.empty()&&(q.size()>=4096||q.front().time<=now-10000000))q.pop_front();
+        q.push_back({now,value});
     }
     bool current(Generation g){if(!accepting||g!=generation){++stale;return false;}return true;}
 };
@@ -46,7 +47,10 @@ std::optional<PcmBlock> SessionInbox::tryAudio(){auto& s=*shared_;std::lock_guar
 bool SessionInbox::takeIdrRequest(HostTime now){auto& s=*shared_;std::lock_guard l(s.mutex);return s.accepting&&s.video.takeIdrRequest(now);}
 void SessionInbox::decodeFailed(Generation g){auto& s=*shared_;std::lock_guard l(s.mutex);if(s.accepting&&s.generation==g)s.video.requireKeyframe();}
 SessionInbox::Snapshot SessionInbox::snapshot()const{
-    auto& s=*shared_;std::lock_guard l(s.mutex);Snapshot result{s.generation,s.state,s.origin,s.stale,s.error,s.video.stats(),s.audio.stats()};
+    auto& s=*shared_;std::lock_guard l(s.mutex);
+    Snapshot result{};
+    result.generation=s.generation;result.state=s.state;result.commonOrigin100ns=s.origin;
+    result.staleCallbacks=s.stale;result.errorCode=s.error;result.video=s.video.stats();result.audio=s.audio.stats();
     const auto now=monotonic100ns();result.lastVideo100ns=s.lastVideo;result.lastAudio100ns=s.lastAudio;
     result.decodeStarted100ns=s.decodeStart;result.lastDecoded100ns=s.lastDecoded;
     result.decodedFrames=s.decodedFrames;result.receivedBytes=s.receivedBytes;result.framesLost=s.framesLost;result.referenceRecoveryEvents=s.referenceRecoveryEvents;
@@ -57,7 +61,9 @@ SessionInbox::Snapshot SessionInbox::snapshot()const{
     for(const auto& v:s.decoded)if(v.time>now-10000000)++result.decodedFps;
     auto aggregate=[&](const auto& q,std::optional<double>& mean,std::optional<double>* p95){
         std::vector<double> values;double sum=0;for(const auto& v:q)if(v.time>now-10000000){values.push_back(v.value);sum+=v.value;}
-        if(values.empty())return;mean=sum/values.size();if(p95){std::sort(values.begin(),values.end());*p95=values[(values.size()*95+99)/100-1];}
+        if(values.empty())return;
+        mean=sum/static_cast<double>(values.size());
+        if(p95){std::sort(values.begin(),values.end());*p95=values[(values.size()*95+99)/100-1];}
     };
     aggregate(s.decodeTimes,result.decodeMeanMs,&result.decodeP95Ms);aggregate(s.ingressWait,result.ingressWaitMeanMs,nullptr);return result;
 }

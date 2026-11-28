@@ -30,6 +30,10 @@ else()
 endif()
 add_executable(veyra_remoteplay_core_tests "${VEYRA_ROOT}/tests/remoteplay/CoreTests.cpp")
 target_link_libraries(veyra_remoteplay_core_tests PRIVATE veyra_remoteplay_core)
+add_executable(veyra_remoteplay_trigger_filter_tests "${VEYRA_ROOT}/tests/remoteplay/TriggerFilterTests.cpp")
+target_link_libraries(veyra_remoteplay_trigger_filter_tests PRIVATE veyra_remoteplay_core)
+add_test(NAME rp.trigger_filter COMMAND veyra_remoteplay_trigger_filter_tests)
+set_tests_properties(rp.trigger_filter PROPERTIES TIMEOUT 30 LABELS "offline-core")
 # Deliberately no NVIDIA/FFmpeg/Win32 dependency in these tests. A pass here does
 # NOT establish native Chiaki compilation, video decoding, PS5 connection or latency.
 file(STRINGS "${VEYRA_ROOT}/tests/remoteplay/CoreTests.cpp" TEST_DECLS REGEX "^TEST\\([A-Za-z0-9_]+\\)")
