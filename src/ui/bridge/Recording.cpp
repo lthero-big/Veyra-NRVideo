@@ -239,6 +239,7 @@ void QmlPlayerBridge::quit() {
 
 void QmlPlayerBridge::openCaptureDialog() { emit navigate(QStringLiteral("capture")); }
 void QmlPlayerBridge::openPs5Dialog() { emit navigate(QStringLiteral("ps5")); }
+void QmlPlayerBridge::openPs5KbmDialog() { emit navigate(QStringLiteral("ps5-kbm")); }
 void QmlPlayerBridge::openScreenCaptureDialog() { emit navigate(QStringLiteral("screen")); }
 void QmlPlayerBridge::openAudioDialog() { emit navigate(QStringLiteral("audio")); }
 void QmlPlayerBridge::openSubtitleDialog() { emit navigate(QStringLiteral("subtitle")); }

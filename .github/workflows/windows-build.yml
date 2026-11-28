@@ -94,6 +94,32 @@ jobs:
           & C:\protoc\bin\protoc.exe --version
           'C:\protoc\bin' >> $env:GITHUB_PATH
 
+      - name: Restore external CUDA driver headers (nvidia-cuda-runtime-cu12)
+        id: cuda-headers-cache
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: C:\cuda-headers
+          key: cuda-headers-cu12-v1
+
+      - name: Install external CUDA driver headers for native NVIDIA VFG / VFX SR
+        run: |
+          $cudaHeader = 'C:\cuda-headers\nvidia\cuda_runtime\include\cuda.h'
+          if (-not (Test-Path -LiteralPath $cudaHeader -PathType Leaf)) {
+            New-Item -ItemType Directory -Force C:\cuda-headers | Out-Null
+            & $env:VEYRA_PYTHON_EXE -m pip install --disable-pip-version-check --no-deps --target C:\cuda-headers nvidia-cuda-runtime-cu12
+          }
+          if (-not (Test-Path -LiteralPath $cudaHeader -PathType Leaf)) {
+            throw "External CUDA driver header missing after install: $cudaHeader"
+          }
+          Write-Host "Verified external CUDA driver header (compile-time only, never packaged): $cudaHeader"
+
+      - name: Save external CUDA driver headers
+        if: steps.cuda-headers-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: C:\cuda-headers
+          key: cuda-headers-cu12-v1
+
       - name: Install Qt ${{ env.QT_VERSION }}
         uses: jurplel/install-qt-action@d325aaf2a8baeeda41ad0b5d39f84a6af9bcf005 # v4.3.0
         with:
@@ -227,6 +253,7 @@ jobs:
             "-DVEYRA_RP_CHIAKI_VERIFY_DIR=$chiakiClean" `
             "-DVEYRA_MOONLIGHT_SOURCE_DIR=$moonlightSrc" `
             "-DVEYRA_DLSS_SDK_ROOT=$dlssRoot" `
+            -DVEYRA_CUDA_DRIVER_INCLUDE_DIR=C:/cuda-headers/nvidia/cuda_runtime/include `
             -DVEYRA_FFMPEG_ROOT=C:/v/installed/x64-windows `
             -DVEYRA_LIBASS_ROOT=C:/v/installed/x64-windows-static `
             -DVEYRA_LIBDOVI_ROOT=C:/dovi `
@@ -239,10 +266,21 @@ jobs:
             "-DCMAKE_PREFIX_PATH=C:/v/installed/x64-windows-static;$qtRoot"
 
           $cache = Get-Content -LiteralPath C:\b\CMakeCache.txt -Raw
-          foreach ($entry in @('VEYRA_ENABLE_REMOTEPLAY:BOOL=ON', 'VEYRA_ENABLE_MOONLIGHT:BOOL=ON')) {
+          foreach ($entry in @(
+            'VEYRA_ENABLE_REMOTEPLAY:BOOL=ON',
+            'VEYRA_ENABLE_MOONLIGHT:BOOL=ON',
+            'VEYRA_CUDA_DRIVER_INCLUDE_DIR:PATH=C:/cuda-headers/nvidia/cuda_runtime/include'
+          )) {
             if (-not $cache.Contains($entry)) { throw "CMakeCache missing $entry" }
           }
-          Write-Host 'Verified CMakeCache: VEYRA_ENABLE_REMOTEPLAY=ON and VEYRA_ENABLE_MOONLIGHT=ON'
+          if (-not (Test-Path -LiteralPath 'C:\cuda-headers\nvidia\cuda_runtime\include\cuda.h' -PathType Leaf)) {
+            throw 'cuda.h missing at configured VEYRA_CUDA_DRIVER_INCLUDE_DIR'
+          }
+          $ninja = Get-Content -LiteralPath C:\b\build.ninja -Raw
+          if (-not $ninja.Contains('-DVEYRA_HAVE_CUDA_DRIVER_HEADERS=1')) {
+            throw 'build.ninja missing -DVEYRA_HAVE_CUDA_DRIVER_HEADERS=1 for veyra_pipeline (VFG/VFX SR would be disabled)'
+          }
+          Write-Host 'Verified CMakeCache & build.ninja: VEYRA_ENABLE_REMOTEPLAY=ON, VEYRA_ENABLE_MOONLIGHT=ON, VEYRA_HAVE_CUDA_DRIVER_HEADERS=1'
 
       - name: Build veyra_qml_ui, chiaki-lib, virtual camera, shaders and tests
         run: |
@@ -256,7 +294,8 @@ jobs:
             veyra_remoteplay_kbm_tests `
             veyra_remoteplay_profile_tests `
             veyra_remoteplay_boundary_tests `
-            veyra_moonlight_protocol_tests
+            veyra_moonlight_protocol_tests `
+            veyra_vfg_ampere_tests
 
           $chiakiLibs = Get-ChildItem C:\b\chiaki -Recurse -Filter '*chiaki*.lib'
           if (-not $chiakiLibs) { throw 'chiaki-lib static library artifact not found in build tree' }
@@ -277,6 +316,7 @@ jobs:
           & C:\b\veyra_remoteplay_boundary_tests.exe --follow
           & C:\b\veyra_remoteplay_boundary_tests.exe --control-stress
           & C:\b\veyra_moonlight_protocol_tests.exe
+          & C:\b\veyra_vfg_ampere_tests.exe
 
       - name: Test official GPU runtime merge scripts
         run: |
@@ -357,7 +397,7 @@ jobs:
           [ordered]@{
             commit = $env:GITHUB_SHA; runId = $env:GITHUB_RUN_ID; runner = "$env:ImageOS $env:ImageVersion"
             msvc = $env:VCToolsVersion; windowsSdk = $env:WindowsSDKVersion; qt = $env:QT_VERSION
-            features = [ordered]@{ remotePlay = $true; moonlight = $true; sdl3 = '3.4.14' }
+            features = [ordered]@{ remotePlay = $true; moonlight = $true; sdl3 = '3.4.14'; cudaDriverHeaders = $true }
             vcpkgCommit = $env:VCPKG_COMMIT; vcpkgPackages = (Get-Content C:\vcpkg-list.txt)
             sdks = (Get-Content C:\sdk-manifest.json -Raw | ConvertFrom-Json)
             streaming = (Get-Content C:\streaming-manifest.json -Raw | ConvertFrom-Json)
@@ -378,11 +418,15 @@ jobs:
                 throw "Portable archive is missing $expectedEntry"
               }
             }
-            $leakedEntries = @($zipEntries | Where-Object { $_ -match '(?i)(^|/)logs/' -or $_ -match '(?i)\.(log|dmp)$' })
+            $leakedEntries = @($zipEntries | Where-Object {
+              $_ -match '(?i)(^|/)logs/' -or $_ -match '(?i)\.(log|dmp)$' -or
+              $_ -match '(?i)(^|/)cuda\.h$' -or $_ -match '(?i)(^|/)cudart[^/]*\.dll$' -or
+              $_ -match '(?i)(^|/)(NVVideoEffects|nvVFX)[^/]*\.dll$'
+            })
             if ($leakedEntries.Count -gt 0) {
-              throw "Portable archive contains temporary log/dump entries: $($leakedEntries -join ', ')"
+              throw "Portable archive contains forbidden log/dump/proprietary entries: $($leakedEntries -join ', ')"
             }
-            Write-Host 'Verified portable archive contains qt.conf, platforms/qwindows.dll, assets/veyra-app-icon.png, merge scripts, and no temporary logs'
+            Write-Host 'Verified portable archive contains qt.conf, platforms/qwindows.dll, assets/veyra-app-icon.png, merge scripts, and no temporary logs or proprietary CUDA/VFX files'
           }
           finally {
             $zip.Dispose()

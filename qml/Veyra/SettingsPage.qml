@@ -1237,6 +1237,38 @@ VPage {
                                 VButton { objectName: "set-ps5-pairing"; text: qsTr("配对设置"); ghost: true; onClicked: veyra.openPs5Dialog() }
                             }
                         }
+                        VRow {
+                            visible: Boolean(veyra.ps5Kbm && veyra.ps5Kbm.available === true)
+                            label: qsTr("键盘鼠标无极映射")
+                            hint: (veyra.ps5Kbm && veyra.ps5Kbm.captured === true)
+                                  ? qsTr("已捕获 · 按 %1 或 Ctrl+Alt+Shift+Z 释放，支持与实体手柄共存").arg((veyra.ps5Kbm && veyra.ps5Kbm.toggleCaptureKeyLabel) || "F8")
+                                  : qsTr("纯原生 250 Hz 映射到 PS5 手柄，无需虚拟驱动 · 按 %1 捕获或释放").arg((veyra.ps5Kbm && veyra.ps5Kbm.toggleCaptureKeyLabel) || "F8")
+                            VSwitch {
+                                objectName: "set-ps5-kbm-enabled"
+                                checked: Boolean(veyra.ps5Kbm && veyra.ps5Kbm.enabled === true)
+                                onToggled: checked => veyra.ps5KbmSet("enabled", checked)
+                            }
+                        }
+                        VRow {
+                            visible: Boolean(veyra.ps5Kbm && veyra.ps5Kbm.available === true)
+                            label: qsTr("无极参数与自定义改键")
+                            hint: qsTr("实时调校灵敏度、反死区、响应曲线、ADS 倍率与自定义按键（立即生效）")
+                            RowLayout {
+                                spacing: 6
+                                VTag {
+                                    visible: Boolean(veyra.ps5Kbm && veyra.ps5Kbm.enabled === true)
+                                    text: (veyra.ps5Kbm && veyra.ps5Kbm.captured === true) ? qsTr("已捕获") : qsTr("已启用")
+                                    kind: (veyra.ps5Kbm && veyra.ps5Kbm.captured === true) ? "ok" : "acc"
+                                }
+                                VButton {
+                                    objectName: "set-ps5-kbm-configure"
+                                    text: qsTr("键鼠调校与改键…")
+                                    iconName: "sliders"
+                                    ghost: true
+                                    onClicked: veyra.openPs5KbmDialog()
+                                }
+                            }
+                        }
                     }
                     Rectangle {
                         Layout.fillWidth: true
