@@ -69,6 +69,7 @@ constexpr std::array<ActionMeta, kKbmActionCount> kActionTable{{
     {KbmAction::R2, "r2"},
     {KbmAction::L3, "l3"},
     {KbmAction::R3, "r3"},
+    {KbmAction::L3R3, "l3r3"},
     {KbmAction::Options, "options"},
     {KbmAction::Share, "share"},
     {KbmAction::Touchpad, "touchpad"},
@@ -327,14 +328,17 @@ SteplessKbmConfig SteplessKbmConfig::sanitized() const noexcept {
     if (out.preset != "fps" && out.preset != "tps" && out.preset != "vehicle" && out.preset != "custom") {
         out.preset = "custom";
     }
+    out.mouseDpi = clampFinite(out.mouseDpi, kMinMouseDpi, kMaxMouseDpi, kReferenceMouseDpi);
     out.sensitivityX = clampFinite(out.sensitivityX, kMinSensitivity, kMaxSensitivity, 1.20);
     out.sensitivityY = clampFinite(out.sensitivityY, kMinSensitivity, kMaxSensitivity, 1.20);
     out.antiDeadzone = clampFinite(out.antiDeadzone, kMinAntiDeadzone, kMaxAntiDeadzone, 0.14);
     out.curveExponent = clampFinite(out.curveExponent, kMinCurveExponent, kMaxCurveExponent, 0.85);
-    out.maxSpeed = clampFinite(out.maxSpeed, kMinMaxSpeed, kMaxMaxSpeed, 2400.0);
+    out.maxSpeed = clampFinite(out.maxSpeed, kMinMaxSpeed, kMaxMaxSpeed, 4200.0);
     out.adsMultiplier = clampFinite(out.adsMultiplier, kMinAdsMultiplier, kMaxAdsMultiplier, 0.60);
-    out.emaAlpha = clampFinite(out.emaAlpha, kMinEmaAlpha, kMaxEmaAlpha, 0.75);
+    out.emaAlpha = clampFinite(out.emaAlpha, kMinEmaAlpha, kMaxEmaAlpha, 1.00);
     out.stopTimeoutMs = std::clamp(out.stopTimeoutMs, kMinStopTimeoutMs, kMaxStopTimeoutMs);
+    out.carryOverMaxMs = clampFinite(out.carryOverMaxMs, kMinCarryOverMaxMs, kMaxCarryOverMaxMs, 60.0);
+    out.flickBoost = clampFinite(out.flickBoost, kMinFlickBoost, kMaxFlickBoost, 0.0);
     out.walkScale = clampFinite(out.walkScale, kMinWalkScale, kMaxWalkScale, 0.50);
     out.steeringRampRate = clampFinite(out.steeringRampRate, kMinSteeringRampRate, kMaxSteeringRampRate, 5.0);
     if (!isKeyboardKey(out.toggleCaptureKey)) {
@@ -354,12 +358,18 @@ SteplessKbmConfig makeKbmPreset(KbmPresetId id) {
     SteplessKbmConfig cfg;
     using namespace kbm_key;
 
+    // Shared V2 physical speed & anti-negative-acceleration defaults across presets.
+    cfg.mouseDpi = SteplessKbmConfig::kReferenceMouseDpi;
+    cfg.carryOverMaxMs = 60.0;
+    cfg.flickBoost = 0.0;
+
     // Shared movement, D-Pad & system keys across all 3 presets.
     cfg.binding(KbmAction::MoveUp) = {W, kKeyUnbound};
     cfg.binding(KbmAction::MoveDown) = {S, kKeyUnbound};
     cfg.binding(KbmAction::MoveLeft) = {A, kKeyUnbound};
     cfg.binding(KbmAction::MoveRight) = {D, kKeyUnbound};
     cfg.binding(KbmAction::L3) = {LShift, kKeyUnbound};
+    cfg.binding(KbmAction::L3R3) = {CapsLock, kKeyUnbound};
     cfg.binding(KbmAction::WalkSlow) = {LAlt, kKeyUnbound};
 
     cfg.binding(KbmAction::DpadUp) = {Digit1, ArrowUp};
@@ -380,7 +390,7 @@ SteplessKbmConfig makeKbmPreset(KbmPresetId id) {
         cfg.sensitivityY = 0.90;
         cfg.antiDeadzone = 0.12;
         cfg.curveExponent = 1.00;
-        cfg.maxSpeed = 2400.0;
+        cfg.maxSpeed = 4200.0;
         cfg.adsMultiplier = 0.65;
         cfg.emaAlpha = 0.65;
         cfg.stopTimeoutMs = 12;
@@ -405,7 +415,7 @@ SteplessKbmConfig makeKbmPreset(KbmPresetId id) {
         cfg.sensitivityY = 1.00;
         cfg.antiDeadzone = 0.15;
         cfg.curveExponent = 0.90;
-        cfg.maxSpeed = 2400.0;
+        cfg.maxSpeed = 4200.0;
         cfg.adsMultiplier = 0.65;
         cfg.emaAlpha = 0.65;
         cfg.stopTimeoutMs = 12;
@@ -433,9 +443,9 @@ SteplessKbmConfig makeKbmPreset(KbmPresetId id) {
         cfg.sensitivityY = 1.20;
         cfg.antiDeadzone = 0.14;
         cfg.curveExponent = 0.85;
-        cfg.maxSpeed = 2400.0;
+        cfg.maxSpeed = 4200.0;
         cfg.adsMultiplier = 0.60;
-        cfg.emaAlpha = 0.75;
+        cfg.emaAlpha = 1.00;
         cfg.stopTimeoutMs = 10;
         cfg.walkScale = 0.50;
         cfg.steeringRampRate = 5.0;
@@ -586,6 +596,7 @@ std::string serializeKbmConfigJson(const SteplessKbmConfig& rawConfig) {
     os << "{\n";
     os << "  \"version\": 1,\n";
     os << "  \"preset\": " << jsonEscape(cfg.preset) << ",\n";
+    os << "  \"mouseDpi\": " << cfg.mouseDpi << ",\n";
     os << "  \"sensitivityX\": " << cfg.sensitivityX << ",\n";
     os << "  \"sensitivityY\": " << cfg.sensitivityY << ",\n";
     os << "  \"invertY\": " << (cfg.invertY ? "true" : "false") << ",\n";
@@ -595,6 +606,8 @@ std::string serializeKbmConfigJson(const SteplessKbmConfig& rawConfig) {
     os << "  \"adsMultiplier\": " << cfg.adsMultiplier << ",\n";
     os << "  \"emaAlpha\": " << cfg.emaAlpha << ",\n";
     os << "  \"stopTimeoutMs\": " << cfg.stopTimeoutMs << ",\n";
+    os << "  \"carryOverMaxMs\": " << cfg.carryOverMaxMs << ",\n";
+    os << "  \"flickBoost\": " << cfg.flickBoost << ",\n";
     os << "  \"walkScale\": " << cfg.walkScale << ",\n";
     os << "  \"steeringRampRate\": " << cfg.steeringRampRate << ",\n";
     os << "  \"vehicleMouseToBumpers\": " << (cfg.vehicleMouseToBumpers ? "true" : "false") << ",\n";
@@ -638,6 +651,8 @@ std::optional<SteplessKbmConfig> deserializeKbmConfigJson(std::string_view json,
                 seenVersion = true;
             } else if (key == "preset") {
                 if (!p.parseString(cfg.preset)) return fail("invalid preset string");
+            } else if (key == "mouseDpi") {
+                if (!p.parseNumber(cfg.mouseDpi)) return fail("invalid mouseDpi");
             } else if (key == "sensitivityX") {
                 if (!p.parseNumber(cfg.sensitivityX)) return fail("invalid sensitivityX");
             } else if (key == "sensitivityY") {
@@ -656,6 +671,10 @@ std::optional<SteplessKbmConfig> deserializeKbmConfigJson(std::string_view json,
                 if (!p.parseNumber(cfg.emaAlpha)) return fail("invalid emaAlpha");
             } else if (key == "stopTimeoutMs") {
                 if (!p.parseInt(cfg.stopTimeoutMs)) return fail("invalid stopTimeoutMs");
+            } else if (key == "carryOverMaxMs") {
+                if (!p.parseNumber(cfg.carryOverMaxMs)) return fail("invalid carryOverMaxMs");
+            } else if (key == "flickBoost") {
+                if (!p.parseNumber(cfg.flickBoost)) return fail("invalid flickBoost");
             } else if (key == "walkScale") {
                 if (!p.parseNumber(cfg.walkScale)) return fail("invalid walkScale");
             } else if (key == "steeringRampRate") {
@@ -706,23 +725,30 @@ std::optional<SteplessKbmConfig> deserializeKbmConfigJson(std::string_view json,
     return cfg.sanitized();
 }
 
-double evalSteplessResponseMagnitude(double normalizedSpeed, double antiDeadzone, double curveExponent) noexcept {
+double evalSteplessResponseMagnitude(
+    double normalizedSpeed, double antiDeadzone, double curveExponent, double flickBoost) noexcept {
     if (!std::isfinite(normalizedSpeed) || normalizedSpeed <= 0.0) return 0.0;
     const double dz = clampFinite(antiDeadzone, SteplessKbmConfig::kMinAntiDeadzone, SteplessKbmConfig::kMaxAntiDeadzone, 0.0);
     const double exp = clampFinite(curveExponent, SteplessKbmConfig::kMinCurveExponent, SteplessKbmConfig::kMaxCurveExponent, 1.0);
-    const double s = std::clamp(normalizedSpeed, 0.0, 1.0);
+    const double fb = clampFinite(flickBoost, SteplessKbmConfig::kMinFlickBoost, SteplessKbmConfig::kMaxFlickBoost, 0.0);
+    double s = std::clamp(normalizedSpeed, 0.0, 1.0);
+    constexpr double kFlickThreshold = 0.35;
+    if (fb > 0.0 && s > kFlickThreshold) {
+        const double t = (s - kFlickThreshold) / (1.0 - kFlickThreshold);
+        s = std::clamp(s * (1.0 + fb * t * t), 0.0, 1.0);
+    }
     const double curved = std::pow(s, exp);
     return std::clamp(dz + (1.0 - dz) * curved, 0.0, 1.0);
 }
 
 std::vector<std::pair<double, double>> sampleSteplessResponseCurve(
-    double antiDeadzone, double curveExponent, std::size_t steps) {
+    double antiDeadzone, double curveExponent, std::size_t steps, double flickBoost) {
     const std::size_t clampedSteps = std::clamp<std::size_t>(steps, 2u, 256u);
     std::vector<std::pair<double, double>> out;
     out.reserve(clampedSteps + 1);
     for (std::size_t i = 0; i <= clampedSteps; ++i) {
         const double x = static_cast<double>(i) / static_cast<double>(clampedSteps);
-        const double y = (i == 0u) ? 0.0 : evalSteplessResponseMagnitude(x, antiDeadzone, curveExponent);
+        const double y = (i == 0u) ? 0.0 : evalSteplessResponseMagnitude(x, antiDeadzone, curveExponent, flickBoost);
         out.emplace_back(x, y);
     }
     return out;
@@ -735,6 +761,16 @@ SteplessKbmMapper::SteplessKbmMapper(SteplessKbmConfig config)
 
 void SteplessKbmMapper::setConfig(const SteplessKbmConfig& config) noexcept {
     config_ = config.sanitized();
+    const double maxCarryDisp = config_.maxSpeed * (config_.carryOverMaxMs / 1000.0);
+    const double carryMag = std::hypot(carryX_, carryY_);
+    if (maxCarryDisp <= 1e-9 || carryMag <= 1e-9) {
+        carryX_ = 0.0;
+        carryY_ = 0.0;
+    } else if (carryMag > maxCarryDisp) {
+        const double scale = maxCarryDisp / carryMag;
+        carryX_ *= scale;
+        carryY_ *= scale;
+    }
 }
 
 void SteplessKbmMapper::setVehicleMode(bool on) noexcept {
@@ -901,6 +937,8 @@ void SteplessKbmMapper::resetInput() noexcept {
     pendingDtSec_ = 0.0;
     smoothedVx_ = 0.0;
     smoothedVy_ = 0.0;
+    carryX_ = 0.0;
+    carryY_ = 0.0;
     stickMoving_ = false;
     vehicleSteer_ = 0.0;
     diag_ = {};
@@ -952,6 +990,10 @@ ControllerState SteplessKbmMapper::poll(HostTime now100ns) noexcept {
         if (isActionPressed(entry.action, now100ns, emergencyChord)) {
             out.buttons |= entry.bit;
         }
+    }
+    // Combo action: Special Ability / GTA 6 Slow-Mo (L3 + R3 simultaneously).
+    if (isActionPressed(KbmAction::L3R3, now100ns, emergencyChord)) {
+        out.buttons |= (ControllerState::L3 | ControllerState::R3);
     }
 
     const bool moveUp = isActionPressed(KbmAction::MoveUp, now100ns, emergencyChord);
@@ -1014,10 +1056,30 @@ ControllerState SteplessKbmMapper::poll(HostTime now100ns) noexcept {
     out.leftX = toStickAxis(lx);
     out.leftY = toStickAxis(ly);
 
-    // --- FPS Stepless Mouse -> Right Stick Engine ---
+    // --- FPS Stepless Mouse -> Right Stick Engine (V2: DPI-normalized + Flick Carry-Over) ---
     const HostTime stopTimeout100ns = static_cast<HostTime>(config_.stopTimeoutMs) * k100nsPerMs;
+    const double maxCarryDisp = config_.maxSpeed * (config_.carryOverMaxMs / 1000.0);
     double rawVx = 0.0;
     double rawVy = 0.0;
+    bool turnSpeedCapped = false;
+    double saturationRatio = 0.0;
+
+    const auto applySmoothing = [&](double targetVx, double targetVy, double dtSec) noexcept {
+        if (config_.emaAlpha >= 1.0 - 1e-9 || !stickMoving_) {
+            // Zero-latency direct pass-through, and stationary-start first frame fires at 100%
+            // without alphaEff attenuation.
+            smoothedVx_ = targetVx;
+            smoothedVy_ = targetVy;
+        } else {
+            // dt-invariant EMA: matches config_.emaAlpha identically at nominal 4ms (250Hz).
+            const double alphaEff = 1.0 - std::pow(1.0 - config_.emaAlpha, dtSec / kNominalPollSec);
+            smoothedVx_ += alphaEff * (targetVx - smoothedVx_);
+            smoothedVy_ += alphaEff * (targetVy - smoothedVy_);
+        }
+        stickMoving_ = true;
+    };
+
+    const double prevCarryMag = std::hypot(carryX_, carryY_);
 
     if (hasMouseMotion_) {
         const double dx = accumDx_;
@@ -1032,38 +1094,96 @@ ControllerState SteplessKbmMapper::poll(HostTime now100ns) noexcept {
         const double effectiveDt = std::clamp(stickMoving_ ? (pendingDtSec_ + pollDtSec) : pollDtSec, kMinDtSec, kMaxDtSec);
         pendingDtSec_ = 0.0;
 
+        // Physical DPI normalization relative to 1600 DPI reference so physical cm/s stays constant across DPIs.
+        const double dpiFactor = SteplessKbmConfig::kReferenceMouseDpi / config_.mouseDpi;
         const double adsFactor = adsActive ? config_.adsMultiplier : 1.0;
         const double ySign = config_.invertY ? -1.0 : 1.0;
-        rawVx = (dx * config_.sensitivityX * adsFactor) / effectiveDt;
-        rawVy = (dy * config_.sensitivityY * adsFactor * ySign) / effectiveDt;
+        const double effDx = dx * dpiFactor * config_.sensitivityX * adsFactor;
+        const double effDy = dy * dpiFactor * config_.sensitivityY * adsFactor * ySign;
 
-        if (config_.emaAlpha >= 1.0 - 1e-9) {
-            // Zero-latency direct pass-through.
-            smoothedVx_ = rawVx;
-            smoothedVy_ = rawVy;
-        } else {
-            // dt-invariant EMA: matches config_.emaAlpha identically at nominal 4ms (250Hz).
-            const double alphaEff = 1.0 - std::pow(1.0 - config_.emaAlpha, effectiveDt / kNominalPollSec);
-            if (!stickMoving_) {
-                smoothedVx_ = alphaEff * rawVx;
-                smoothedVy_ = alphaEff * rawVy;
-            } else {
-                smoothedVx_ += alphaEff * (rawVx - smoothedVx_);
-                smoothedVy_ += alphaEff * (rawVy - smoothedVy_);
-            }
+        // Instant zero-tail reversal guard: if new mouse motion opposes carry-over direction, flush pool immediately.
+        if (prevCarryMag > 1e-9 && (effDx * carryX_ + effDy * carryY_) < 0.0) {
+            carryX_ = 0.0;
+            carryY_ = 0.0;
         }
-        stickMoving_ = true;
+
+        const double totalDx = effDx + carryX_;
+        const double totalDy = effDy + carryY_;
+        const double totalDist = std::hypot(totalDx, totalDy);
+        const double maxStepDisp = config_.maxSpeed * effectiveDt;
+
+        rawVx = totalDx / effectiveDt;
+        rawVy = totalDy / effectiveDt;
+        saturationRatio = (maxStepDisp > 1e-9) ? (totalDist / maxStepDisp) : 0.0;
+
+        double consumedVx = rawVx;
+        double consumedVy = rawVy;
+        if (totalDist > maxStepDisp && totalDist > 1e-9) {
+            turnSpeedCapped = true;
+            const double ux = totalDx / totalDist;
+            const double uy = totalDy / totalDist;
+            consumedVx = ux * config_.maxSpeed;
+            consumedVy = uy * config_.maxSpeed;
+            const double excess = totalDist - maxStepDisp;
+            if (maxCarryDisp > 1e-9 && excess > 1e-9) {
+                const double kept = std::min(excess, maxCarryDisp);
+                carryX_ = ux * kept;
+                carryY_ = uy * kept;
+            } else {
+                carryX_ = 0.0;
+                carryY_ = 0.0;
+            }
+        } else {
+            carryX_ = 0.0;
+            carryY_ = 0.0;
+        }
+
+        applySmoothing(consumedVx, consumedVy, effectiveDt);
+    } else if (prevCarryMag > 1e-9) {
+        // Drain carry-over pool on subsequent frames (including right after mouse stops) until exhausted.
+        pendingDtSec_ = 0.0;
+        const double maxStepDisp = config_.maxSpeed * pollDtSec;
+        rawVx = carryX_ / pollDtSec;
+        rawVy = carryY_ / pollDtSec;
+        saturationRatio = (maxStepDisp > 1e-9) ? (prevCarryMag / maxStepDisp) : 0.0;
+
+        double consumedVx = rawVx;
+        double consumedVy = rawVy;
+        if (prevCarryMag > maxStepDisp) {
+            turnSpeedCapped = true;
+            const double ux = carryX_ / prevCarryMag;
+            const double uy = carryY_ / prevCarryMag;
+            consumedVx = ux * config_.maxSpeed;
+            consumedVy = uy * config_.maxSpeed;
+            const double remaining = prevCarryMag - maxStepDisp;
+            if (remaining > 1e-9) {
+                carryX_ = ux * remaining;
+                carryY_ = uy * remaining;
+            } else {
+                carryX_ = 0.0;
+                carryY_ = 0.0;
+            }
+        } else {
+            carryX_ = 0.0;
+            carryY_ = 0.0;
+        }
+
+        applySmoothing(consumedVx, consumedVy, pollDtSec);
     } else if (stickMoving_) {
         const HostTime sinceLastMove = (now100ns >= lastMouseEvent_) ? (now100ns - lastMouseEvent_) : 0;
         if (sinceLastMove >= stopTimeout100ns) {
             // Zero-Coast Stop: hard snap velocity & right stick to (0, 0) immediately.
             smoothedVx_ = 0.0;
             smoothedVy_ = 0.0;
+            carryX_ = 0.0;
+            carryY_ = 0.0;
             pendingDtSec_ = 0.0;
             stickMoving_ = false;
         } else {
             // Brief inter-packet gap (e.g. 125Hz mouse at 250Hz poll): hold steady and accumulate dt.
             pendingDtSec_ = std::min(pendingDtSec_ + pollDtSec, kMaxDtSec);
+            saturationRatio = (config_.maxSpeed > 1e-9) ? (std::hypot(smoothedVx_, smoothedVy_) / config_.maxSpeed) : 0.0;
+            turnSpeedCapped = saturationRatio >= 1.0 - 1e-6;
         }
     }
 
@@ -1074,7 +1194,8 @@ ControllerState SteplessKbmMapper::poll(HostTime now100ns) noexcept {
         const double ux = smoothedVx_ / speed;
         const double uy = smoothedVy_ / speed;
         const double normSpeed = std::clamp(speed / config_.maxSpeed, 0.0, 1.0);
-        const double magnitude = evalSteplessResponseMagnitude(normSpeed, config_.antiDeadzone, config_.curveExponent);
+        const double magnitude = evalSteplessResponseMagnitude(
+            normSpeed, config_.antiDeadzone, config_.curveExponent, config_.flickBoost);
         rx = ux * magnitude;
         ry = uy * magnitude;
     }
@@ -1082,11 +1203,18 @@ ControllerState SteplessKbmMapper::poll(HostTime now100ns) noexcept {
     out.rightX = toStickAxis(rx);
     out.rightY = toStickAxis(ry);
 
+    const double remainingCarryDist = std::hypot(carryX_, carryY_);
+    const double remainingCarryMs =
+        (config_.maxSpeed > 1e-9 && remainingCarryDist > 1e-9) ? ((remainingCarryDist / config_.maxSpeed) * 1000.0) : 0.0;
+
     // Snapshot diagnostics for Live Gamepad Visualizer & tests.
     diag_.vehicleMode = vehicleMode_;
     diag_.adsActive = adsActive;
     diag_.slowWalkActive = slowWalk;
     diag_.emergencyChordActive = emergencyChord;
+    diag_.turnSpeedCapped = turnSpeedCapped;
+    diag_.saturationRatio = saturationRatio;
+    diag_.carryOverRemainingMs = remainingCarryMs;
     diag_.leftNormX = lx;
     diag_.leftNormY = ly;
     diag_.rightNormX = rx;

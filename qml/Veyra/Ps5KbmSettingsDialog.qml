@@ -207,7 +207,8 @@ DialogLayer {
                 { id: "l1", label: qsTr("L1（战术技能）"), badge: "L1" },
                 { id: "r1", label: qsTr("R1（投掷 / 副技能）"), badge: "R1" },
                 { id: "l3", label: qsTr("L3（左摇杆按压 / 疾跑）"), badge: "L3" },
-                { id: "r3", label: qsTr("R3（右摇杆按压 / 近战）"), badge: "R3" }
+                { id: "r3", label: qsTr("R3（右摇杆按压 / 近战）"), badge: "R3" },
+                { id: "l3r3", label: qsTr("特殊能力 / 慢时间 (L3+R3)"), badge: "L3+R3" }
             ]
         },
         {
@@ -489,9 +490,10 @@ DialogLayer {
             Ps5KbmCurveCanvas {
                 id: curveCanvas
                 Layout.fillWidth: true
-                Layout.preferredHeight: 230
+                Layout.preferredHeight: 252
                 antiDeadzone: Number(kbmDialog.kbm.antiDeadzone !== undefined ? kbmDialog.kbm.antiDeadzone : 0.14)
                 curveExponent: Number(kbmDialog.kbm.curveExponent !== undefined ? kbmDialog.kbm.curveExponent : 0.85)
+                flickBoost: Number(kbmDialog.kbm.flickBoost !== undefined ? kbmDialog.kbm.flickBoost : 0.0)
                 adsMultiplier: Number(kbmDialog.kbm.adsMultiplier !== undefined ? kbmDialog.kbm.adsMultiplier : 0.60)
                 adsActive: visualizer.adsActive
                 liveMagnitude: visualizer.rightMagnitude
@@ -501,7 +503,7 @@ DialogLayer {
             Ps5KbmVisualizer {
                 id: visualizer
                 Layout.fillWidth: true
-                Layout.preferredHeight: 230
+                Layout.preferredHeight: 252
                 live: kbmDialog.live
                 antiDeadzone: Number(kbmDialog.kbm.antiDeadzone !== undefined ? kbmDialog.kbm.antiDeadzone : 0.14)
                 captured: kbmDialog.kbm.captured === true
@@ -520,6 +522,39 @@ DialogLayer {
 
         DialogSection { text: qsTr("FPS 无极鼠标调校（实时生效）") }
         DialogGroup {
+            VRow {
+                label: qsTr("鼠标 DPI")
+                hint: qsTr("按物理 DPI 归一化转向速度（基准 1600 DPI），不同 DPI 下移动相同距离手感一致（点击右侧数值可直输）")
+                value: Math.round(Number(kbmDialog.kbm.mouseDpi !== undefined ? kbmDialog.kbm.mouseDpi : 1600)) + " DPI"
+                VSlider {
+                    objectName: "ps5-kbm-mouse-dpi"
+                    implicitWidth: 210
+                    from: 400; to: 16000
+                    stepSize: 50
+                    valueFromModel: true
+                    inputDecimals: 0
+                    value: Number(kbmDialog.kbm.mouseDpi !== undefined ? kbmDialog.kbm.mouseDpi : 1600)
+                    onMoved: v => veyra.ps5KbmSet("mouseDpi", Math.round(v))
+                }
+            }
+            VRow {
+                label: qsTr("常用 DPI 快捷档")
+                hint: qsTr("一键匹配常见鼠标硬件 DPI 档位，实时生效")
+                RowLayout {
+                    spacing: 6
+                    Repeater {
+                        model: [800, 1600, 2000, 3200]
+                        delegate: VButton {
+                            required property int modelData
+                            objectName: "ps5-kbm-dpi-preset-" + modelData
+                            text: String(modelData)
+                            fontSize: Theme.fsSmall
+                            primary: Math.round(Number(kbmDialog.kbm.mouseDpi !== undefined ? kbmDialog.kbm.mouseDpi : 1600)) === modelData
+                            onClicked: veyra.ps5KbmSet("mouseDpi", modelData)
+                        }
+                    }
+                }
+            }
             VRow {
                 label: qsTr("X / Y 轴灵敏度锁定联动")
                 hint: qsTr("开启后调节 X 或 Y 灵敏度时保持两轴同步")
@@ -608,8 +643,8 @@ DialogLayer {
             }
             VRow {
                 label: qsTr("满偏参考速度")
-                hint: qsTr("达到 100% 右摇杆满偏的鼠标速度参考值（counts/s）")
-                value: Math.round(Number(kbmDialog.kbm.maxSpeed !== undefined ? kbmDialog.kbm.maxSpeed : 2400)) + ""
+                hint: qsTr("达到 100% 右摇杆满偏的归一化速度参考值（1600 DPI 基准 counts/s）")
+                value: Math.round(Number(kbmDialog.kbm.maxSpeed !== undefined ? kbmDialog.kbm.maxSpeed : 4200)) + ""
                 VSlider {
                     objectName: "ps5-kbm-max-speed"
                     implicitWidth: 210
@@ -617,21 +652,51 @@ DialogLayer {
                     stepSize: 50
                     valueFromModel: true
                     inputDecimals: 0
-                    value: Number(kbmDialog.kbm.maxSpeed !== undefined ? kbmDialog.kbm.maxSpeed : 2400)
+                    value: Number(kbmDialog.kbm.maxSpeed !== undefined ? kbmDialog.kbm.maxSpeed : 4200)
                     onMoved: v => veyra.ps5KbmSet("maxSpeed", v)
+                }
+            }
+            VRow {
+                label: qsTr("溢出位移补偿池")
+                hint: qsTr("快速甩鼠超出摇杆满偏上限时缓存多余位移并在后续帧补完（0 ms = 关闭，反向拉鼠瞬清零）")
+                value: Math.round(Number(kbmDialog.kbm.carryOverMaxMs !== undefined ? kbmDialog.kbm.carryOverMaxMs : 60)) + " ms"
+                VSlider {
+                    objectName: "ps5-kbm-carry-over"
+                    implicitWidth: 210
+                    from: 0; to: 120
+                    stepSize: 5
+                    valueFromModel: true
+                    inputDecimals: 0
+                    value: Number(kbmDialog.kbm.carryOverMaxMs !== undefined ? kbmDialog.kbm.carryOverMaxMs : 60)
+                    onMoved: v => veyra.ps5KbmSet("carryOverMaxMs", Math.round(v))
+                }
+            }
+            VRow {
+                label: qsTr("高速甩枪增益")
+                hint: qsTr("中高移速平滑叠加额外转向增益，改善慢转身游戏快甩手感（0.00 = 纯线性肌肉记忆）")
+                value: Number(kbmDialog.kbm.flickBoost !== undefined ? kbmDialog.kbm.flickBoost : 0.0).toFixed(2)
+                VSlider {
+                    objectName: "ps5-kbm-flick-boost"
+                    implicitWidth: 210
+                    from: 0.00; to: 1.50
+                    stepSize: 0.05
+                    valueFromModel: true
+                    inputDecimals: 2
+                    value: Number(kbmDialog.kbm.flickBoost !== undefined ? kbmDialog.kbm.flickBoost : 0.0)
+                    onMoved: v => veyra.ps5KbmSet("flickBoost", v)
                 }
             }
             VRow {
                 label: qsTr("EMA 平滑系数")
                 hint: qsTr("1.00 = 零平滑原始直出；调低可滤除低 DPI 鼠标阶梯抖动")
-                value: Number(kbmDialog.kbm.emaAlpha !== undefined ? kbmDialog.kbm.emaAlpha : 0.75).toFixed(2)
+                value: Number(kbmDialog.kbm.emaAlpha !== undefined ? kbmDialog.kbm.emaAlpha : 1.00).toFixed(2)
                 VSlider {
                     objectName: "ps5-kbm-ema-alpha"
                     implicitWidth: 210
                     from: 0.05; to: 1.00
                     valueFromModel: true
                     inputDecimals: 2
-                    value: Number(kbmDialog.kbm.emaAlpha !== undefined ? kbmDialog.kbm.emaAlpha : 0.75)
+                    value: Number(kbmDialog.kbm.emaAlpha !== undefined ? kbmDialog.kbm.emaAlpha : 1.00)
                     onMoved: v => veyra.ps5KbmSet("emaAlpha", v)
                 }
             }

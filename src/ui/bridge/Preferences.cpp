@@ -689,7 +689,12 @@ bool QmlPlayerBridge::eventFilter(QObject* watched, QEvent* event) {
                 impl_->prefBool("ps5KbmEnabled", false) && ps5KbmCanCapture()) {
                 const auto mods = key->modifiers() & (Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier);
                 const uint32_t scanKey = key->nativeScanCode() & 0x1FFu;
-                if (mods == Qt::NoModifier && scanKey != 0u && scanKey == impl_->ps5Kbm.config().toggleCaptureKey) {
+                remoteplay::KbmKeyCode toggleKey = remoteplay::kKeyUnbound;
+                {
+                    std::lock_guard lock(impl_->ps5KbmMutex);
+                    toggleKey = impl_->ps5Kbm.config().toggleCaptureKey;
+                }
+                if (mods == Qt::NoModifier && scanKey != 0u && scanKey == toggleKey) {
                     ps5KbmCapture(true);
                     return true;
                 }

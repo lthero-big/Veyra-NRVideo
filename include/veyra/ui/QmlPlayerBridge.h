@@ -1677,6 +1677,8 @@ private:
     void tickPs5();
     void tickPs5Control(bool force = false);
     void setupPs5Kbm();
+    void startPs5KbmPollThread();
+    void stopPs5KbmPollThread();
     void tickPs5Kbm();
     bool ps5KbmCanCapture() const;
     bool savePs5KbmConfig(bool immediate);
