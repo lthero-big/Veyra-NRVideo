@@ -168,6 +168,8 @@ struct SteplessKbmConfig {
     static constexpr double kMaxSensitivity = 10.00;
     static constexpr double kMinAntiDeadzone = 0.00;
     static constexpr double kMaxAntiDeadzone = 0.45;
+    static constexpr double kMinAxialDeadzone = 0.00;
+    static constexpr double kMaxAxialDeadzone = 0.30;
     static constexpr double kMinCurveExponent = 0.30;
     static constexpr double kMaxCurveExponent = 3.00;
     static constexpr double kMinMaxSpeed = 200.0;
@@ -195,12 +197,13 @@ struct SteplessKbmConfig {
     double sensitivityY = 1.20;
     bool invertY = false;
     double antiDeadzone = 0.14;     // Radial anti-deadzone [0.00, 0.45]
+    double axialDeadzone = 0.08;    // Axial / cross anti-deadzone [0.00, 0.30]
     double curveExponent = 0.85;    // Response curve exponent [0.30, 3.00]
     double maxSpeed = 4200.0;       // Reference normalized counts/sec (at 1600 DPI) for full stick deflection
     double adsMultiplier = 0.60;    // Sensitivity multiplier while holding L2 (ADS)
     double emaAlpha = 1.00;         // EMA smoothing at 250Hz [0.05, 1.00], 1.0 = raw direct
     int stopTimeoutMs = 10;         // Zero-Coast Stop threshold [4, 24] ms
-    double carryOverMaxMs = 60.0;   // Flick carry-over anti-negative-acceleration pool cap [0.0, 120.0] ms
+    double carryOverMaxMs = 45.0;   // Flick carry-over anti-negative-acceleration pool cap [0.0, 120.0] ms
     double flickBoost = 0.0;        // Optional high-speed flick gain [0.0, 1.5], 0.0 = pure linear muscle memory
 
     // Left-stick & vehicle parameters

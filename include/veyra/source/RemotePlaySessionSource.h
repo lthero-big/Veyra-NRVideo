@@ -12,7 +12,8 @@ namespace veyra::source {
 // busy. Only already-decoded presentation opportunities use the latest slot.
 class RemotePlaySessionSource final : public IFrameSource {
 public:
-    ~RemotePlaySessionSource() override { close(); }
+    RemotePlaySessionSource();
+    ~RemotePlaySessionSource() override;
     bool connect(RemotePlayConnectDesc desc);
     // True while the owner loop, including its reconnect retries, still runs.
     bool alive() const { return alive_.load(); }
@@ -55,6 +56,8 @@ private:
     remoteplay::ControllerState controller_;
     std::deque<std::pair<remoteplay::HostTime,remoteplay::ControllerState>> pendingControllers_;
     remoteplay::HostTime controllerStamp_=0;
+    bool hasPendingController_=false;
+    void* controllerWakeEvent_=nullptr;
     std::string pin_;
     uint64_t skipped_=0;
     Rates rates_;

@@ -11,6 +11,7 @@ Rectangle {
     objectName: "ps5-kbm-visualizer"
     property var live: ({})
     property real antiDeadzone: 0.14
+    property real axialDeadzone: 0.08
     property bool captured: false
     property bool recordingKey: false
 
@@ -88,6 +89,7 @@ Rectangle {
     onRightXChanged: rightStickCanvas.requestPaint()
     onRightYChanged: rightStickCanvas.requestPaint()
     onAntiDeadzoneChanged: rightStickCanvas.requestPaint()
+    onAxialDeadzoneChanged: rightStickCanvas.requestPaint()
     onAdsActiveChanged: rightStickCanvas.requestPaint()
     onSlowWalkActiveChanged: leftStickCanvas.requestPaint()
     onVehicleModeChanged: leftStickCanvas.requestPaint()
@@ -396,6 +398,27 @@ Rectangle {
                             ctx.lineWidth = 1
                             ctx.beginPath(); ctx.moveTo(cx - r, cy); ctx.lineTo(cx + r, cy); ctx.stroke()
                             ctx.beginPath(); ctx.moveTo(cx, cy - r); ctx.lineTo(cx, cy + r); ctx.stroke()
+
+                            // Axial / cross anti-deadzone reference bands (clipped to unit disc)
+                            const ax = Math.max(0, Math.min(0.30, root.axialDeadzone))
+                            if (ax > 0.005) {
+                                const bw = r * ax
+                                ctx.save()
+                                ctx.beginPath()
+                                ctx.arc(cx, cy, r, 0, Math.PI * 2)
+                                ctx.clip()
+                                ctx.fillStyle = "rgba(94, 212, 178, 0.09)"
+                                ctx.fillRect(cx - r, cy - bw, r * 2, bw * 2)
+                                ctx.fillRect(cx - bw, cy - r, bw * 2, r * 2)
+                                ctx.setLineDash([2, 3])
+                                ctx.strokeStyle = "rgba(94, 212, 178, 0.50)"
+                                ctx.lineWidth = 1
+                                ctx.beginPath(); ctx.moveTo(cx - r, cy - bw); ctx.lineTo(cx + r, cy - bw); ctx.stroke()
+                                ctx.beginPath(); ctx.moveTo(cx - r, cy + bw); ctx.lineTo(cx + r, cy + bw); ctx.stroke()
+                                ctx.beginPath(); ctx.moveTo(cx - bw, cy - r); ctx.lineTo(cx - bw, cy + r); ctx.stroke()
+                                ctx.beginPath(); ctx.moveTo(cx + bw, cy - r); ctx.lineTo(cx + bw, cy + r); ctx.stroke()
+                                ctx.restore()
+                            }
 
                             // Radial anti-deadzone reference circle
                             const ad = Math.max(0, Math.min(0.45, root.antiDeadzone))

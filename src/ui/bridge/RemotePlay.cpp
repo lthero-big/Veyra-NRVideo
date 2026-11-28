@@ -861,6 +861,8 @@ void QmlPlayerBridge::setupPs5Kbm() {
         toggleKey = i.ps5Kbm.config().toggleCaptureKey;
     }
     i.ps5KbmSink.mutex = &i.ps5KbmMutex;
+    i.ps5KbmSink.wakeCv = &i.ps5KbmWakeCv;
+    i.ps5KbmSink.wakeFlag = &i.ps5KbmWakePending;
     i.ps5KbmSink.mapper = &i.ps5Kbm;
     i.ps5KbmSink.onModeToggled = [this] { emit ps5KbmChanged(); };
     i.ps5KbmCapture = std::make_unique<ui::MoonlightInputCapture>(
@@ -907,7 +909,11 @@ void QmlPlayerBridge::startPs5KbmPollThread() {
         i.ps5KbmPollThread.join();
     }
     i.ps5KbmWindowFocused.store(QGuiApplication::focusWindow() != nullptr, std::memory_order_release);
-    i.ps5KbmPollRunning.store(true, std::memory_order_release);
+    {
+        std::lock_guard lock(i.ps5KbmMutex);
+        i.ps5KbmWakePending = false;
+        i.ps5KbmPollRunning.store(true, std::memory_order_release);
+    }
     i.ps5KbmPollThread = std::jthread([this](std::stop_token stop) {
 #ifdef _WIN32
         struct TimerPeriodGuard {
@@ -919,26 +925,45 @@ void QmlPlayerBridge::startPs5KbmPollThread() {
 #endif
         auto& j = *impl_;
         using Clock = std::chrono::steady_clock;
-        constexpr auto kPollPeriod = std::chrono::milliseconds(4); // 250 Hz precision pacing
-        auto nextTick = Clock::now();
+        constexpr auto kIdlePollPeriod = std::chrono::milliseconds(4); // 250 Hz idle / Zero-Coast / carry-over cadence
+        constexpr auto kMinEventPeriod = std::chrono::milliseconds(2); // 500 Hz max event-driven cadence
+        auto lastPoll = Clock::now() - kIdlePollPeriod;
         while (!stop.stop_requested() && j.ps5KbmPollRunning.load(std::memory_order_acquire)) {
-            nextTick += kPollPeriod;
-            const auto nowSteady = Clock::now();
-            if (nextTick < nowSteady - std::chrono::milliseconds(16)) {
-                nextTick = nowSteady + kPollPeriod;
+            const auto minDeadline = lastPoll + kMinEventPeriod;
+            const auto idleDeadline = lastPoll + kIdlePollPeriod;
+            bool wokeByEvent = false;
+            {
+                std::unique_lock lock(j.ps5KbmMutex);
+                j.ps5KbmWakeCv.wait_until(lock, idleDeadline, [&] {
+                    return stop.stop_requested() ||
+                           !j.ps5KbmPollRunning.load(std::memory_order_acquire) ||
+                           j.ps5KbmWakePending;
+                });
+                if (stop.stop_requested() || !j.ps5KbmPollRunning.load(std::memory_order_acquire)) break;
+                wokeByEvent = j.ps5KbmWakePending;
+                j.ps5KbmWakePending = false;
             }
-            if (nowSteady + std::chrono::milliseconds(2) < nextTick) {
-                std::this_thread::sleep_until(nextTick - std::chrono::milliseconds(1));
+            if (wokeByEvent) {
+                const auto nowSteady = Clock::now();
+                if (nowSteady < minDeadline) {
+                    if (nowSteady + std::chrono::milliseconds(1) < minDeadline) {
+                        std::this_thread::sleep_until(minDeadline - std::chrono::microseconds(500));
+                    }
+                    while (!stop.stop_requested() && j.ps5KbmPollRunning.load(std::memory_order_acquire) &&
+                           Clock::now() < minDeadline) {
+                        std::this_thread::yield();
+                    }
+                    if (stop.stop_requested() || !j.ps5KbmPollRunning.load(std::memory_order_acquire)) break;
+                }
             }
-            while (!stop.stop_requested() && j.ps5KbmPollRunning.load(std::memory_order_acquire) && Clock::now() < nextTick) {
-                std::this_thread::yield();
-            }
-            if (stop.stop_requested() || !j.ps5KbmPollRunning.load(std::memory_order_acquire)) break;
+            lastPoll = Clock::now();
 
             remoteplay::ControllerState merged{};
             const bool focused = j.ps5KbmWindowFocused.load(std::memory_order_acquire);
             {
                 std::lock_guard lock(j.ps5KbmMutex);
+                // Any input that arrived up to this moment is consumed by this poll().
+                j.ps5KbmWakePending = false;
                 const auto padState = j.ps5PadSnapshot;
                 remoteplay::ControllerState kbmState{};
                 if (focused) {
@@ -958,9 +983,15 @@ void QmlPlayerBridge::startPs5KbmPollThread() {
 void QmlPlayerBridge::stopPs5KbmPollThread() {
 #ifdef VEYRA_ENABLE_REMOTEPLAY
     auto& i = *impl_;
-    i.ps5KbmPollRunning.store(false, std::memory_order_release);
+    {
+        std::lock_guard lock(i.ps5KbmMutex);
+        i.ps5KbmPollRunning.store(false, std::memory_order_release);
+        i.ps5KbmWakePending = true;
+    }
+    i.ps5KbmWakeCv.notify_all();
     if (i.ps5KbmPollThread.joinable()) {
         i.ps5KbmPollThread.request_stop();
+        i.ps5KbmWakeCv.notify_all();
         i.ps5KbmPollThread.join();
     }
 #endif
@@ -1015,6 +1046,7 @@ QVariantMap QmlPlayerBridge::ps5Kbm() const {
     out[QStringLiteral("sensitivityY")] = cfg.sensitivityY;
     out[QStringLiteral("invertY")] = cfg.invertY;
     out[QStringLiteral("antiDeadzone")] = cfg.antiDeadzone;
+    out[QStringLiteral("axialDeadzone")] = cfg.axialDeadzone;
     out[QStringLiteral("curveExponent")] = cfg.curveExponent;
     out[QStringLiteral("maxSpeed")] = cfg.maxSpeed;
     out[QStringLiteral("adsMultiplier")] = cfg.adsMultiplier;
@@ -1150,6 +1182,8 @@ bool QmlPlayerBridge::ps5KbmSet(const QString& key, const QVariant& value) {
         immediate = true;
     } else if (key == QLatin1String("antiDeadzone")) {
         cfg.antiDeadzone = value.toDouble(&ok);
+    } else if (key == QLatin1String("axialDeadzone")) {
+        cfg.axialDeadzone = value.toDouble(&ok);
     } else if (key == QLatin1String("curveExponent")) {
         cfg.curveExponent = value.toDouble(&ok);
     } else if (key == QLatin1String("maxSpeed")) {

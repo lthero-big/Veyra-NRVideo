@@ -506,6 +506,7 @@ DialogLayer {
                 Layout.preferredHeight: 252
                 live: kbmDialog.live
                 antiDeadzone: Number(kbmDialog.kbm.antiDeadzone !== undefined ? kbmDialog.kbm.antiDeadzone : 0.14)
+                axialDeadzone: Number(kbmDialog.kbm.axialDeadzone !== undefined ? kbmDialog.kbm.axialDeadzone : 0.08)
                 captured: kbmDialog.kbm.captured === true
                 recordingKey: kbmDialog.recording
                 onPreviewMove: (dx, dy) => {
@@ -586,7 +587,7 @@ DialogLayer {
             }
             VRow {
                 label: qsTr("Y 轴灵敏度")
-                hint: qsTr("垂直视角俯仰灵敏度（点击右侧数值可精确输入）")
+                hint: qsTr("垂直视角俯仰灵敏度；主机游戏垂直俯仰通常偏慢，可关闭 X/Y 锁定并将 Y 轴调至 X 轴的 1.4× ~ 1.8×")
                 value: Number(kbmDialog.kbm.sensitivityY !== undefined ? kbmDialog.kbm.sensitivityY : 1.2).toFixed(2)
                 VSlider {
                     objectName: "ps5-kbm-sens-y"
@@ -611,6 +612,21 @@ DialogLayer {
                     inputDecimals: 1
                     value: Number(kbmDialog.kbm.antiDeadzone !== undefined ? kbmDialog.kbm.antiDeadzone : 0.14)
                     onMoved: v => veyra.ps5KbmSet("antiDeadzone", v)
+                }
+            }
+            VRow {
+                label: qsTr("轴向反死区（十字死区补偿）")
+                hint: qsTr("防止水平拉鼠时轻微上下压枪/抬枪被游戏十字死区吞掉（GTA 等主机游戏建议 8% ~ 15%）")
+                value: (Number(kbmDialog.kbm.axialDeadzone !== undefined ? kbmDialog.kbm.axialDeadzone : 0.08) * 100).toFixed(1) + "%"
+                VSlider {
+                    objectName: "ps5-kbm-axial-deadzone"
+                    implicitWidth: 210
+                    from: 0.00; to: 0.30
+                    valueFromModel: true
+                    inputScale: 100
+                    inputDecimals: 1
+                    value: Number(kbmDialog.kbm.axialDeadzone !== undefined ? kbmDialog.kbm.axialDeadzone : 0.08)
+                    onMoved: v => veyra.ps5KbmSet("axialDeadzone", v)
                 }
             }
             VRow {
@@ -659,7 +675,7 @@ DialogLayer {
             VRow {
                 label: qsTr("溢出位移补偿池")
                 hint: qsTr("快速甩鼠超出摇杆满偏上限时缓存多余位移并在后续帧补完（0 ms = 关闭，反向拉鼠瞬清零）")
-                value: Math.round(Number(kbmDialog.kbm.carryOverMaxMs !== undefined ? kbmDialog.kbm.carryOverMaxMs : 60)) + " ms"
+                value: Math.round(Number(kbmDialog.kbm.carryOverMaxMs !== undefined ? kbmDialog.kbm.carryOverMaxMs : 45)) + " ms"
                 VSlider {
                     objectName: "ps5-kbm-carry-over"
                     implicitWidth: 210
@@ -667,7 +683,7 @@ DialogLayer {
                     stepSize: 5
                     valueFromModel: true
                     inputDecimals: 0
-                    value: Number(kbmDialog.kbm.carryOverMaxMs !== undefined ? kbmDialog.kbm.carryOverMaxMs : 60)
+                    value: Number(kbmDialog.kbm.carryOverMaxMs !== undefined ? kbmDialog.kbm.carryOverMaxMs : 45)
                     onMoved: v => veyra.ps5KbmSet("carryOverMaxMs", Math.round(v))
                 }
             }
