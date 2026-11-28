@@ -278,6 +278,10 @@ jobs:
           & C:\b\veyra_remoteplay_boundary_tests.exe --control-stress
           & C:\b\veyra_moonlight_protocol_tests.exe
 
+      - name: Test official GPU runtime merge scripts
+        run: |
+          & tests/ci/test-merge-official-runtimes.ps1 -RepoRoot (Get-Location).Path
+
       - name: Stage portable package
         run: |
           $name = "Veyra-$($env:GITHUB_SHA.Substring(0, 10))-win64-remoteplay-ci-no-gpu-runtimes"
@@ -310,9 +314,18 @@ jobs:
           }
           Copy-Item "$env:VCToolsRedistDir\x64\Microsoft.VC143.CRT\*.dll" $stage
           foreach ($f in 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'README.md', 'README_EN.md') { Copy-Item $f $stage }
+          Copy-Item 'scripts\Merge-Official-GPU-Runtimes.cmd' $stage
+          Copy-Item 'scripts\merge-official-runtimes.ps1' $stage
+          foreach ($mergeFile in 'Merge-Official-GPU-Runtimes.cmd', 'merge-official-runtimes.ps1') {
+            if (!(Test-Path -LiteralPath (Join-Path $stage $mergeFile) -PathType Leaf)) {
+              throw "Portable package staging is missing $mergeFile"
+            }
+          }
           @'
           Veyra Windows CI build for development testing (PS5 Remote Play + Moonlight enabled).
           DLSS, XeSS and other proprietary GPU runtimes, RIFE models, and optional audio packages are absent.
+          一键导入官方 GPU 超分/补帧模型包：双击本目录的 Merge-Official-GPU-Runtimes.cmd（或将官方原版 Veyra 便携包目录拖到该脚本图标上）。
+          One-click official GPU runtime import: double-click Merge-Official-GPU-Runtimes.cmd (or drag-and-drop an official Veyra portable folder onto it).
           '@ | Set-Content -Encoding utf8 "$stage\CI-BUILD.txt"
           Copy-Item licenses\* "$stage\licenses" -Recurse
           Copy-Item C:\v\installed\x64-windows\share\ffmpeg\copyright "$stage\licenses\FFMPEG-COPYRIGHT.txt"
@@ -329,6 +342,20 @@ jobs:
             notIncluded = 'Proprietary GPU runtimes (runtime/, runtime_local/), BGM, VB-CABLE package'
           } | ConvertTo-Json -Depth 6 | Set-Content -Encoding utf8 "$stage\BUILD-INFO.json"
           Compress-Archive -Path $stage -DestinationPath "C:\out\$name.zip"
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $zip = [System.IO.Compression.ZipFile]::OpenRead("C:\out\$name.zip")
+          try {
+            $zipEntries = @($zip.Entries | ForEach-Object { $_.FullName -replace '\\', '/' })
+            foreach ($expectedEntry in "$name/Merge-Official-GPU-Runtimes.cmd", "$name/merge-official-runtimes.ps1") {
+              if ($zipEntries -notcontains $expectedEntry) {
+                throw "Portable archive is missing $expectedEntry"
+              }
+            }
+            Write-Host 'Verified portable archive contains Merge-Official-GPU-Runtimes.cmd and merge-official-runtimes.ps1'
+          }
+          finally {
+            $zip.Dispose()
+          }
           Get-ChildItem C:\out\*.zip | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName).Hash.ToLowerInvariant(), $_.Name } |
             Set-Content -Encoding utf8 C:\out\SHA256SUMS.txt
           Write-Host '--- SHA256SUMS.txt'; Get-Content C:\out\SHA256SUMS.txt | Write-Host
