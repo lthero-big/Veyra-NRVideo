@@ -1,28 +1,21 @@
-name: Windows build (reproducible)
+name: Windows build (RemotePlay + Moonlight)
 
-# Builds veyra_qml_ui.exe and the virtual camera on a clean GitHub-hosted
-# runner. Every dependency is fetched from its upstream source at a pinned
-# commit (see scripts/ci/fetch-sdks.ps1); FFmpeg 9.0.1 is built from source by
-# vcpkg at this repository's builtin-baseline with scripts/ffmpeg/*.patch.
+# Builds veyra_qml_ui.exe (with PS5 Remote Play via pinned chiaki-ng + SDL3 3.4.14
+# and Moonlight via pinned moonlight-common-c) and the virtual camera on a clean
+# GitHub-hosted runner. Every dependency is fetched from its upstream source at a
+# pinned commit (scripts/ci/fetch-sdks.ps1, scripts/ci/fetch-streaming-deps.ps1);
+# FFmpeg 9.0.1 is built from source by vcpkg at this repository's builtin-baseline
+# with scripts/ffmpeg/*.patch.
 # Outputs: a portable zip without proprietary runtime DLLs, SHA256SUMS and,
-# outside pull requests, a signed build-provenance attestation so users can
-# check that a download came from this workflow:
-#   gh attestation verify <zip> -R Likely7/Veyra-NRVideo
+# outside pull requests, a signed build-provenance attestation.
 
 on:
   workflow_dispatch:
   push:
-    # Branch pushes run only when the CI files change; version tags always run
-    # (GitHub does not apply path filters to tag pushes).
-    branches: ['**']
+    branches: ['main']
     tags: ['v*']
-    paths:
-      - '.github/workflows/windows-build.yml'
-      - 'scripts/ci/**'
   pull_request:
-    paths:
-      - '.github/workflows/windows-build.yml'
-      - 'scripts/ci/**'
+    branches: ['main']
 
 permissions:
   contents: read
@@ -35,9 +28,14 @@ env:
   VCPKG_COMMIT: 30ef65cad98f08e7197c9a1656fbd871bcb72f2d   # = vcpkg.json builtin-baseline
   QT_VERSION: '6.8.3'
   CARGO_C_VERSION: '0.10.26'
+  PROTOC_VERSION: '29.3'
+  PROTOC_ZIP_SHA256: '57ea59e9f551ad8d71ffaa9b5cfbe0ca1f4e720972a1db7ec2d12ab44bff9383'
+  PYTHON_PROTOBUF_VERSION: '5.29.3'
+  VCPKG_CACHE_SCHEMA: 'v2-rp-ml-sdl3'
 
 jobs:
   build:
+    name: Windows x64 (RemotePlay + Moonlight)
     runs-on: windows-2022
     timeout-minutes: 300
     permissions:
@@ -57,25 +55,73 @@ jobs:
           if (Test-Path third_party_local) { throw 'third_party_local must not be tracked in Git' }
           scripts/ci/fetch-sdks.ps1 -VeyraRoot . -WorkRoot C:\sdk-src -ManifestOut C:\sdk-manifest.json
 
+      - name: Restore pinned Chiaki and Moonlight source trees
+        id: streaming-src-cache
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: C:\streaming-src
+          key: streaming-src-${{ hashFiles('scripts/remoteplay/dependency-lock.json', 'scripts/remoteplay/patches/**', 'scripts/moonlight/dependency-lock.json') }}-v1
+
+      - name: Stage and verify pinned Chiaki (0001..0005) and Moonlight sources
+        run: |
+          scripts/ci/fetch-streaming-deps.ps1 -VeyraRoot . -WorkRoot C:\streaming-src -ManifestOut C:\streaming-manifest.json
+
+      - name: Save pinned Chiaki and Moonlight source trees
+        if: steps.streaming-src-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: C:\streaming-src
+          key: streaming-src-${{ hashFiles('scripts/remoteplay/dependency-lock.json', 'scripts/remoteplay/patches/**', 'scripts/moonlight/dependency-lock.json') }}-v1
+
+      - name: Install protoc ${{ env.PROTOC_VERSION }} and Python protobuf
+        run: |
+          $pythonExe = (Get-Command python).Source
+          Write-Host "Using Python: $pythonExe"
+          & $pythonExe --version
+          & $pythonExe -m pip install --disable-pip-version-check --quiet "protobuf==$env:PYTHON_PROTOBUF_VERSION"
+          "VEYRA_PYTHON_EXE=$($pythonExe -replace '\\', '/')" >> $env:GITHUB_ENV
+
+          $zip = 'C:\protoc.zip'
+          $url = "https://github.com/protocolbuffers/protobuf/releases/download/v$env:PROTOC_VERSION/protoc-$env:PROTOC_VERSION-win64.zip"
+          Invoke-WebRequest -Uri $url -OutFile $zip
+          $got = (Get-FileHash -Algorithm SHA256 -LiteralPath $zip).Hash.ToLowerInvariant()
+          if ($got -ne $env:PROTOC_ZIP_SHA256) {
+            throw "protoc-$env:PROTOC_VERSION-win64.zip SHA-256 $got != expected $env:PROTOC_ZIP_SHA256"
+          }
+          Expand-Archive -LiteralPath $zip -DestinationPath C:\protoc -Force
+          Remove-Item -LiteralPath $zip -Force
+          if (-not (Test-Path -LiteralPath 'C:\protoc\bin\protoc.exe')) { throw 'protoc.exe missing after extract' }
+          & C:\protoc\bin\protoc.exe --version
+          'C:\protoc\bin' >> $env:GITHUB_PATH
+
       - name: Install Qt ${{ env.QT_VERSION }}
         uses: jurplel/install-qt-action@d325aaf2a8baeeda41ad0b5d39f84a6af9bcf005 # v4.3.0
         with:
           version: ${{ env.QT_VERSION }}
           arch: win64_msvc2022_64
-          cache: false
+          cache: true
 
       - uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1.13.0
         with:
           arch: x64
 
+      - name: Restore libdovi
+        id: libdovi-cache
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: C:\dovi
+          key: libdovi-3.4.0-d1abe0e2-v1
+
       - name: Restore cargo-c
         id: cargo-c-cache
+        if: steps.libdovi-cache.outputs.cache-hit != 'true'
         uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
         with:
           path: ~\.cargo\bin\cargo-c*
           key: cargo-c-${{ env.CARGO_C_VERSION }}-v1
 
       - name: Build libdovi 3.4.0 from source
+        if: steps.libdovi-cache.outputs.cache-hit != 'true'
         run: |
           if ('${{ steps.cargo-c-cache.outputs.cache-hit }}' -ne 'true') {
             cargo install cargo-c --version $env:CARGO_C_VERSION --locked
@@ -91,11 +137,18 @@ jobs:
           Get-ChildItem C:\dovi -Recurse -File | Select-Object -ExpandProperty FullName
 
       - name: Save cargo-c
-        if: steps.cargo-c-cache.outputs.cache-hit != 'true'
+        if: steps.libdovi-cache.outputs.cache-hit != 'true' && steps.cargo-c-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
         with:
           path: ~\.cargo\bin\cargo-c*
           key: cargo-c-${{ env.CARGO_C_VERSION }}-v1
+
+      - name: Save libdovi
+        if: steps.libdovi-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: C:\dovi
+          key: libdovi-3.4.0-d1abe0e2-v1
 
       - name: Fetch vcpkg at the builtin-baseline and prepare the patched FFmpeg port
         run: |
@@ -113,50 +166,119 @@ jobs:
         uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
         with:
           path: C:\vcache
-          key: vcpkg-${{ env.VCPKG_COMMIT }}-${{ env.OVERLAY_HASH }}-v1
+          key: vcpkg-${{ env.VCPKG_COMMIT }}-${{ env.OVERLAY_HASH }}-${{ env.VCPKG_CACHE_SCHEMA }}
+          restore-keys: |
+            vcpkg-${{ env.VCPKG_COMMIT }}-${{ env.OVERLAY_HASH }}-
 
-      - name: Build FFmpeg 9.0.1 (slices256, deinterlace, D3D12VA reference pool), dav1d, zlib and libass
+      - name: Build FFmpeg 9.0.1, libass, RemotePlay/Moonlight deps, SDL3 3.4.14 and pkgconf
         env:
           VCPKG_BINARY_SOURCES: clear;files,C:\vcache,readwrite
           VCPKG_DISABLE_METRICS: '1'
         run: |
           New-Item -ItemType Directory -Force C:\vcache | Out-Null
           # --classic: vcpkg.json in the repo root would otherwise force manifest mode.
+          # All RemotePlay/Moonlight/libass libraries and pkgconf use x64-windows-static
+          # so they match Veyra's /MT static CRT and never leak extra DLLs into x64-windows/bin.
           C:\v\vcpkg.exe install --classic --overlay-ports=C:\vcpkg-overlay --clean-after-build `
             'ffmpeg[core,avcodec,avformat,avfilter,swresample,swscale,dav1d,zlib]:x64-windows' `
-            'libass:x64-windows-static'
+            'libass:x64-windows-static' `
+            'openssl:x64-windows-static' `
+            'opus:x64-windows-static' `
+            'json-c:x64-windows-static' `
+            'libevent:x64-windows-static' `
+            'miniupnpc:x64-windows-static' `
+            'sdl3:x64-windows-static' `
+            'pkgconf:x64-windows-static'
           $list = C:\v\vcpkg.exe list --classic
           $list | Set-Content -Encoding utf8 C:\vcpkg-list.txt
           $list | Write-Host
-          if (-not ($list -match '^ffmpeg:x64-windows')) { throw 'ffmpeg not installed' }
+          foreach ($pkg in @('ffmpeg:x64-windows', 'libass:x64-windows-static', 'openssl:x64-windows-static',
+                             'opus:x64-windows-static', 'json-c:x64-windows-static', 'libevent:x64-windows-static',
+                             'miniupnpc:x64-windows-static', 'sdl3:x64-windows-static', 'pkgconf:x64-windows-static')) {
+            if (-not ($list -match "^$([regex]::Escape($pkg))\b")) { throw "$pkg not installed" }
+          }
+          if (-not (Test-Path -LiteralPath 'C:\v\installed\x64-windows-static\tools\pkgconf\pkgconf.exe')) {
+            throw 'pkgconf.exe missing from x64-windows-static/tools/pkgconf'
+          }
 
       - name: Save vcpkg binary cache
         if: steps.vcpkg-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
         with:
           path: C:\vcache
-          key: vcpkg-${{ env.VCPKG_COMMIT }}-${{ env.OVERLAY_HASH }}-v1
+          key: vcpkg-${{ env.VCPKG_COMMIT }}-${{ env.OVERLAY_HASH }}-${{ env.VCPKG_CACHE_SCHEMA }}
 
-      - name: Configure (preset x64-release)
+      - name: Configure (preset x64-release, RemotePlay + Moonlight ON)
+        env:
+          PKG_CONFIG_PATH: C:/v/installed/x64-windows-static/lib/pkgconfig
         run: |
+          $chiakiStage = $env:CHIAKI_STAGE_DIR -replace '\\', '/'
+          $chiakiClean = $env:CHIAKI_CLEAN_DIR -replace '\\', '/'
+          $moonlightSrc = $env:MOONLIGHT_SOURCE_DIR -replace '\\', '/'
+          $dlssRoot = (Resolve-Path third_party_local/nvidia/DLSS_SDK_310.7.0).Path -replace '\\', '/'
+          $qtRoot = $env:QT_ROOT_DIR -replace '\\', '/'
+
           cmake --preset x64-release -B C:\b `
             -DVEYRA_BUILD_QML_UI=ON `
             -DVEYRA_ENABLE_EXPERIMENTAL_DLSSNR=ON `
-            "-DVEYRA_DLSS_SDK_ROOT=$((Resolve-Path third_party_local/nvidia/DLSS_SDK_310.7.0).Path)" `
+            -DVEYRA_ENABLE_REMOTEPLAY=ON `
+            -DVEYRA_ENABLE_MOONLIGHT=ON `
+            "-DVEYRA_RP_CHIAKI_SOURCE_DIR=$chiakiStage" `
+            "-DVEYRA_RP_CHIAKI_VERIFY_DIR=$chiakiClean" `
+            "-DVEYRA_MOONLIGHT_SOURCE_DIR=$moonlightSrc" `
+            "-DVEYRA_DLSS_SDK_ROOT=$dlssRoot" `
             -DVEYRA_FFMPEG_ROOT=C:/v/installed/x64-windows `
             -DVEYRA_LIBASS_ROOT=C:/v/installed/x64-windows-static `
             -DVEYRA_LIBDOVI_ROOT=C:/dovi `
-            "-DCMAKE_PREFIX_PATH=$env:QT_ROOT_DIR"
+            -DOPENSSL_ROOT_DIR=C:/v/installed/x64-windows-static `
+            -DOPENSSL_USE_STATIC_LIBS=ON `
+            -DPROTOC=C:/protoc/bin/protoc.exe `
+            -DPKG_CONFIG_EXECUTABLE=C:/v/installed/x64-windows-static/tools/pkgconf/pkgconf.exe `
+            "-DPython3_EXECUTABLE=$env:VEYRA_PYTHON_EXE" `
+            "-DPYTHON_EXECUTABLE=$env:VEYRA_PYTHON_EXE" `
+            "-DCMAKE_PREFIX_PATH=C:/v/installed/x64-windows-static;$qtRoot"
 
-      - name: Build veyra_qml_ui, virtual camera and shaders
+          $cache = Get-Content -LiteralPath C:\b\CMakeCache.txt -Raw
+          foreach ($entry in @('VEYRA_ENABLE_REMOTEPLAY:BOOL=ON', 'VEYRA_ENABLE_MOONLIGHT:BOOL=ON')) {
+            if (-not $cache.Contains($entry)) { throw "CMakeCache missing $entry" }
+          }
+          Write-Host 'Verified CMakeCache: VEYRA_ENABLE_REMOTEPLAY=ON and VEYRA_ENABLE_MOONLIGHT=ON'
+
+      - name: Build veyra_qml_ui, chiaki-lib, virtual camera, shaders and tests
         run: |
-          cmake --build C:\b --parallel --target veyra_qml_ui veyra_virtualcam_components
+          cmake --build C:\b --parallel --target `
+            chiaki-lib `
+            veyra_qml_ui `
+            veyra_virtualcam_components `
+            veyra_remoteplay_feedback_wire_tests `
+            veyra_remoteplay_udp_buffer_tests `
+            veyra_remoteplay_trigger_filter_tests `
+            veyra_remoteplay_profile_tests `
+            veyra_remoteplay_boundary_tests `
+            veyra_moonlight_protocol_tests
+
+          $chiakiLibs = Get-ChildItem C:\b\chiaki -Recurse -Filter '*chiaki*.lib'
+          if (-not $chiakiLibs) { throw 'chiaki-lib static library artifact not found in build tree' }
+          Write-Host "Verified chiaki-lib built: $($chiakiLibs.FullName -join ', ')"
+
           $shaders = ninja -C C:\b -t targets all | ForEach-Object { ($_ -split ':')[0] } | Where-Object { $_ -match '^veyra_shader_' } | Sort-Object -Unique
           if ($shaders) { cmake --build C:\b --parallel --target @shaders }
 
+      - name: Run non-hardware RemotePlay and Moonlight unit tests
+        run: |
+          $env:PATH = "C:\v\installed\x64-windows\bin;C:\dovi\bin;$env:PATH"
+          ctest --test-dir C:\b -R 'remoteplay-(feedback-wire|udp-buffer)' --output-on-failure --timeout 30
+          & C:\b\veyra_remoteplay_trigger_filter_tests.exe
+          & C:\b\veyra_remoteplay_profile_tests.exe
+          & C:\b\veyra_remoteplay_boundary_tests.exe
+          & C:\b\veyra_remoteplay_boundary_tests.exe --virtual
+          & C:\b\veyra_remoteplay_boundary_tests.exe --follow
+          & C:\b\veyra_remoteplay_boundary_tests.exe --control-stress
+          & C:\b\veyra_moonlight_protocol_tests.exe
+
       - name: Stage portable package
         run: |
-          $name = "Veyra-$($env:GITHUB_SHA.Substring(0, 10))-win64-ci-no-gpu-runtimes"
+          $name = "Veyra-$($env:GITHUB_SHA.Substring(0, 10))-win64-remoteplay-ci-no-gpu-runtimes"
           $stage = "C:\out\$name"
           New-Item -ItemType Directory -Force $stage, "$stage\qml", "$stage\licenses" | Out-Null
           Copy-Item C:\b\veyra_qml_ui.exe $stage
@@ -187,8 +309,7 @@ jobs:
           Copy-Item "$env:VCToolsRedistDir\x64\Microsoft.VC143.CRT\*.dll" $stage
           foreach ($f in 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'README.md', 'README_EN.md') { Copy-Item $f $stage }
           @'
-          Veyra Windows CI build for development testing.
-          The official release packages are on the project's GitHub Releases page.
+          Veyra Windows CI build for development testing (PS5 Remote Play + Moonlight enabled).
           DLSS, XeSS and other proprietary GPU runtimes, RIFE models, and optional audio packages are absent.
           '@ | Set-Content -Encoding utf8 "$stage\CI-BUILD.txt"
           Copy-Item licenses\* "$stage\licenses" -Recurse
@@ -199,8 +320,10 @@ jobs:
           [ordered]@{
             commit = $env:GITHUB_SHA; runId = $env:GITHUB_RUN_ID; runner = "$env:ImageOS $env:ImageVersion"
             msvc = $env:VCToolsVersion; windowsSdk = $env:WindowsSDKVersion; qt = $env:QT_VERSION
+            features = [ordered]@{ remotePlay = $true; moonlight = $true; sdl3 = '3.4.14' }
             vcpkgCommit = $env:VCPKG_COMMIT; vcpkgPackages = (Get-Content C:\vcpkg-list.txt)
             sdks = (Get-Content C:\sdk-manifest.json -Raw | ConvertFrom-Json)
+            streaming = (Get-Content C:\streaming-manifest.json -Raw | ConvertFrom-Json)
             notIncluded = 'Proprietary GPU runtimes (runtime/, runtime_local/), BGM, VB-CABLE package'
           } | ConvertTo-Json -Depth 6 | Set-Content -Encoding utf8 "$stage\BUILD-INFO.json"
           Compress-Archive -Path $stage -DestinationPath "C:\out\$name.zip"
@@ -220,7 +343,7 @@ jobs:
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: veyra-windows-ci-no-gpu-runtimes
+          name: veyra-windows-ci-remoteplay-no-gpu-runtimes
           path: |
             C:\out\*.zip
             C:\out\SHA256SUMS.txt

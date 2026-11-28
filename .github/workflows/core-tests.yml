@@ -1,0 +1,41 @@
+name: Linux core unit tests
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['main']
+  pull_request:
+    branches: ['main']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: core-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  remoteplay-core:
+    name: RemotePlay C++20 core tests (ASan/UBSan)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3 # v6.0.0
+        with:
+          persist-credentials: false
+
+      - name: Configure pure C++20 remoteplay core tests
+        run: |
+          cmake -S services/remoteplay-probe -B out/remoteplay-core \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DVEYRA_RP_BUILD_NATIVE=OFF \
+            -DVEYRA_RP_SANITIZERS=ON
+
+      - name: Build remoteplay core tests
+        run: cmake --build out/remoteplay-core --parallel
+
+      - name: Run remoteplay core CTest suite
+        run: ctest --test-dir out/remoteplay-core --output-on-failure --timeout 30
+
+      - name: Check i18n catalog consistency
+        run: python3 -X utf8 -B scripts/i18n/extract.py --check
