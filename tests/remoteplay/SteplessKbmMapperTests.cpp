@@ -54,6 +54,7 @@ KBM_TEST(radial_antideadzone_360_fidelity) {
     cfg.sensitivityX = 1.0;
     cfg.sensitivityY = 1.0;
     cfg.antiDeadzone = 0.22;
+    cfg.axialDeadzone = 0.0;
     cfg.curveExponent = 0.85;
     cfg.emaAlpha = 1.0;
     cfg.maxSpeed = 2400.0;
@@ -126,7 +127,8 @@ KBM_TEST(response_curve_monotonicity_and_clamping) {
     const double diagMag = std::hypot(static_cast<double>(s.rightX), static_cast<double>(s.rightY)) / 32767.0;
     CHECK(std::abs(diagMag - 1.0) < 0.002);
 
-    // Single-axis saturation hits exact 32767 / -32767.
+    // Single-axis saturation hits exact 32767 / -32767 (reset prior diagonal carry-over first).
+    mapper.resetInput();
     mapper.onMouseMove(-500000, 0, ms(8));
     const auto sLeft = mapper.poll(ms(8));
     CHECK(sLeft.rightX == -32767 && sLeft.rightY == 0);
@@ -141,6 +143,7 @@ KBM_TEST(independent_xy_sensitivity_and_invert_y) {
     cfg.sensitivityX = 1.0;
     cfg.sensitivityY = 2.0;
     cfg.antiDeadzone = 0.0;
+    cfg.axialDeadzone = 0.0;
     cfg.curveExponent = 1.0;
     cfg.emaAlpha = 1.0;
     cfg.maxSpeed = 4000.0;
@@ -168,6 +171,7 @@ KBM_TEST(ads_multiplier_toggle_and_recovery) {
     cfg.sensitivityX = 1.0;
     cfg.sensitivityY = 1.0;
     cfg.antiDeadzone = 0.0;
+    cfg.axialDeadzone = 0.0;
     cfg.curveExponent = 1.0;
     cfg.emaAlpha = 1.0;
     cfg.maxSpeed = 4000.0;
@@ -478,6 +482,7 @@ KBM_TEST(presets_rebinding_and_json_roundtrip) {
     custom.sensitivityY = 1.85;
     custom.invertY = true;
     custom.antiDeadzone = 0.28;
+    custom.axialDeadzone = 0.14;
     custom.curveExponent = 1.45;
     custom.adsMultiplier = 0.55;
     custom.emaAlpha = 0.42;
@@ -515,13 +520,15 @@ KBM_TEST(presets_rebinding_and_json_roundtrip) {
     dirty.sensitivityX = std::numeric_limits<double>::quiet_NaN();
     dirty.curveExponent = std::numeric_limits<double>::infinity();
     dirty.mouseDpi = std::numeric_limits<double>::quiet_NaN();
+    dirty.axialDeadzone = std::numeric_limits<double>::quiet_NaN();
     dirty.carryOverMaxMs = -std::numeric_limits<double>::infinity();
     dirty.flickBoost = std::numeric_limits<double>::quiet_NaN();
     const auto clean = dirty.sanitized();
     CHECK(std::isfinite(clean.sensitivityX) && clean.sensitivityX >= SteplessKbmConfig::kMinSensitivity);
     CHECK(std::isfinite(clean.curveExponent) && clean.curveExponent >= SteplessKbmConfig::kMinCurveExponent);
     CHECK(clean.mouseDpi == SteplessKbmConfig::kReferenceMouseDpi);
-    CHECK(clean.carryOverMaxMs == 60.0);
+    CHECK(clean.axialDeadzone == 0.08);
+    CHECK(clean.carryOverMaxMs == 45.0);
     CHECK(clean.flickBoost == 0.0);
 }
 
@@ -802,17 +809,18 @@ KBM_TEST(l3r3_combo_action_and_capslock_default) {
 
 // 17. Legacy JSON backward compatibility (without mouseDpi / carryOverMaxMs / flickBoost / l3r3) + V2 defaults.
 KBM_TEST(legacy_json_backward_compatibility_and_v2_defaults) {
-    // Verify V2 tuned defaults on FPS preset.
+    // Verify V2/V3 tuned defaults on FPS preset.
     const auto fps = makeKbmPreset(KbmPresetId::Fps);
     CHECK(fps.mouseDpi == 1600.0);
+    CHECK(fps.axialDeadzone == 0.08);
     CHECK(fps.maxSpeed == 4200.0);
     CHECK(fps.emaAlpha == 1.0);
-    CHECK(fps.carryOverMaxMs == 60.0);
+    CHECK(fps.carryOverMaxMs == 45.0);
     CHECK(fps.flickBoost == 0.0);
     CHECK(makeKbmPreset(KbmPresetId::Tps).maxSpeed == 4200.0);
     CHECK(makeKbmPreset(KbmPresetId::Vehicle).maxSpeed == 4200.0);
 
-    // Legacy v1 JSON (from Stage 2/3/5) missing all V2 fields & l3r3 binding.
+    // Legacy v1 JSON (from Stage 2/3/5) missing all V2/V3 fields & l3r3 binding.
     const std::string legacyJson = R"({
       "version": 1,
       "preset": "custom",
@@ -843,27 +851,229 @@ KBM_TEST(legacy_json_backward_compatibility_and_v2_defaults) {
     CHECK(parsed->invertY == true);
     CHECK(parsed->maxSpeed == 2400.0);
     CHECK(parsed->emaAlpha == 0.75);
-    // V2 fields fall back cleanly to defaults.
+    // V2/V3 fields fall back cleanly to defaults.
     CHECK(parsed->mouseDpi == 1600.0);
-    CHECK(parsed->carryOverMaxMs == 60.0);
+    CHECK(parsed->axialDeadzone == 0.08);
+    CHECK(parsed->carryOverMaxMs == 45.0);
     CHECK(parsed->flickBoost == 0.0);
     CHECK(parsed->binding(KbmAction::L3R3).primary == kbm_key::CapsLock);
     CHECK(parsed->binding(KbmAction::L3R3).secondary == kKeyUnbound);
 
-    // V2 clamping bounds via JSON.
+    // V2/V3 clamping bounds via JSON.
     const auto clamped = deserializeKbmConfigJson(
-        R"({"version":1,"mouseDpi":50.0,"carryOverMaxMs":500.0,"flickBoost":9.0})");
+        R"({"version":1,"mouseDpi":50.0,"axialDeadzone":0.80,"carryOverMaxMs":500.0,"flickBoost":9.0})");
     CHECK(clamped.has_value());
     CHECK(clamped->mouseDpi == SteplessKbmConfig::kMinMouseDpi);
+    CHECK(clamped->axialDeadzone == SteplessKbmConfig::kMaxAxialDeadzone);
     CHECK(clamped->carryOverMaxMs == SteplessKbmConfig::kMaxCarryOverMaxMs);
     CHECK(clamped->flickBoost == SteplessKbmConfig::kMaxFlickBoost);
 
     const auto clampedHigh = deserializeKbmConfigJson(
-        R"({"version":1,"mouseDpi":99999.0,"carryOverMaxMs":-10.0,"flickBoost":-2.0})");
+        R"({"version":1,"mouseDpi":99999.0,"axialDeadzone":-0.25,"carryOverMaxMs":-10.0,"flickBoost":-2.0})");
     CHECK(clampedHigh.has_value());
     CHECK(clampedHigh->mouseDpi == SteplessKbmConfig::kMaxMouseDpi);
+    CHECK(clampedHigh->axialDeadzone == SteplessKbmConfig::kMinAxialDeadzone);
     CHECK(clampedHigh->carryOverMaxMs == SteplessKbmConfig::kMinCarryOverMaxMs);
     CHECK(clampedHigh->flickBoost == SteplessKbmConfig::kMinFlickBoost);
+}
+
+// 18. Axial / cross anti-deadzone: diagonal vertical micro-adjust fidelity & strict zero single-axis drift.
+KBM_TEST(axial_deadzone_diagonal_fidelity_and_zero_drift) {
+    SteplessKbmConfig cfg = makeKbmPreset(KbmPresetId::Fps);
+    cfg.mouseDpi = 1600.0;
+    cfg.sensitivityX = 1.0;
+    cfg.sensitivityY = 1.0;
+    cfg.antiDeadzone = 0.14;
+    cfg.axialDeadzone = 0.10;
+    cfg.curveExponent = 0.85;
+    cfg.maxSpeed = 4200.0;
+    cfg.emaAlpha = 1.0;
+    cfg.carryOverMaxMs = 0.0;
+
+    // 18a. High horizontal speed + small vertical micro-adjust (dx=80, dy=6):
+    // |rightNormY| must strictly exceed axialDeadzone (0.10) instead of being crushed into a cross deadzone.
+    {
+        SteplessKbmMapper mapper(cfg);
+        mapper.poll(ms(0));
+        mapper.onMouseMove(80, 6, ms(4));
+        const auto s = mapper.poll(ms(4));
+        const auto d = mapper.diagnostics();
+        CHECK(d.rightNormX > 0.10);
+        CHECK(d.rightNormY > 0.10);
+        CHECK(std::abs(d.rightNormY) > cfg.axialDeadzone);
+        CHECK(s.rightY > 3276);
+        CHECK(std::hypot(d.rightNormX, d.rightNormY) <= 1.0 + 1e-6);
+
+        // Negative vertical micro-adjust preserves negative sign and crosses -axialDeadzone.
+        mapper.onMouseMove(80, -6, ms(8));
+        const auto sNeg = mapper.poll(ms(8));
+        const auto dNeg = mapper.diagnostics();
+        CHECK(dNeg.rightNormY < -cfg.axialDeadzone);
+        CHECK(sNeg.rightY < -3276);
+    }
+
+    // 18b. Extreme horizontal speed + tiny 1-count vertical adjustment even at max axialDeadzone (0.30).
+    {
+        SteplessKbmConfig maxAdCfg = cfg;
+        maxAdCfg.axialDeadzone = SteplessKbmConfig::kMaxAxialDeadzone;
+        SteplessKbmMapper mapper(maxAdCfg);
+        mapper.poll(ms(0));
+        mapper.onMouseMove(200, 1, ms(4));
+        const auto s = mapper.poll(ms(4));
+        const auto d = mapper.diagnostics();
+        CHECK(d.rightNormY > maxAdCfg.axialDeadzone);
+        CHECK(d.rightNormX > maxAdCfg.axialDeadzone);
+        CHECK(std::hypot(d.rightNormX, d.rightNormY) <= 1.0 + 1e-6);
+        CHECK(s.rightY > 0 && s.rightX > 0);
+    }
+
+    // 18c. Pure horizontal move (dy == 0) must keep rightNormY == 0.0 (zero vertical drift),
+    // and pure vertical move (dx == 0) must keep rightNormX == 0.0 (zero horizontal drift).
+    {
+        SteplessKbmMapper mapper(cfg);
+        mapper.poll(ms(0));
+        mapper.onMouseMove(80, 0, ms(4));
+        const auto sHoriz = mapper.poll(ms(4));
+        CHECK(mapper.diagnostics().rightNormY == 0.0);
+        CHECK(sHoriz.rightY == 0);
+        CHECK(mapper.diagnostics().rightNormX > 0.99);
+
+        mapper.resetInput();
+        mapper.poll(ms(8));
+        mapper.onMouseMove(0, -12, ms(12));
+        const auto sVert = mapper.poll(ms(12));
+        CHECK(mapper.diagnostics().rightNormX == 0.0);
+        CHECK(sVert.rightX == 0);
+        CHECK(mapper.diagnostics().rightNormY < -cfg.axialDeadzone);
+    }
+}
+
+// 19. Independent X/Y carry-over pool: horizontal flick backlog never crushes vertical micro-adjust.
+KBM_TEST(independent_xy_carry_over_vertical_unattenuated) {
+    SteplessKbmConfig cfg = makeKbmPreset(KbmPresetId::Fps);
+    cfg.mouseDpi = 1600.0;
+    cfg.sensitivityX = 1.0;
+    cfg.sensitivityY = 1.0;
+    cfg.antiDeadzone = 0.0;
+    cfg.axialDeadzone = 0.0;
+    cfg.curveExponent = 1.0;
+    cfg.maxSpeed = 4000.0; // 16 counts per 4ms frame
+    cfg.emaAlpha = 1.0;
+    cfg.carryOverMaxMs = 45.0; // 180 counts cap per axis
+
+    SteplessKbmMapper mapper(cfg);
+    mapper.poll(ms(0));
+
+    // Frame 1: huge horizontal flick -> fills carryX_ to 45ms (180 counts), carryY_ stays 0.
+    mapper.onMouseMove(500, 0, ms(4));
+    const auto f1 = mapper.poll(ms(4));
+    CHECK(f1.rightX == 32767 && f1.rightY == 0);
+    CHECK(std::abs(mapper.diagnostics().carryOverRemainingMs - 45.0) < 0.2);
+
+    // Frame 2: small vertical micro-adjust (dy = 6 => vy = 1500 counts/s) while carryX_ = 180 is draining.
+    // With decoupled X/Y carry, consumedVx = 4000 and consumedVy = 1500 -> uy = 1500 / hypot(4000, 1500) ≈ 0.351!
+    // (Coupled 2D carry would have crushed uy to 6 / 180.1 ≈ 0.033.)
+    mapper.onMouseMove(0, 6, ms(8));
+    const auto f2 = mapper.poll(ms(8));
+    const auto d2 = mapper.diagnostics();
+    CHECK(f2.rightX > 0 && f2.rightY > 0);
+    CHECK(std::abs(d2.smoothedVelocityY - 1500.0) < 1e-3);
+    CHECK(d2.rightNormY > 0.34 && d2.rightNormY < 0.37);
+    CHECK(d2.turnSpeedCapped);
+}
+
+// 20. Independent per-axis reversal guard: reversing one axis clears only that axis's carry-over pool.
+KBM_TEST(independent_xy_carry_over_reverse_clearing) {
+    SteplessKbmConfig cfg = makeKbmPreset(KbmPresetId::Fps);
+    cfg.mouseDpi = 1600.0;
+    cfg.sensitivityX = 1.0;
+    cfg.sensitivityY = 1.0;
+    cfg.antiDeadzone = 0.0;
+    cfg.axialDeadzone = 0.0;
+    cfg.curveExponent = 1.0;
+    cfg.maxSpeed = 4000.0;
+    cfg.emaAlpha = 1.0;
+    cfg.carryOverMaxMs = 45.0;
+
+    // 20a. Reverse X only -> carryX_ cleared immediately, carryY_ preserved!
+    {
+        SteplessKbmMapper mapper(cfg);
+        mapper.poll(ms(0));
+        mapper.onMouseMove(500, 500, ms(4));
+        const auto f1 = mapper.poll(ms(4));
+        CHECK(f1.rightX > 0 && f1.rightY > 0);
+        CHECK(std::abs(mapper.diagnostics().carryOverRemainingMs - 45.0) < 0.2);
+
+        // Reverse X with tiny -4 counts while leaving Y untouched (dy = 0).
+        mapper.onMouseMove(-4, 0, ms(8));
+        const auto f2 = mapper.poll(ms(8));
+        const auto d2 = mapper.diagnostics();
+        CHECK(f2.rightX < 0);
+        CHECK(f2.rightY > 0);
+        // carryY_ was preserved and drained 4ms out of 45ms -> ~41ms remaining.
+        CHECK(d2.carryOverRemainingMs > 40.0 && d2.carryOverRemainingMs < 42.0);
+
+        // Next idle frame: X carry is gone (rightX == 0), while Y carry continues draining!
+        const auto f3 = mapper.poll(ms(12));
+        CHECK(f3.rightX == 0);
+        CHECK(f3.rightY == 32767);
+    }
+
+    // 20b. Reverse Y only -> carryY_ cleared immediately, carryX_ preserved!
+    {
+        SteplessKbmMapper mapper(cfg);
+        mapper.poll(ms(0));
+        mapper.onMouseMove(500, 500, ms(4));
+        mapper.poll(ms(4));
+
+        mapper.onMouseMove(0, -4, ms(8));
+        const auto f2 = mapper.poll(ms(8));
+        const auto d2 = mapper.diagnostics();
+        CHECK(f2.rightY < 0);
+        CHECK(f2.rightX > 0);
+        CHECK(d2.carryOverRemainingMs > 40.0 && d2.carryOverRemainingMs < 42.0);
+
+        // Next idle frame: Y carry is gone (rightY == 0), while X carry continues draining!
+        const auto f3 = mapper.poll(ms(12));
+        CHECK(f3.rightY == 0);
+        CHECK(f3.rightX == 32767);
+    }
+}
+
+// 21. 2ms (500 Hz) high-frequency event-driven polling dt-normalization matches 4ms (250 Hz) identically.
+KBM_TEST(high_frequency_2ms_500hz_dt_normalization_consistency) {
+    for (const double ema : {1.0, 0.50}) {
+        SteplessKbmConfig cfg = makeKbmPreset(KbmPresetId::Fps);
+        cfg.mouseDpi = 1600.0;
+        cfg.sensitivityX = 1.0;
+        cfg.sensitivityY = 1.0;
+        cfg.antiDeadzone = 0.14;
+        cfg.axialDeadzone = 0.08;
+        cfg.curveExponent = 0.85;
+        cfg.maxSpeed = 4200.0;
+        cfg.emaAlpha = ema;
+        cfg.carryOverMaxMs = 45.0;
+
+        SteplessKbmMapper m2ms(cfg);
+        SteplessKbmMapper m4ms(cfg);
+        m2ms.poll(ms(0));
+        m4ms.poll(ms(0));
+
+        // Same constant physical velocity: vx = 2000 counts/s, vy = -1000 counts/s over 40ms.
+        // 2ms poll: (dx=4, dy=-2) every 2ms; 4ms poll: (dx=8, dy=-4) every 4ms.
+        ControllerState last2ms{}, last4ms{};
+        for (int t = 2; t <= 40; t += 2) {
+            m2ms.onMouseMove(4, -2, ms(t));
+            last2ms = m2ms.poll(ms(t));
+            if (t % 4 == 0) {
+                m4ms.onMouseMove(8, -4, ms(t));
+                last4ms = m4ms.poll(ms(t));
+            }
+        }
+        CHECK(last2ms.rightX > 0 && last2ms.rightY < 0);
+        CHECK(std::abs(last2ms.rightX - last4ms.rightX) <= 2);
+        CHECK(std::abs(last2ms.rightY - last4ms.rightY) <= 2);
+    }
 }
 
 } // namespace

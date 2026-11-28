@@ -121,6 +121,7 @@ namespace Gdiplus { using std::min; using std::max; }
 #include <pdhmsg.h>
 #pragma comment(lib, "pdh.lib")
 #include <atomic>
+#include <condition_variable>
 #include <set>
 #include <mutex>
 #include <thread>
@@ -527,34 +528,58 @@ struct QmlPlayerBridge::Impl {
     // --- PS5 Stepless KBM mapping ---
     struct Ps5KbmInputSink final : moonlight::InputSink {
         std::mutex* mutex = nullptr;
+        std::condition_variable* wakeCv = nullptr;
+        bool* wakeFlag = nullptr;
         remoteplay::SteplessKbmMapper* mapper = nullptr;
         std::function<void()> onModeToggled;
+        void markWakeLocked() const noexcept {
+            if (wakeFlag) *wakeFlag = true;
+        }
+        void wakePoll() const noexcept {
+            if (wakeCv) wakeCv->notify_one();
+        }
         void key(uint32_t /*virtualKey*/, uint32_t scanCode, bool extended, bool down) override {
             if (!mapper || !mutex) return;
             remoteplay::KbmKeyResult res = remoteplay::KbmKeyResult::Ignored;
             {
                 std::lock_guard lock(*mutex);
                 res = mapper->onKey(scanCode, extended, down, remoteplay::monotonic100ns());
+                markWakeLocked();
             }
+            wakePoll();
             if (res == remoteplay::KbmKeyResult::ModeToggled && onModeToggled) onModeToggled();
         }
         void mouseMove(int dx, int dy) override {
             if (!mapper || !mutex) return;
-            std::lock_guard lock(*mutex);
-            mapper->onMouseMove(dx, dy, remoteplay::monotonic100ns());
+            {
+                std::lock_guard lock(*mutex);
+                mapper->onMouseMove(dx, dy, remoteplay::monotonic100ns());
+                markWakeLocked();
+            }
+            wakePoll();
         }
         void mouseButton(int button, bool down) override {
             if (!mapper || !mutex) return;
-            std::lock_guard lock(*mutex);
-            mapper->onMouseButton(button, down, remoteplay::monotonic100ns());
+            {
+                std::lock_guard lock(*mutex);
+                mapper->onMouseButton(button, down, remoteplay::monotonic100ns());
+                markWakeLocked();
+            }
+            wakePoll();
         }
         void scroll(int delta, bool horizontal) override {
             if (!mapper || !mutex || horizontal) return;
-            std::lock_guard lock(*mutex);
-            mapper->onMouseWheel(delta, remoteplay::monotonic100ns());
+            {
+                std::lock_guard lock(*mutex);
+                mapper->onMouseWheel(delta, remoteplay::monotonic100ns());
+                markWakeLocked();
+            }
+            wakePoll();
         }
     };
     mutable std::mutex ps5KbmMutex;
+    std::condition_variable ps5KbmWakeCv;
+    bool ps5KbmWakePending = false;
     remoteplay::SteplessKbmMapper ps5Kbm;
     Ps5KbmInputSink ps5KbmSink;
     QTimer* ps5KbmSaveTimer = nullptr;

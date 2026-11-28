@@ -6360,15 +6360,15 @@
   {
    "zh": "一键匹配常见鼠标硬件 DPI 档位，实时生效",
    "src": "qml/Ps5KbmSettingsDialog.qml",
-   "zh-TW": "",
-   "en": "",
-   "ja": "",
-   "ko": "",
-   "es": "",
-   "fr": "",
-   "de": "",
-   "pt-BR": "",
-   "ru": ""
+   "zh-TW": "一鍵匹配常見滑鼠硬體 DPI 檔位，即時生效",
+   "en": "One-click presets for common hardware mouse DPI levels, applied live",
+   "ja": "一般的なマウスハードウェアDPIをワンクリックで設定（即時反映）",
+   "ko": "일반적인 마우스 하드웨어 DPI 단계를 원클릭으로 맞춤(즉시 적용)",
+   "es": "Ajustes rápidos para niveles comunes de DPI del ratón, aplicados al instante",
+   "fr": "Préréglages rapides pour les niveaux de DPI courants de la souris, appliqués en direct",
+   "de": "Ein-Klick-Voreinstellungen für gängige Maus-DPI-Stufen, sofort wirksam",
+   "pt-BR": "Predefinições rápidas para níveis comuns de DPI do mouse, aplicadas ao vivo",
+   "ru": "Быстрые пресеты для стандартных значений DPI мыши, применяются сразу"
   },
   {
    "zh": "一键推荐",
@@ -7309,15 +7309,15 @@
   {
    "zh": "中高移速平滑叠加额外转向增益，改善慢转身游戏快甩手感（0.00 = 纯线性肌肉记忆）",
    "src": "qml/Ps5KbmSettingsDialog.qml",
-   "zh-TW": "",
-   "en": "",
-   "ja": "",
-   "ko": "",
-   "es": "",
-   "fr": "",
-   "de": "",
-   "pt-BR": "",
-   "ru": ""
+   "zh-TW": "中高移速平滑疊加額外轉向增益，改善慢轉身遊戲快甩手感（0.00 = 純線性肌肉記憶）",
+   "en": "Smoothly adds extra turn gain at medium-to-high mouse speeds for slow-turn games (0.00 = pure linear muscle memory)",
+   "ja": "中〜高速移動時に旋回ゲインを滑らかに加算し、旋回の遅いゲームのフリック感を改善（0.00 = 純リニア）",
+   "ko": "중·고속 이동 시 추가 회전 게인을 부드럽게 더해 느린 회전 게임의 플릭감을 개선(0.00 = 순수 선형)",
+   "es": "Añade ganancia de giro suave a velocidades medias-altas en juegos de giro lento (0.00 = respuesta lineal pura)",
+   "fr": "Ajoute un gain de rotation progressif à vitesse moyenne/élevée pour les jeux lents (0.00 = linéaire pur)",
+   "de": "Fügt bei mittleren bis hohen Geschwindigkeiten sanfte Drehverstärkung hinzu (0.00 = rein linear)",
+   "pt-BR": "Adiciona ganho de giro suave em velocidades médias/altas em jogos de giro lento (0.00 = linear puro)",
+   "ru": "Плавно добавляет усиление поворота на средних и высоких скоростях для игр с медленным обзором (0.00 = чисто линейно)"
   },
   {
    "zh": "串流中断，正在重新连接（{}/3）…",
@@ -14341,17 +14341,17 @@
    "ru": "VSync: управление очередями дисплея недоступно"
   },
   {
-   "zh": "垂直视角俯仰灵敏度（点击右侧数值可精确输入）",
+   "zh": "垂直视角俯仰灵敏度；主机游戏垂直俯仰通常偏慢，可关闭 X/Y 锁定并将 Y 轴调至 X 轴的 1.4× ~ 1.8×",
    "src": "qml/Ps5KbmSettingsDialog.qml",
-   "zh-TW": "垂直視角俯仰靈敏度（點擊右側數值可精確輸入）",
-   "en": "Vertical pitch look sensitivity (click the number on the right to type an exact value)",
-   "ja": "上下視点の感度（右の数値をクリックして直接入力できます）",
-   "ko": "수직 시점 감도(오른쪽 숫자를 클릭해 정확히 입력 가능)",
-   "es": "Sensibilidad vertical de cámara (haz clic en el valor a la derecha para escribir un número exacto)",
-   "fr": "Sensibilité verticale de la caméra (cliquez sur la valeur à droite pour saisir un nombre précis)",
-   "de": "Vertikale Blick-Empfindlichkeit (Wert rechts anklicken für exakte Eingabe)",
-   "pt-BR": "Sensibilidade vertical da câmera (clique no número à direita para digitar um valor exato)",
-   "ru": "Вертикальная чувствительность обзора (нажмите на число справа для точного ввода)"
+   "zh-TW": "垂直視角俯仰靈敏度；主機遊戲垂直俯仰通常偏慢，可關閉 X/Y 鎖定並將 Y 軸調至 X 軸的 1.4× ~ 1.8×",
+   "en": "Vertical pitch sensitivity; console games often pitch slower—unlock X/Y and raise Y to 1.4×–1.8× of X if needed",
+   "ja": "垂直視点の感度。家庭用ゲームは上下が遅めなため、X/Y連動を外してY軸をX軸の1.4×〜1.8×に上げるのが推奨です",
+   "ko": "수직 시점 감도. 콘솔 게임은 상하 이동이 느린 편이므로 X/Y 잠금을 해제하고 Y축을 X축의 1.4×~1.8×로 높여 보세요",
+   "es": "Sensibilidad vertical; en juegos de consola suele ser más lenta: desbloquea X/Y y sube Y a 1.4×–1.8× de X",
+   "fr": "Sensibilité verticale ; souvent plus lente sur console : déverrouillez X/Y et réglez Y à 1.4×–1.8× de X",
+   "de": "Vertikale Empfindlichkeit; Konsolenspiele neigen oft langsamer – X/Y-Sperre lösen und Y auf 1.4×–1.8× von X stellen",
+   "pt-BR": "Sensibilidade vertical; jogos de console costumam ser mais lentos na vertical—desbloqueie X/Y e ajuste Y para 1.4×–1.8× de X",
+   "ru": "Вертикальная чувствительность; в консольных играх она обычно ниже — снимите блокировку X/Y и задайте Y в 1.4×–1.8× от X"
   },
   {
    "zh": "基础设置",
@@ -19075,15 +19075,15 @@
   {
    "zh": "常用 DPI 快捷档",
    "src": "qml/Ps5KbmSettingsDialog.qml",
-   "zh-TW": "",
-   "en": "",
-   "ja": "",
-   "ko": "",
-   "es": "",
-   "fr": "",
-   "de": "",
-   "pt-BR": "",
-   "ru": ""
+   "zh-TW": "常用 DPI 快捷檔",
+   "en": "Quick DPI Presets",
+   "ja": "よく使う DPI プリセット",
+   "ko": "자주 쓰는 DPI 프리셋",
+   "es": "Ajustes rápidos de DPI",
+   "fr": "Préréglages DPI rapides",
+   "de": "DPI-Schnellwahl",
+   "pt-BR": "Atalhos de DPI",
+   "ru": "Быстрый выбор DPI"
   },
   {
    "zh": "常见的是 RGB24，带宽更高。确实需要 RGB 或设备在该档只有 RGB 时再选。若自动去重一直报 60 帧，可以用 NV12 对照一下。",
@@ -20895,15 +20895,15 @@
   {
    "zh": "快速甩鼠超出摇杆满偏上限时缓存多余位移并在后续帧补完（0 ms = 关闭，反向拉鼠瞬清零）",
    "src": "qml/Ps5KbmSettingsDialog.qml",
-   "zh-TW": "",
-   "en": "",
-   "ja": "",
-   "ko": "",
-   "es": "",
-   "fr": "",
-   "de": "",
-   "pt-BR": "",
-   "ru": ""
+   "zh-TW": "快速甩鼠超出搖桿滿偏上限時快取多餘位移並在後續幀補完（0 ms = 關閉，反向拉鼠瞬清零）",
+   "en": "Buffers excess fast-flick displacement above full stick deflection and drains it on subsequent frames (0 ms = off; instant clear on reverse)",
+   "ja": "高速フリックでスティック上限を超えた移動量を一時保持し次フレーム以降で補完（0 ms = 無効、逆方向入力で即時クリア）",
+   "ko": "빠른 플릭으로 스틱 최대치를 넘은 이동량을 버퍼링해 후속 프레임에 보정(0 ms = 끔, 반대 방향 입력 시 즉시 초기화)",
+   "es": "Almacena el desplazamiento excedente en giros rápidos y lo compensa en fotogramas siguientes (0 ms = desactivado; se limpia al invertir)",
+   "fr": "Met en tampon le déplacement excédentaire lors des mouvements rapides et le restitue ensuite (0 ms = désactivé ; effacement instantané en sens inverse)",
+   "de": "Puffert überschüssige Flick-Bewegung oberhalb des Stick-Limits für nachfolgende Frames (0 ms = aus; sofortiges Löschen bei Gegenbewegung)",
+   "pt-BR": "Armazena o deslocamento excedente em movimentos rápidos e compensa nos quadros seguintes (0 ms = desativado; zera ao inverter)",
+   "ru": "Буферизует избыточное смещение при резком рывке сверх лимита стика и добирает его в следующих кадрах (0 ms = выкл., мгновенный сброс при реверсе)"
   },
   {
    "zh": "性能",
@@ -22364,15 +22364,15 @@
   {
    "zh": "按物理 DPI 归一化转向速度（基准 1600 DPI），不同 DPI 下移动相同距离手感一致（点击右侧数值可直输）",
    "src": "qml/Ps5KbmSettingsDialog.qml",
-   "zh-TW": "",
-   "en": "",
-   "ja": "",
-   "ko": "",
-   "es": "",
-   "fr": "",
-   "de": "",
-   "pt-BR": "",
-   "ru": ""
+   "zh-TW": "按物理 DPI 歸一化轉向速度（基準 1600 DPI），不同 DPI 下移動相同距離手感一致（點擊右側數值可直輸）",
+   "en": "Normalizes turn speed by physical DPI (1600 DPI reference) for consistent cm/360 across mice (click value on right to type)",
+   "ja": "物理DPI（基準1600 DPI）で旋回速度を正規化し、異なるDPIでも同じ移動距離で一定の操作感を維持（右側数値クリックで直接入力）",
+   "ko": "물리 DPI(기준 1600 DPI)로 회전 속도를 정규화해 DPI가 달라도 동일한 이동 거리 감각 유지(오른쪽 수치 클릭해 직접 입력)",
+   "es": "Normaliza la velocidad de giro según el DPI físico (referencia 1600 DPI) para mantener la misma distancia física (clic en el valor para editar)",
+   "fr": "Normalise la vitesse selon le DPI physique (référence 1600 DPI) pour une sensation constante (cliquez sur la valeur pour saisir)",
+   "de": "Normiert die Drehgeschwindigkeit anhand der physischen DPI (Referenz 1600 DPI) für gleiches Spielgefühl (Wert rechts anklicken)",
+   "pt-BR": "Normaliza a velocidade de giro pelo DPI físico (referência 1600 DPI) mantendo a mesma sensação (clique no valor à direita para digitar)",
+   "ru": "Нормализует скорость поворота по физическому DPI (база 1600 DPI) для одинаковой чувствительности (нажмите на число справа для ввода)"
   },
   {
    "zh": "按键可在 设置 → 快捷键 里改",
@@ -29814,15 +29814,15 @@
   {
    "zh": "溢出位移补偿池",
    "src": "qml/Ps5KbmSettingsDialog.qml",
-   "zh-TW": "",
-   "en": "",
-   "ja": "",
-   "ko": "",
-   "es": "",
-   "fr": "",
-   "de": "",
-   "pt-BR": "",
-   "ru": ""
+   "zh-TW": "溢出位移補償池",
+   "en": "Flick Carry-Over Pool",
+   "ja": "フリック余剰補正プール",
+   "ko": "플릭 초과 이동 보정 풀",
+   "es": "Compensación de giro rápido",
+   "fr": "Tampon de compensation de flick",
+   "de": "Flick-Überlaufpuffer",
+   "pt-BR": "Compensação de giro rápido",
+   "ru": "Буфер компенсации рывков"
   },
   {
    "zh": "滑块键盘微调",
@@ -30113,15 +30113,15 @@
   {
    "zh": "特殊能力 / 慢时间 (L3+R3)",
    "src": "qml/Ps5KbmSettingsDialog.qml",
-   "zh-TW": "",
-   "en": "",
-   "ja": "",
-   "ko": "",
-   "es": "",
-   "fr": "",
-   "de": "",
-   "pt-BR": "",
-   "ru": ""
+   "zh-TW": "特殊能力 / 慢時間 (L3+R3)",
+   "en": "Special Ability / Slow-Mo (L3+R3)",
+   "ja": "特殊能力 / スローモーション (L3+R3)",
+   "ko": "특수 능력 / 슬로우 모션 (L3+R3)",
+   "es": "Habilidad especial / Cámara lenta (L3+R3)",
+   "fr": "Capacité spéciale / Ralenti (L3+R3)",
+   "de": "Spezialfähigkeit / Zeitlupe (L3+R3)",
+   "pt-BR": "Habilidade especial / Câmera lenta (L3+R3)",
+   "ru": "Особая способность / Замедление (L3+R3)"
   },
   {
    "zh": "状态: %1",
@@ -35885,15 +35885,15 @@
   {
    "zh": "触顶补偿",
    "src": "qml/Ps5KbmVisualizer.qml",
-   "zh-TW": "",
-   "en": "",
-   "ja": "",
-   "ko": "",
-   "es": "",
-   "fr": "",
-   "de": "",
-   "pt-BR": "",
-   "ru": ""
+   "zh-TW": "觸頂補償",
+   "en": "Cap Carry",
+   "ja": "上限補正",
+   "ko": "상한 보정",
+   "es": "Tope activo",
+   "fr": "Compensation",
+   "de": "Limit-Puffer",
+   "pt-BR": "Compensando",
+   "ru": "Компенсация"
   },
   {
    "zh": "让主机切换到串流分辨率",
@@ -38522,6 +38522,19 @@
    "ru": "Программно"
   },
   {
+   "zh": "轴向反死区（十字死区补偿）",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "軸向反死區（十字死區補償）",
+   "en": "Axial Anti-Deadzone (Cross Deadzone)",
+   "ja": "軸方向アンチデッドゾーン（十字補正）",
+   "ko": "축 방향 안티 데드존(십자 보정)",
+   "es": "Anti-zona muerta axial (cruz)",
+   "fr": "Anti-zone morte axiale (croix)",
+   "de": "Axiale Anti-Totzone (Kreuz-Ausgleich)",
+   "pt-BR": "Anti-zona morta axial (cruz)",
+   "ru": "Осевая анти-мёртвая зона (крест)"
+  },
+  {
    "zh": "轻",
    "src": "qml/SettingsPage.qml",
    "zh-TW": "輕",
@@ -39174,15 +39187,15 @@
   {
    "zh": "达到 100% 右摇杆满偏的归一化速度参考值（1600 DPI 基准 counts/s）",
    "src": "qml/Ps5KbmSettingsDialog.qml",
-   "zh-TW": "",
-   "en": "",
-   "ja": "",
-   "ko": "",
-   "es": "",
-   "fr": "",
-   "de": "",
-   "pt-BR": "",
-   "ru": ""
+   "zh-TW": "達到 100% 右搖桿滿偏的歸一化速度參考值（1600 DPI 基準 counts/s）",
+   "en": "Normalized mouse speed that reaches 100% right-stick deflection (counts/s at 1600 DPI reference)",
+   "ja": "右スティック100%最大傾きに達する正規化マウス速度基準値（1600 DPI換算 counts/s）",
+   "ko": "오른쪽 스틱 100% 최대 기울기에 도달하는 정규화 속도 기준값(1600 DPI 기준 counts/s)",
+   "es": "Velocidad normalizada que alcanza el 100% del stick derecho (counts/s a 1600 DPI)",
+   "fr": "Vitesse normalisée atteignant 100% d’inclinaison du stick droit (counts/s à 1600 DPI)",
+   "de": "Normierte Geschwindigkeit für 100% rechten Stick-Ausschlag (counts/s bei 1600 DPI)",
+   "pt-BR": "Velocidade normalizada para atingir 100% do analógico direito (counts/s a 1600 DPI)",
+   "ru": "Нормализованная скорость для 100% отклонения правого стика (counts/s при базе 1600 DPI)"
   },
   {
    "zh": "达到任一限制后，在下一关键帧分段。0 表示关闭，设置在下次录制时生效。",
@@ -40331,15 +40344,15 @@
   {
    "zh": "速度饱和",
    "src": "qml/Ps5KbmVisualizer.qml",
-   "zh-TW": "",
-   "en": "",
-   "ja": "",
-   "ko": "",
-   "es": "",
-   "fr": "",
-   "de": "",
-   "pt-BR": "",
-   "ru": ""
+   "zh-TW": "速度飽和",
+   "en": "Saturation",
+   "ja": "速度飽和",
+   "ko": "속도 포화",
+   "es": "Saturación",
+   "fr": "Saturation",
+   "de": "Sättigung",
+   "pt-BR": "Saturação",
+   "ru": "Насыщение"
   },
   {
    "zh": "部分轨道当前封装装不下，未保留（详见队列说明）",
@@ -41666,6 +41679,19 @@
    "de": "Die in der Warteschlange stehende Eingabedatei existiert nicht",
    "pt-BR": "O arquivo de entrada em fila não existe",
    "ru": "Очерченного входного файла не существует"
+  },
+  {
+   "zh": "防止水平拉鼠时轻微上下压枪/抬枪被游戏十字死区吞掉（GTA 等主机游戏建议 8% ~ 15%）",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "防止水平拉鼠時輕微上下壓槍/抬槍被遊戲十字死區吞掉（GTA 等主機遊戲建議 8% ~ 15%）",
+   "en": "Prevents subtle vertical aim/recoil control during horizontal sweeps from being swallowed by cross deadzones (8%–15% recommended for GTA/console games)",
+   "ja": "横移動中のわずかな上下微調整・リコイル制御が十字デッドゾーンに吸われるのを防ぎます（GTA等は8%〜15%推奨）",
+   "ko": "수평 이동 중 미세한 상하 반동 제어/조준이 게임 십자 데드존에 묻히는 것을 방지합니다(GTA 등 콘솔 게임은 8%~15% 권장)",
+   "es": "Evita que los microajustes verticales al girar horizontalmente se pierdan en la zona muerta en cruz (8%–15% recomendado en GTA)",
+   "fr": "Empêche les micro-ajustements verticaux lors d’un balayage horizontal d’être absorbés par la zone morte en croix (8%–15% conseillé sur GTA)",
+   "de": "Verhindert, dass feine vertikale Korrekturen beim horizontalen Schwenken von Kreuz-Totzonen verschluckt werden (8%–15% für GTA empfohlen)",
+   "pt-BR": "Evita que microajustes verticais ao mover horizontalmente sejam engolidos pela zona morta em cruz (8%–15% recomendado para GTA)",
+   "ru": "Не даёт мелким вертикальным поправкам при горизонтальном повороте пропадать в крестовой мёртвой зоне (для GTA рекомендуется 8%–15%)"
   },
   {
    "zh": "阴影",
@@ -44361,15 +44387,15 @@
   {
    "zh": "高速甩枪增益",
    "src": "qml/Ps5KbmSettingsDialog.qml",
-   "zh-TW": "",
-   "en": "",
-   "ja": "",
-   "ko": "",
-   "es": "",
-   "fr": "",
-   "de": "",
-   "pt-BR": "",
-   "ru": ""
+   "zh-TW": "高速甩槍增益",
+   "en": "High-Speed Flick Boost",
+   "ja": "高速フリックブースト",
+   "ko": "고속 플릭 부스트",
+   "es": "Impulso de giro rápido",
+   "fr": "Boost de flick rapide",
+   "de": "High-Speed-Flick-Boost",
+   "pt-BR": "Impulso de giro rápido",
+   "ru": "Усиление быстрых рывков"
   },
   {
    "zh": "麦克风单独音轨",
@@ -44699,15 +44725,15 @@
   {
    "zh": "鼠标 DPI",
    "src": "qml/Ps5KbmSettingsDialog.qml",
-   "zh-TW": "",
-   "en": "",
-   "ja": "",
-   "ko": "",
-   "es": "",
-   "fr": "",
-   "de": "",
-   "pt-BR": "",
-   "ru": ""
+   "zh-TW": "滑鼠 DPI",
+   "en": "Mouse DPI",
+   "ja": "マウス DPI",
+   "ko": "마우스 DPI",
+   "es": "DPI del ratón",
+   "fr": "DPI de la souris",
+   "de": "Maus-DPI",
+   "pt-BR": "DPI do mouse",
+   "ru": "DPI мыши"
   },
   {
    "zh": "鼠标移入上方圆盘可即时预览摇杆，点击圆盘后可叠加键盘离线试手感",
