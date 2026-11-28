@@ -684,7 +684,8 @@ bool QmlPlayerBridge::eventFilter(QObject* watched, QEvent* event) {
             const bool onboarding = watched->property("onboardingActive").toBool();
 #ifdef VEYRA_ENABLE_REMOTEPLAY
             // Toggle PS5 stepless KBM capture when the configured hotkey (default F8) is pressed.
-            if (type == QEvent::KeyPress && !typing && !onboarding && !ps5KbmCaptured() &&
+            // Skip while the KBM tuning/rebinding dialog has offline preview active so key recording never hijacks F8.
+            if (type == QEvent::KeyPress && !typing && !onboarding && !impl_->ps5KbmPreviewActive && !ps5KbmCaptured() &&
                 impl_->prefBool("ps5KbmEnabled", false) && ps5KbmCanCapture()) {
                 const auto mods = key->modifiers() & (Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier);
                 const uint32_t scanKey = key->nativeScanCode() & 0x1FFu;

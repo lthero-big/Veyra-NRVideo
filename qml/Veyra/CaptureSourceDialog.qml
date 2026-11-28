@@ -49,6 +49,7 @@ DialogLayer {
     function labelOf(list, id, fallback) { const f = list.find(x => String(x.id) === String(id)); return f ? f.label : fallback }
     readonly property bool live: veyra.captureSignalLevel !== "idle"
     readonly property var pc: veyra.ps5Control
+    readonly property var kbm: veyra.ps5Kbm || ({})
     readonly property bool pcOn: pc.available === true && pc.enabled === true
     readonly property string pcTag: {
         switch (pc.state) {
@@ -540,6 +541,38 @@ DialogLayer {
                 font.pixelSize: Theme.fsSmall
                 elide: Text.ElideRight
                 width: Math.min(implicitWidth, 260)
+            }
+        }
+        VRow {
+            visible: captureDialog.pcOn && captureDialog.kbm.available === true
+            label: qsTr("键盘鼠标无极映射")
+            hint: captureDialog.kbm.captured === true
+                  ? qsTr("已捕获 · 按 %1 或 Ctrl+Alt+Shift+Z 释放").arg(captureDialog.kbm.toggleCaptureKeyLabel || "F8")
+                  : qsTr("与「PS5 串流」共用配置 · 画面走采集卡，键鼠经远程游玩控制 PS5，按 %1 捕获/释放").arg(captureDialog.kbm.toggleCaptureKeyLabel || "F8")
+            VSwitch {
+                objectName: "capture-ps5-kbm-enabled"
+                checked: captureDialog.kbm.enabled === true
+                onToggled: checked => veyra.ps5KbmSet("enabled", checked)
+            }
+        }
+        VRow {
+            visible: captureDialog.pcOn && captureDialog.kbm.available === true
+            label: qsTr("无极参数与自定义改键")
+            hint: qsTr("实时调校灵敏度、反死区、响应曲线、ADS 倍率与自定义按键（立即生效）")
+            RowLayout {
+                spacing: 6
+                VTag {
+                    visible: captureDialog.kbm.enabled === true
+                    text: captureDialog.kbm.captured === true ? qsTr("已捕获") : qsTr("已启用")
+                    kind: captureDialog.kbm.captured === true ? "ok" : "acc"
+                }
+                VButton {
+                    objectName: "capture-ps5-kbm-configure"
+                    text: qsTr("键鼠调校与改键…")
+                    iconName: "sliders"
+                    ghost: true
+                    onClicked: dialogHost.open("ps5-kbm")
+                }
             }
         }
     }

@@ -13,6 +13,9 @@ VAccordion 1.0 VAccordion.qml
 VSubGroup 1.0 VSubGroup.qml
 DialogHost 1.0 DialogHost.qml
 StreamHud 1.0 StreamHud.qml
+Ps5KbmHud 1.0 Ps5KbmHud.qml
+Ps5KbmCurveCanvas 1.0 Ps5KbmCurveCanvas.qml
+Ps5KbmVisualizer 1.0 Ps5KbmVisualizer.qml
 VBackdrop 1.0 VBackdrop.qml
 VAccentFill 1.0 VAccentFill.qml
 DuskIntro 1.0 DuskIntro.qml
@@ -86,6 +89,7 @@ CaptureGuideDialog 1.0 CaptureGuideDialog.qml
 OnboardingGuide 1.0 OnboardingGuide.qml
 DynamicHudRow 1.0 DynamicHudRow.qml
 Ps5SourceDialog 1.0 Ps5SourceDialog.qml
+Ps5KbmSettingsDialog 1.0 Ps5KbmSettingsDialog.qml
 PcSourceDialog 1.0 PcSourceDialog.qml
 XboxSourceDialog 1.0 XboxSourceDialog.qml
 ScreenSourceDialog 1.0 ScreenSourceDialog.qml

@@ -22,6 +22,9 @@ Item {
     }
 
     function open(key) {
+        if (key === "ps5-kbm") {
+            ps5KbmDialog.returnDialog = (host.dialog === "ps5" || host.dialog === "capture") ? host.dialog : ""
+        }
         if (key === "save") saveDialog.resetForOpen()
         if (key === "manage") {
             manageDialog.mode = veyra.nodeMode === 1 ? "node" : "list"
@@ -91,6 +94,11 @@ Item {
     Ps5SourceDialog {
         id: ps5Dialog
         dialogHost: host    }
+
+    Ps5KbmSettingsDialog {
+        id: ps5KbmDialog
+        dialogHost: host
+    }
 
     // --- PC 串流（Sunshine / GameStream） ----------------------------------
     // Hosts, pairing, the host's apps and the stream-core settings. The effect chain is not here: once
