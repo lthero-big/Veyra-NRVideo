@@ -9,18 +9,43 @@
 
 namespace veyra::ui {
 
+namespace {
+uint32_t messageScanKey(LPARAM lParam) {
+    const uint32_t scan = uint32_t((lParam >> 16) & 0xFF);
+    const bool extended = ((lParam >> 24) & 1) != 0;
+    return scan | (extended ? 0x100u : 0u);
+}
+} // namespace
+
 MoonlightInputCapture::MoonlightInputCapture(engine::EngineController& engine, QObject* parent)
-    : QObject(parent), engine_(engine), router_(*this) {
-    QCoreApplication::instance()->installNativeEventFilter(this);
+    : QObject(parent), engine_(&engine), router_(*this) {
+    initFilter();
+}
+
+MoonlightInputCapture::MoonlightInputCapture(moonlight::InputSink* target, std::function<void()> onRelease, QObject* parent)
+    : QObject(parent), target_(target), onRelease_(std::move(onRelease)), router_(*this) {
+    initFilter();
+}
+
+void MoonlightInputCapture::initFilter() {
+    if (auto* app = QCoreApplication::instance()) app->installNativeEventFilter(this);
     // Focus lost (Alt+Tab, another window on top): give the keyboard and mouse back at once.
-    connect(qGuiApp, &QGuiApplication::applicationStateChanged, this, [this](Qt::ApplicationState state) {
-        if (state != Qt::ApplicationActive && captured_) capture(false);
-    });
+    if (qGuiApp) {
+        connect(qGuiApp, &QGuiApplication::applicationStateChanged, this, [this](Qt::ApplicationState state) {
+            if (state != Qt::ApplicationActive && captured_) capture(false);
+        });
+    }
 }
 
 MoonlightInputCapture::~MoonlightInputCapture() {
     capture(false);
     if (auto* app = QCoreApplication::instance()) app->removeNativeEventFilter(this);
+}
+
+void MoonlightInputCapture::setTarget(moonlight::InputSink* target, std::function<void()> onRelease) {
+    if (captured_) capture(false);
+    target_ = target;
+    onRelease_ = std::move(onRelease);
 }
 
 bool MoonlightInputCapture::capture(bool on) {
@@ -29,10 +54,11 @@ bool MoonlightInputCapture::capture(bool on) {
         if (!window_ || GetForegroundWindow() != window_) return false;
         RAWINPUTDEVICE device{0x01, 0x02, 0, window_};   // generic desktop / mouse
         if (!RegisterRawInputDevices(&device, 1, sizeof(device))) {
-            veyra::log::warn("moonlight-input", "RegisterRawInputDevices failed; mouse capture not started");
+            veyra::log::warn("window-input", "RegisterRawInputDevices failed; mouse capture not started");
             return false;
         }
         captured_ = true;
+        swallowedToggleKey_ = 0;
         router_.reset();
         clipToWindow();
         SetCursor(nullptr);
@@ -43,7 +69,14 @@ bool MoonlightInputCapture::capture(bool on) {
         ClipCursor(nullptr);
         SetCursor(LoadCursorW(nullptr, IDC_ARROW));
         router_.reset();
-        engine_.moonlightReleaseInput();   // nothing stays pressed on the host
+        if (onRelease_) {
+            onRelease_();
+        }
+#ifdef VEYRA_ENABLE_MOONLIGHT
+        else if (engine_) {
+            engine_->moonlightReleaseInput();   // nothing stays pressed on the host
+        }
+#endif
     }
     emit capturedChanged(captured_);
     return true;
@@ -60,8 +93,21 @@ void MoonlightInputCapture::clipToWindow() {
 }
 
 bool MoonlightInputCapture::nativeEventFilter(const QByteArray& eventType, void* message, qintptr* result) {
-    if (!captured_ || eventType != "windows_generic_MSG") return false;
+    if (eventType != "windows_generic_MSG") return false;
     const MSG* msg = static_cast<const MSG*>(message);
+
+    // Swallow the matching key-up of a toggle-release hotkey after capture already ended.
+    if (!captured_) {
+        if (swallowedToggleKey_ != 0 && (msg->message == WM_KEYUP || msg->message == WM_SYSKEYUP)) {
+            if (messageScanKey(msg->lParam) == swallowedToggleKey_) {
+                swallowedToggleKey_ = 0;
+                if (result) *result = 0;
+                return true;
+            }
+        }
+        return false;
+    }
+
     if (!msg->hwnd || GetAncestor(msg->hwnd, GA_ROOT) != window_) return false;
 
     switch (msg->message) {
@@ -90,6 +136,31 @@ bool MoonlightInputCapture::nativeEventFilter(const QByteArray& eventType, void*
     case WM_KILLFOCUS:
         capture(false);
         return false;
+    case WM_KEYDOWN: case WM_SYSKEYDOWN: {
+        if (toggleHotkey_ != 0) {
+            const uint32_t scanKey = messageScanKey(msg->lParam);
+            const bool ctrlDown = (GetKeyState(VK_CONTROL) & 0x8000) != 0;
+            const bool altDown = (GetKeyState(VK_MENU) & 0x8000) != 0;
+            if (scanKey == toggleHotkey_ && !ctrlDown && !altDown) {
+                const bool repeat = (msg->lParam & (1L << 30)) != 0;
+                if (!repeat) {
+                    swallowedToggleKey_ = scanKey;
+                    capture(false);
+                    emit releaseRequested();
+                }
+                if (result) *result = 0;
+                return true;
+            }
+        }
+        break;
+    }
+    case WM_KEYUP: case WM_SYSKEYUP:
+        if (swallowedToggleKey_ != 0 && messageScanKey(msg->lParam) == swallowedToggleKey_) {
+            swallowedToggleKey_ = 0;
+            if (result) *result = 0;
+            return true;
+        }
+        break;
     default:
         break;
     }
@@ -98,18 +169,57 @@ bool MoonlightInputCapture::nativeEventFilter(const QByteArray& eventType, void*
     if (consumed && result) *result = 0;
     if (const auto reserved = router_.takeReserved(); reserved != moonlight::Reserved::None) {
         switch (reserved) {
-        case moonlight::Reserved::ReleaseCapture: capture(false); emit releaseRequested(); break;
-        case moonlight::Reserved::Quit: capture(false); emit quitRequested(); break;
-        case moonlight::Reserved::ToggleStats: emit statsRequested(); break;
-        case moonlight::Reserved::None: break;
+        case moonlight::Reserved::ReleaseCapture:
+            capture(false);
+            emit releaseRequested();
+            break;
+        case moonlight::Reserved::Quit:
+            if (!target_) { capture(false); emit quitRequested(); }
+            break;
+        case moonlight::Reserved::ToggleStats:
+            if (!target_) emit statsRequested();
+            break;
+        case moonlight::Reserved::None:
+            break;
         }
     }
     return consumed;
 }
 
-void MoonlightInputCapture::key(uint32_t virtualKey, uint32_t scanCode, bool extended, bool down) { engine_.moonlightKey(virtualKey, scanCode, extended, down); }
-void MoonlightInputCapture::mouseMove(int dx, int dy) { engine_.moonlightMouseMove(dx, dy); }
-void MoonlightInputCapture::mouseButton(int button, bool down) { engine_.moonlightMouseButton(button, down); }
-void MoonlightInputCapture::scroll(int delta, bool horizontal) { engine_.moonlightScroll(delta, horizontal); }
+void MoonlightInputCapture::key(uint32_t virtualKey, uint32_t scanCode, bool extended, bool down) {
+    if (target_) { target_->key(virtualKey, scanCode, extended, down); return; }
+#ifdef VEYRA_ENABLE_MOONLIGHT
+    if (engine_) engine_->moonlightKey(virtualKey, scanCode, extended, down);
+#else
+    (void)virtualKey; (void)scanCode; (void)extended; (void)down;
+#endif
+}
+
+void MoonlightInputCapture::mouseMove(int dx, int dy) {
+    if (target_) { target_->mouseMove(dx, dy); return; }
+#ifdef VEYRA_ENABLE_MOONLIGHT
+    if (engine_) engine_->moonlightMouseMove(dx, dy);
+#else
+    (void)dx; (void)dy;
+#endif
+}
+
+void MoonlightInputCapture::mouseButton(int button, bool down) {
+    if (target_) { target_->mouseButton(button, down); return; }
+#ifdef VEYRA_ENABLE_MOONLIGHT
+    if (engine_) engine_->moonlightMouseButton(button, down);
+#else
+    (void)button; (void)down;
+#endif
+}
+
+void MoonlightInputCapture::scroll(int delta, bool horizontal) {
+    if (target_) { target_->scroll(delta, horizontal); return; }
+#ifdef VEYRA_ENABLE_MOONLIGHT
+    if (engine_) engine_->moonlightScroll(delta, horizontal);
+#else
+    (void)delta; (void)horizontal;
+#endif
+}
 
 } // namespace veyra::ui

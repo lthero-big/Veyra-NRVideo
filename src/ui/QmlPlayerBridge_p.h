@@ -87,13 +87,16 @@
 #include "veyra/remoteplay/ControllerInput.h"
 #include "veyra/remoteplay/Discovery.h"
 #include "veyra/remoteplay/ProfileStore.h"
+#include "veyra/remoteplay/SteplessKbmMapper.h"
 #include "veyra/source/RemotePlaySource.h"
+#endif
+#if defined(VEYRA_ENABLE_MOONLIGHT) || defined(VEYRA_ENABLE_REMOTEPLAY)
+#include "veyra/ui/MoonlightInputCapture.h"
 #endif
 #ifdef VEYRA_ENABLE_XBOX
 #include "veyra/ui/XboxModel.h"
 #endif
 #ifdef VEYRA_ENABLE_MOONLIGHT
-#include "veyra/ui/MoonlightInputCapture.h"
 #include "veyra/ui/MoonlightModel.h"
 #endif
 #include <future>
@@ -518,6 +521,36 @@ struct QmlPlayerBridge::Impl {
         if (!padUsers) controller.stop();
         else controller.setFollowLastPressed((padUsers & PadPs5Control) != 0);
     }
+    // --- PS5 Stepless KBM mapping ---
+    struct Ps5KbmInputSink final : moonlight::InputSink {
+        remoteplay::SteplessKbmMapper* mapper = nullptr;
+        std::function<void()> onModeToggled;
+        void key(uint32_t /*virtualKey*/, uint32_t scanCode, bool extended, bool down) override {
+            if (!mapper) return;
+            const auto res = mapper->onKey(scanCode, extended, down, remoteplay::monotonic100ns());
+            if (res == remoteplay::KbmKeyResult::ModeToggled && onModeToggled) onModeToggled();
+        }
+        void mouseMove(int dx, int dy) override {
+            if (mapper) mapper->onMouseMove(dx, dy, remoteplay::monotonic100ns());
+        }
+        void mouseButton(int button, bool down) override {
+            if (mapper) mapper->onMouseButton(button, down, remoteplay::monotonic100ns());
+        }
+        void scroll(int delta, bool horizontal) override {
+            if (mapper && !horizontal) mapper->onMouseWheel(delta, remoteplay::monotonic100ns());
+        }
+    };
+    remoteplay::SteplessKbmMapper ps5Kbm;
+    Ps5KbmInputSink ps5KbmSink;
+    QTimer* ps5KbmSaveTimer = nullptr;
+    bool ps5KbmSaveDirty = false;
+    bool ps5KbmPreviewActive = false;
+    bool ps5KbmWasCanCapture = false;
+    remoteplay::ControllerState ps5KbmLastState{};
+    remoteplay::SteplessKbmDiagnostics ps5KbmLastDiag{};
+    QVariantMap ps5KbmLiveSnapshot;
+    // Declared after ps5Kbm & ps5KbmSink so capture releases before they are destroyed.
+    std::unique_ptr<ui::MoonlightInputCapture> ps5KbmCapture;
 #endif
     std::jthread ps5Worker;                  // last: joined before what it touches
     // --- screen capture ---

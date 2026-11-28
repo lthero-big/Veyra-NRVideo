@@ -5,7 +5,8 @@ add_library(veyra_remoteplay_core STATIC
     "${VEYRA_ROOT}/src/remoteplay/AnnexB.cpp"
     "${VEYRA_ROOT}/src/remoteplay/Timeline.cpp"
     "${VEYRA_ROOT}/src/remoteplay/VideoIngress.cpp"
-    "${VEYRA_ROOT}/src/remoteplay/SessionInbox.cpp")
+    "${VEYRA_ROOT}/src/remoteplay/SessionInbox.cpp"
+    "${VEYRA_ROOT}/src/remoteplay/SteplessKbmMapper.cpp")
 target_include_directories(veyra_remoteplay_core PUBLIC "${VEYRA_ROOT}/include")
 target_compile_features(veyra_remoteplay_core PUBLIC cxx_std_20)
 set_target_properties(veyra_remoteplay_core PROPERTIES CXX_EXTENSIONS OFF)
