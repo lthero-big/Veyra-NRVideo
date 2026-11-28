@@ -754,6 +754,16 @@ Window {
         y: root.fullscreen ? 16 : 52
         z: 90
     }
+    Ps5KbmHud {
+        id: ps5KbmHud
+        kbm: veyra.ps5Kbm || ({})
+        dialogOpen: dialogs.dialog !== ""
+        windowActive: root.active
+        onVideoPage: root.fullscreen || root.page === "min" || root.page === "pro" || root.page === "node"
+        x: Math.max(16, (videoHost.width > 120 ? videoHost.x + videoHost.width : root.width) - width - 16)
+        y: root.fullscreen ? 16 : Math.max(16, videoHost.y + 14)
+        z: 90
+    }
     PlaylistWindow {
         id: playlistWindow
         owner: root
@@ -953,7 +963,7 @@ Window {
         function onNavigate(p) {
             onboarding.close()
             // A dialog key opens the dialog; anything else is a page.
-            if (p === "network" || p === "capture" || p === "ps5" || p === "moonlight" || p === "xbox" || p === "screen"
+            if (p === "network" || p === "capture" || p === "ps5" || p === "ps5-kbm" || p === "moonlight" || p === "xbox" || p === "screen"
                 || p === "subtitle" || p === "translation" || p === "audio" || p === "save" || p === "manage") {
                 dialogs.open(p)
                 return

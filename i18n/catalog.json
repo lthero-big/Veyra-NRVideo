@@ -1236,6 +1236,32 @@
    "ru": "1 мин"
   },
   {
+   "zh": "1.00 = 零平滑原始直出；调低可滤除低 DPI 鼠标阶梯抖动",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "1.00 = 零平滑原始直出；調低可濾除低 DPI 滑鼠階梯抖動",
+   "en": "1.00 = raw direct output with zero smoothing; lower values filter low-DPI mouse stair-stepping",
+   "ja": "1.00 = 平滑化なしの生出力。低くすると低 DPI マウスのガタつきを軽減します",
+   "ko": "1.00 = 스무딩 없는 원본 직결 출력; 낮추면 저 DPI 마우스 계단 현상을 줄입니다",
+   "es": "1.00 = salida directa sin suavizado; valores más bajos filtran el escalonamiento de ratones de bajo DPI",
+   "fr": "1.00 = sortie directe sans lissage ; des valeurs plus basses filtrent les saccades des souris bas DPI",
+   "de": "1.00 = direkte Ausgabe ohne Glättung; niedrigere Werte filtern Stufen bei Mäusen mit niedriger DPI",
+   "pt-BR": "1.00 = saída direta sem suavização; valores menores filtram trepidações de mouses com baixo DPI",
+   "ru": "1.00 = прямой вывод без сглаживания; меньшие значения убирают ступенчатость мышей с низким DPI"
+  },
+  {
+   "zh": "1.00 为线性；小于 1.00 抬升低速跟手度，大于 1.00 强化微操细瞄",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "1.00 為線性；小於 1.00 抬升低速跟手度，大於 1.00 強化微操細瞄",
+   "en": "1.00 is linear; below 1.00 boosts low-speed responsiveness, above 1.00 enhances fine micro-aim",
+   "ja": "1.00 で線形。1.00 未満は低速追従性を高め、1.00 超は精密な微調整を強化します",
+   "ko": "1.00은 선형이며 1.00 미만은 저속 반응성을 높이고 1.00 초과는 정밀 미세 조준을 강화합니다",
+   "es": "1.00 es lineal; menor que 1.00 aumenta la respuesta a baja velocidad, mayor que 1.00 mejora el microapuntado",
+   "fr": "1.00 est linéaire ; < 1.00 renforce la réactivité à basse vitesse, > 1.00 affine la micro-visée",
+   "de": "1.00 ist linear; unter 1.00 erhöht die Reaktion bei langsamer Bewegung, über 1.00 verfeinert das Fein-Zielen",
+   "pt-BR": "1.00 é linear; abaixo de 1.00 aumenta a resposta em baixa velocidade, acima de 1.00 refina a micro-mira",
+   "ru": "1.00 — линейно; ниже 1.00 повышает отзывчивость на малой скорости, выше 1.00 усиливает точность микроприцеливания"
+  },
+  {
    "zh": "10 位 4:2:0 · 这四种里，采集原生 HDR10 要选 P010。",
    "src": "qml/OnboardingGuide.qml",
    "zh-TW": "10 位元 4:2:0 · 這四種格式中，擷取原生 HDR10 要選 P010。",
@@ -1598,6 +1624,19 @@
    "de": "8-stelliger Kopplungscode",
    "pt-BR": "Código de pareamento de 8 dígitos",
    "ru": "8-значный код сопряжения"
+  },
+  {
+   "zh": "ADS 瞄准倍率",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "ADS 瞄準倍率",
+   "en": "ADS sensitivity multiplier",
+   "ja": "ADS エイム倍率",
+   "ko": "ADS 조준 배율",
+   "es": "Multiplicador de sensibilidad ADS",
+   "fr": "Multiplicateur de visée ADS",
+   "de": "ADS-Zielmultiplikator",
+   "pt-BR": "Multiplicador de mira ADS",
+   "ru": "Множитель прицеливания ADS"
   },
   {
    "zh": "AMD FRC · 视频补帧 · 2X",
@@ -2211,6 +2250,32 @@
    "ru": "CQ сохраняет неизменное качество; размер файла следует за сложностью изображения."
   },
   {
+   "zh": "Circle（蹲伏 / 闪避）",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "Circle（蹲伏 / 閃避）",
+   "en": "Circle (Crouch / Dodge)",
+   "ja": "Circle（しゃがみ / 回避）",
+   "ko": "Circle(앉기 / 회피)",
+   "es": "Circle (Agacharse / Esquivar)",
+   "fr": "Circle (S’accroupir / Esquiver)",
+   "de": "Circle (Ducken / Ausweichen)",
+   "pt-BR": "Circle (Agachar / Esquivar)",
+   "ru": "Circle (Присесть / Уклонение)"
+  },
+  {
+   "zh": "Cross（跳跃 / 确认）",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "Cross（跳躍 / 確認）",
+   "en": "Cross (Jump / Confirm)",
+   "ja": "Cross（ジャンプ / 決定）",
+   "ko": "Cross(점프 / 확인)",
+   "es": "Cross (Saltar / Confirmar)",
+   "fr": "Cross (Sauter / Confirmer)",
+   "de": "Cross (Springen / Bestätigen)",
+   "pt-BR": "Cross (Pular / Confirmar)",
+   "ru": "Cross (Прыжок / Подтвердить)"
+  },
+  {
    "zh": "Ctrl+Alt+Shift+S 隐藏",
    "src": "qml/StreamHud.qml",
    "zh-TW": "Ctrl+Alt+Shift+S 隱藏",
@@ -2471,6 +2536,32 @@
    "ru": "Dolby Конфигурация видения неполная"
   },
   {
+   "zh": "DualSense 动作按键",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "DualSense 動作按鍵",
+   "en": "DualSense face buttons",
+   "ja": "DualSense アクションボタン",
+   "ko": "DualSense 액션 버튼",
+   "es": "Botones de acción DualSense",
+   "fr": "Boutons d’action DualSense",
+   "de": "DualSense-Aktionstasten",
+   "pt-BR": "Botões de ação DualSense",
+   "ru": "Кнопки действий DualSense"
+  },
+  {
+   "zh": "EMA 平滑系数",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "EMA 平滑係數",
+   "en": "EMA smoothing alpha",
+   "ja": "EMA スムージング係数",
+   "ko": "EMA 스무딩 계수",
+   "es": "Factor de suavizado EMA",
+   "fr": "Coefficient de lissage EMA",
+   "de": "EMA-Glättungsfaktor",
+   "pt-BR": "Fator de suavização EMA",
+   "ru": "Коэффициент сглаживания EMA"
+  },
+  {
    "zh": "Elgato HDR 输出模式设置失败，请关闭其他采集程序后重新连接，并检查日志中的 capture-elgato。",
    "src": "src/source/CaptureCardSource.cpp",
    "zh-TW": "Elgato HDR 輸出模式設定失敗，請關閉其他擷取程式後重新連接，並檢查日誌中的 capture-elgato。",
@@ -2495,6 +2586,58 @@
    "de": "F11 / Alt+Eingabe gehen auch",
    "pt-BR": "F11 / Alt+Enter também funcionam",
    "ru": "F11 / Alt+Enter тоже работают"
+  },
+  {
+   "zh": "FPS 无极鼠标调校（实时生效）",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "FPS 無極滑鼠調校（即時生效）",
+   "en": "FPS stepless mouse tuning (live)",
+   "ja": "FPS 無段階マウス調整（即時反映）",
+   "ko": "FPS 무단계 마우스 튜닝(즉시 적용)",
+   "es": "Ajuste continuo de ratón FPS (en vivo)",
+   "fr": "Réglage continu souris FPS (temps réel)",
+   "de": "Stufenloses FPS-Maus-Tuning (sofort wirksam)",
+   "pt-BR": "Ajuste contínuo de mouse FPS (em tempo real)",
+   "ru": "Плавная настройка мыши FPS (в реальном времени)"
+  },
+  {
+   "zh": "FPS 步行",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "FPS 步行",
+   "en": "FPS on-foot",
+   "ja": "FPS 徒歩",
+   "ko": "FPS 도보",
+   "es": "FPS a pie",
+   "fr": "FPS à pied",
+   "de": "FPS zu Fuß",
+   "pt-BR": "FPS a pé",
+   "ru": "FPS пешком"
+  },
+  {
+   "zh": "FPS 静步按住键",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "FPS 靜步按住鍵",
+   "en": "FPS slow-walk hold key",
+   "ja": "FPS 静音歩行（長押し）",
+   "ko": "FPS 저속 이동(누르기)",
+   "es": "Tecla de caminar lento FPS",
+   "fr": "Touche marche lente FPS",
+   "de": "FPS-Schleichen (Halten)",
+   "pt-BR": "Tecla de caminhada lenta FPS",
+   "ru": "Клавиша тихого шага FPS"
+  },
+  {
+   "zh": "FPS 静步速度比例",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "FPS 靜步速度比例",
+   "en": "FPS slow-walk scale",
+   "ja": "FPS 静音歩行スケール",
+   "ko": "FPS 저속 이동 비율",
+   "es": "Escala de caminar lento FPS",
+   "fr": "Échelle de marche lente FPS",
+   "de": "FPS-Schleichgeschwindigkeit",
+   "pt-BR": "Escala de caminhada lenta FPS",
+   "ru": "Скорость тихого шага FPS"
   },
   {
    "zh": "FSR 3.1 / 4 · 自动兼容",
@@ -3132,6 +3275,45 @@
    "de": "K behält das ursprüngliche Modell bei; M und L verwenden DLSS 4,5. L zielt auf niedrigere Eingangsauflösungen ab. Qualität und Verarbeitungszeit hängen von der Quelle ab.",
    "pt-BR": "K mantém o modelo original; M e L usam DLSS 4.5. L tem como alvo resoluções de entrada mais baixas. A qualidade e o tempo de processamento dependem da fonte.",
    "ru": "K сохраняет оригинальную модель; M и L используют DLSS 4.5. L нацелен на более низкие входные разрешения. Качество и время обработки зависят от источника."
+  },
+  {
+   "zh": "L1（战术技能）",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "L1（戰術技能）",
+   "en": "L1 (Tactical)",
+   "ja": "L1（タクティカル）",
+   "ko": "L1(전술 스킬)",
+   "es": "L1 (Táctico)",
+   "fr": "L1 (Tactique)",
+   "de": "L1 (Taktik)",
+   "pt-BR": "L1 (Tático)",
+   "ru": "L1 (Тактика)"
+  },
+  {
+   "zh": "L2（瞄准 ADS / 刹车）",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "L2（瞄準 ADS / 煞車）",
+   "en": "L2 (ADS / Brake)",
+   "ja": "L2（ADS エイム / ブレーキ）",
+   "ko": "L2(조준 ADS / 브레이크)",
+   "es": "L2 (Apuntar ADS / Freno)",
+   "fr": "L2 (Visée ADS / Frein)",
+   "de": "L2 (Zielen ADS / Bremse)",
+   "pt-BR": "L2 (Mira ADS / Freio)",
+   "ru": "L2 (Прицел ADS / Тормоз)"
+  },
+  {
+   "zh": "L3（左摇杆按压 / 疾跑）",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "L3（左搖桿按壓 / 疾跑）",
+   "en": "L3 (Left Stick Click / Sprint)",
+   "ja": "L3（左スティック押込 / ダッシュ）",
+   "ko": "L3(왼쪽 스틱 클릭 / 전력질주)",
+   "es": "L3 (Clic stick izq. / Esprintar)",
+   "fr": "L3 (Clic stick G / Sprint)",
+   "de": "L3 (Linker Stick / Sprinten)",
+   "pt-BR": "L3 (Clique analógico esq. / Correr)",
+   "ru": "L3 (Нажатие левого стика / Спринт)"
   },
   {
    "zh": "LUT 不可用：%1",
@@ -3823,6 +4005,19 @@
    "ru": "OpenAI Whisper · MIT · Рекомендуется быстрый процессор"
   },
   {
+   "zh": "Options（菜单）",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "Options（選單）",
+   "en": "Options (Menu)",
+   "ja": "Options（メニュー）",
+   "ko": "Options(메뉴)",
+   "es": "Options (Menú)",
+   "fr": "Options (Menu)",
+   "de": "Options (Menü)",
+   "pt-BR": "Options (Menu)",
+   "ru": "Options (Меню)"
+  },
+  {
    "zh": "PC 串流",
    "src": "qml/CineBar.qml",
    "zh-TW": "PC 串流",
@@ -3873,6 +4068,19 @@
    "de": "PNG-Bild (*.png); JPEG-Bild (*.jpg)",
    "pt-BR": "Imagem PNG (*. png);; Imagem JPEG (*. jpg)",
    "ru": "Изображение PNG (*.png); изображение JPEG (*.jpg)"
+  },
+  {
+   "zh": "PS 主页键",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "PS 主頁鍵",
+   "en": "PS Home button",
+   "ja": "PS ホームボタン",
+   "ko": "PS 홈 버튼",
+   "es": "Botón PS Inicio",
+   "fr": "Bouton PS Accueil",
+   "de": "PS-Home-Taste",
+   "pt-BR": "Botão PS Início",
+   "ru": "Кнопка PS Home"
   },
   {
    "zh": "PS5 串流",
@@ -4330,6 +4538,19 @@
    "ru": "PS5 связь не удалось; см. Диагностика"
   },
   {
+   "zh": "PS5 键鼠无极调校与改键",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "PS5 鍵鼠無極調校與改鍵",
+   "en": "PS5 Stepless KBM Tuning & Keybindings",
+   "ja": "PS5 キーボード・マウス無段階調整とキー設定",
+   "ko": "PS5 키보드·마우스 무단계 튜닝 및 키 설정",
+   "es": "Ajuste continuo y teclas PS5 (Teclado y Ratón)",
+   "fr": "Réglage continu et touches PS5 (Clavier / Souris)",
+   "de": "PS5 Stufenloses KBM-Tuning & Tastenbelegung",
+   "pt-BR": "Ajuste contínuo e teclas PS5 (Teclado e Mouse)",
+   "ru": "Плавная настройка К/М и клавиш PS5"
+  },
+  {
    "zh": "PSN 账号",
    "src": "qml/SettingsPage.qml",
    "zh-TW": "PSN 帳號",
@@ -4419,6 +4640,45 @@
    "de": "Qwen2.5 1.5B Q4 und GPU/CPU-Laufzeit · %1 GB Download",
    "pt-BR": "Qwen2.5 1.5B Q4 e runtime de GPU/CPU · Download de %1 GB",
    "ru": "Qwen2.5 1.5B Q4 и среда ГП/ЦП · Загрузка %1 ГБ"
+  },
+  {
+   "zh": "R1（投掷 / 副技能）",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "R1（投擲 / 副技能）",
+   "en": "R1 (Lethal / Secondary)",
+   "ja": "R1（投擲 / サブスキル）",
+   "ko": "R1(투척 / 보조 스킬)",
+   "es": "R1 (Lanzable / Secundaria)",
+   "fr": "R1 (Lancer / Secondaire)",
+   "de": "R1 (Wurf / Sekundär)",
+   "pt-BR": "R1 (Arremesso / Secundária)",
+   "ru": "R1 (Бросок / Доп. умение)"
+  },
+  {
+   "zh": "R2（开火 / 油门）",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "R2（開火 / 油門）",
+   "en": "R2 (Fire / Throttle)",
+   "ja": "R2（射撃 / アクセル）",
+   "ko": "R2(사격 / 가속)",
+   "es": "R2 (Disparar / Acelerar)",
+   "fr": "R2 (Tir / Accélérateur)",
+   "de": "R2 (Feuern / Gas)",
+   "pt-BR": "R2 (Atirar / Acelerador)",
+   "ru": "R2 (Огонь / Газ)"
+  },
+  {
+   "zh": "R3（右摇杆按压 / 近战）",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "R3（右搖桿按壓 / 近戰）",
+   "en": "R3 (Right Stick Click / Melee)",
+   "ja": "R3（右スティック押込 / 近接）",
+   "ko": "R3(오른쪽 스틱 클릭 / 근접)",
+   "es": "R3 (Clic stick der. / Cuerpo a cuerpo)",
+   "fr": "R3 (Clic stick D / Mêlée)",
+   "de": "R3 (Rechter Stick / Nahkampf)",
+   "pt-BR": "R3 (Clique analógico dir. / Corpo a corpo)",
+   "ru": "R3 (Нажатие правого стика / Ближний бой)"
   },
   {
    "zh": "RIFE 4.26（3X 用 4.22 lite）AI 视频补帧，经 DirectML 在任意 DirectX 12 显卡上运行，只用前后两帧画面；比 AMD FRC 清晰，但 GPU 占用更高、延迟略高",
@@ -4746,6 +5006,19 @@
    "ru": "Как включить Smooth Motion"
   },
   {
+   "zh": "Square（换弹 / 交互）",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "Square（換彈 / 互動）",
+   "en": "Square (Reload / Interact)",
+   "ja": "Square（リロード / インタラクト）",
+   "ko": "Square(재장전 / 상호작용)",
+   "es": "Square (Recargar / Interactuar)",
+   "fr": "Square (Recharger / Interagir)",
+   "de": "Square (Nachladen / Interagieren)",
+   "pt-BR": "Square (Recarregar / Interagir)",
+   "ru": "Square (Перезарядка / Действие)"
+  },
+  {
    "zh": "Sunshine 主机",
    "src": "qml/CineBar.qml",
    "zh-TW": "Sunshine 主機",
@@ -4757,6 +5030,19 @@
    "de": "Sunshine-Host",
    "pt-BR": "Host Sunshine",
    "ru": "Хост Sunshine"
+  },
+  {
+   "zh": "Triangle（切换武器）",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "Triangle（切換武器）",
+   "en": "Triangle (Swap Weapon)",
+   "ja": "Triangle（武器切替）",
+   "ko": "Triangle(무기 전환)",
+   "es": "Triangle (Cambiar arma)",
+   "fr": "Triangle (Changer d’arme)",
+   "de": "Triangle (Waffe wechseln)",
+   "pt-BR": "Triangle (Trocar arma)",
+   "ru": "Triangle (Смена оружия)"
   },
   {
    "zh": "UI 修正 · 未证实",
@@ -5435,6 +5721,19 @@
    "ru": "Ошибка Windows {}"
   },
   {
+   "zh": "X / Y 轴灵敏度锁定联动",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "X / Y 軸靈敏度鎖定聯動",
+   "en": "Lock X / Y sensitivity together",
+   "ja": "X / Y 軸感度を連動ロック",
+   "ko": "X / Y축 감도 잠금 연동",
+   "es": "Vincular sensibilidad de ejes X / Y",
+   "fr": "Verrouiller les sensibilités X / Y ensemble",
+   "de": "X-/Y-Empfindlichkeit koppeln",
+   "pt-BR": "Travar sensibilidade dos eixos X / Y",
+   "ru": "Связать чувствительность осей X / Y"
+  },
+  {
    "zh": "X 为上限",
    "src": "qml/NodePage.qml",
    "zh-TW": "X 為上限",
@@ -5446,6 +5745,19 @@
    "de": "X ist die Grenze",
    "pt-BR": "X é o limite",
    "ru": "X — это предел"
+  },
+  {
+   "zh": "X 轴灵敏度",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "X 軸靈敏度",
+   "en": "X-axis sensitivity",
+   "ja": "X 軸感度",
+   "ko": "X축 감도",
+   "es": "Sensibilidad del eje X",
+   "fr": "Sensibilité axe X",
+   "de": "X-Achsen-Empfindlichkeit",
+   "pt-BR": "Sensibilidade do eixo X",
+   "ru": "Чувствительность по оси X"
   },
   {
    "zh": "Xbox 串流",
@@ -5773,6 +6085,32 @@
    "ru": "XeSS использует нулевое движение по умолчанию; FSR все еще вычисляет свой собственный оптический поток"
   },
   {
+   "zh": "Y 轴反转",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "Y 軸反轉",
+   "en": "Invert Y-axis",
+   "ja": "Y 軸反転",
+   "ko": "Y축 반전",
+   "es": "Invertir eje Y",
+   "fr": "Inverser l’axe Y",
+   "de": "Y-Achse invertieren",
+   "pt-BR": "Inverter eixo Y",
+   "ru": "Инвертировать ось Y"
+  },
+  {
+   "zh": "Y 轴灵敏度",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "Y 軸靈敏度",
+   "en": "Y-axis sensitivity",
+   "ja": "Y 軸感度",
+   "ko": "Y축 감도",
+   "es": "Sensibilidad del eje Y",
+   "fr": "Sensibilité axe Y",
+   "de": "Y-Achsen-Empfindlichkeit",
+   "pt-BR": "Sensibilidade do eixo Y",
+   "ru": "Чувствительность по оси Y"
+  },
+  {
    "zh": "Z / X 微调 50 ms，Shift 为 1 s；正值 = 字幕推后",
    "src": "qml/SubtitleSettingsDialog.qml",
    "zh-TW": "Z / X 微調 50 ms，Shift 為 1 s；正值 = 字幕推後",
@@ -5784,6 +6122,19 @@
    "de": "Z / X nudge von 50 ms, mit Shift 1 s; positiv = Untertitel später",
    "pt-BR": "Z / X cutucar por 50 ms, com Shift 1 s; positivo = legendas mais tarde",
    "ru": "Z / X подталкивает на 50 ms, с Shift 1 с; положительный = субтитры позже"
+  },
+  {
+   "zh": "Zero-Coast 急停阈值",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "Zero-Coast 急停閾值",
+   "en": "Zero-Coast stop timeout",
+   "ja": "Zero-Coast 急停止しきい値",
+   "ko": "Zero-Coast 즉시 정지 임계값",
+   "es": "Umbral de parada Zero-Coast",
+   "fr": "Seuil d’arrêt Zero-Coast",
+   "de": "Zero-Coast-Stoppschwelle",
+   "pt-BR": "Limite de parada Zero-Coast",
+   "ru": "Порог остановки Zero-Coast"
   },
   {
    "zh": "[原生] {} · Driver ({})",
@@ -6135,6 +6486,19 @@
    "de": "Vorheriger Eintrag",
    "pt-BR": "Item anterior",
    "ru": "Предыдущий элемент"
+  },
+  {
+   "zh": "上下移动鼠标时反转右摇杆垂直方向",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "上下移動滑鼠時反轉右搖桿垂直方向",
+   "en": "Reverse vertical right-stick direction when moving the mouse up or down",
+   "ja": "マウスの上下移動に対する右スティックの垂直方向を反転します",
+   "ko": "마우스를 위아래로 움직일 때 오른쪽 스틱의 상하 방향을 반전합니다",
+   "es": "Invierte la dirección vertical del stick derecho al mover el ratón arriba o abajo",
+   "fr": "Inverse la direction verticale du stick droit lors des mouvements verticaux de la souris",
+   "de": "Kehrt die vertikale Richtung des rechten Sticks bei Mausbewegungen um",
+   "pt-BR": "Inverte a direção vertical do analógico direito ao mover o mouse para cima ou para baixo",
+   "ru": "Инвертирует вертикальное направление правого стика при движении мыши вверх/вниз"
   },
   {
    "zh": "上次",
@@ -6694,6 +7058,19 @@
    "de": "Keine Reprojektion und kein optischer Fluss, so dass sich bewegende Bereiche nicht schmieren. Läuft nach der letzten NR Schicht, vor Superauflösung und Frame-Generierung.",
    "pt-BR": "Sem reprojecção e sem fluxo óptico, por isso as áreas móveis não mancham. Funciona após a última camada NR, antes da super resolução e geração de quadros.",
    "ru": "Никакой репроекции и никакого оптического потока, поэтому движущиеся области не мазают. Запускается после последнего NR слоя, до суперразрешения и генерации кадров."
+  },
+  {
+   "zh": "与「PS5 串流」共用配置 · 画面走采集卡，键鼠经远程游玩控制 PS5，按 %1 捕获/释放",
+   "src": "qml/CaptureSourceDialog.qml",
+   "zh-TW": "與「PS5 串流」共用設定 · 畫面走擷取卡，鍵鼠經遠端遊玩控制 PS5，按 %1 擷取/釋放",
+   "en": "Shared with PS5 Stream · Video via capture card, KBM controls PS5 via Remote Play · Press %1 to capture/release",
+   "ja": "「PS5 ストリーミング」と設定を共有 · 映像はキャプチャカード、操作はリモートプレイ経由 · %1 でキャプチャ切替",
+   "ko": "「PS5 스트리밍」과 설정 공유 · 영상은 캡처 카드, 키보드·마우스는 리모트 플레이로 PS5 제어 · %1로 캡처/해제",
+   "es": "Compartido con PS5 Stream · Vídeo por capturadora, teclado/ratón controla PS5 vía Remote Play · Pulsa %1 para capturar/liberar",
+   "fr": "Partagé avec le flux PS5 · Vidéo via carte d’acquisition, clavier/souris contrôle la PS5 via Remote Play · %1 pour capturer/libérer",
+   "de": "Mit PS5-Stream geteilt · Bild über Capture-Card, KBM steuert PS5 per Remote Play · %1 zum Erfassen/Freigeben",
+   "pt-BR": "Compartilhado com Stream PS5 · Vídeo via placa de captura, KBM controla o PS5 via Remote Play · Pressione %1 para capturar/liberar",
+   "ru": "Общие настройки со стримом PS5 · Видео с карты захвата, К/М управляет PS5 через Remote Play · %1 для захвата/освобождения"
   },
   {
    "zh": "与主机的加密连接失败，主机的证书可能已改变，请重新配对。",
@@ -11143,6 +11520,58 @@
    "ru": "Высота области"
   },
   {
+   "zh": "十字键 上",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "十字鍵 上",
+   "en": "D-Pad Up",
+   "ja": "方向キー 上",
+   "ko": "십자키 위",
+   "es": "Cruceta Arriba",
+   "fr": "Croix Haut",
+   "de": "Steuerkreuz Hoch",
+   "pt-BR": "Direcional Cima",
+   "ru": "Крестовина Вверх"
+  },
+  {
+   "zh": "十字键 下",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "十字鍵 下",
+   "en": "D-Pad Down",
+   "ja": "方向キー 下",
+   "ko": "십자키 아래",
+   "es": "Cruceta Abajo",
+   "fr": "Croix Bas",
+   "de": "Steuerkreuz Runter",
+   "pt-BR": "Direcional Baixo",
+   "ru": "Крестовина Вниз"
+  },
+  {
+   "zh": "十字键 右",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "十字鍵 右",
+   "en": "D-Pad Right",
+   "ja": "方向キー 右",
+   "ko": "십자키 오른쪽",
+   "es": "Cruceta Derecha",
+   "fr": "Croix Droite",
+   "de": "Steuerkreuz Rechts",
+   "pt-BR": "Direcional Direita",
+   "ru": "Крестовина Вправо"
+  },
+  {
+   "zh": "十字键 左",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "十字鍵 左",
+   "en": "D-Pad Left",
+   "ja": "方向キー 左",
+   "ko": "십자키 왼쪽",
+   "es": "Cruceta Izquierda",
+   "fr": "Croix Gauche",
+   "de": "Steuerkreuz Links",
+   "pt-BR": "Direcional Esquerda",
+   "ru": "Крестовина Влево"
+  },
+  {
    "zh": "半分辨率",
    "src": "src/ui/bridge/Chain.cpp",
    "zh-TW": "半解析度",
@@ -11923,6 +12352,19 @@
    "ru": "Не используется, пока включены двойное SR или уменьшение после SR."
   },
   {
+   "zh": "反死区 %1%",
+   "src": "qml/Ps5KbmCurveCanvas.qml",
+   "zh-TW": "反死區 %1%",
+   "en": "AD %1%",
+   "ja": "アンチDZ %1%",
+   "ko": "안티DZ %1%",
+   "es": "Anti-DZ %1%",
+   "fr": "Anti-ZM %1%",
+   "de": "Anti-DZ %1%",
+   "pt-BR": "Anti-ZM %1%",
+   "ru": "Анти-МЗ %1%"
+  },
+  {
    "zh": "反馈时请附上以下转储文件。",
    "src": "apps/veyra-qml/main.cpp",
    "zh-TW": "回報時請附上以下傾印檔案。",
@@ -12090,6 +12532,19 @@
    "de": "Bilderstapel abbrechen",
    "pt-BR": "Cancelar lote de imagens",
    "ru": "Отменить пакет изображений"
+  },
+  {
+   "zh": "取消录制",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "取消錄製",
+   "en": "Cancel recording",
+   "ja": "入力待機をキャンセル",
+   "ko": "입력 녹화 취소",
+   "es": "Cancelar grabación",
+   "fr": "Annuler l’enregistrement",
+   "de": "Aufnahme abbrechen",
+   "pt-BR": "Cancelar gravação",
+   "ru": "Отменить запись"
   },
   {
    "zh": "取消操作",
@@ -13002,6 +13457,19 @@
    "ru": "Включенные NR слои должны использовать одно и то же время выполнения и NR / SR порядок"
   },
   {
+   "zh": "启用键鼠映射",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "啟用鍵鼠映射",
+   "en": "Enable KBM mapping",
+   "ja": "キーマウ変換を有効化",
+   "ko": "키보드·마우스 매핑 사용",
+   "es": "Activar mapeo KBM",
+   "fr": "Activer le mappage KBM",
+   "de": "KBM-Mapping aktivieren",
+   "pt-BR": "Ativar mapeamento KBM",
+   "ru": "Включить маппинг К/М"
+  },
+  {
    "zh": "呈现",
    "src": "src/ui/bridge/Status.cpp",
    "zh-TW": "呈現",
@@ -13052,6 +13520,19 @@
    "de": "Aktienpaarungen mit PS5 Streaming",
    "pt-BR": "Compartilha emparelhamentos com PS5 streaming",
    "ru": "Shares pairings с потоковой передачей PS5"
+  },
+  {
+   "zh": "响应曲线指数",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "響應曲線指數",
+   "en": "Response curve exponent",
+   "ja": "応答カーブ指数",
+   "ko": "응답 곡선 지수",
+   "es": "Exponente de curva de respuesta",
+   "fr": "Exposant de courbe de réponse",
+   "de": "Reaktionskurven-Exponent",
+   "pt-BR": "Expoente da curva de resposta",
+   "ru": "Показатель кривой отклика"
   },
   {
    "zh": "唤醒",
@@ -13522,6 +14003,19 @@
    "ru": "В разделе «Устройство видеовхода» выберите подключённую карту захвата. Veyra покажет поддерживаемые режимы захвата."
   },
   {
+   "zh": "在上方区域移动鼠标 / 按键盘即可离线试手感 · Esc 退出聚焦",
+   "src": "qml/Ps5KbmVisualizer.qml",
+   "zh-TW": "在上方區域移動滑鼠 / 按鍵盤即可離線試手感 · Esc 退出聚焦",
+   "en": "Move the mouse or press keys above to test feel offline · Press Esc to unfocus",
+   "ja": "上のエリアでマウス移動やキー入力をしてオフラインで操作感を確認できます · Esc で解除",
+   "ko": "위 영역에서 마우스를 움직이거나 키를 눌러 오프라인으로 조작감을 테스트하세요 · Esc로 포커스 해제",
+   "es": "Mueve el ratón o pulsa teclas arriba para probar el tacto sin conexión · Esc para salir",
+   "fr": "Déplacez la souris ou appuyez sur des touches ci-dessus pour tester hors ligne · Échap pour quitter",
+   "de": "Maus oben bewegen oder Tasten drücken für Offline-Test · Esc zum Verlassen",
+   "pt-BR": "Mova o mouse ou pressione teclas acima para testar offline · Esc para sair",
+   "ru": "Двигайте мышь или нажимайте клавиши выше для офлайн-теста · Esc для снятия фокуса"
+  },
+  {
    "zh": "在主机上打开 Sunshine 网页（https://主机IP:47990），进入「PIN」页，输入下面的数字并提交：",
    "src": "qml/PcSourceDialog.qml",
    "zh-TW": "在主機上開啟 Sunshine 網頁（https://主機IP:47990），進入「PIN」頁，輸入下面的數字並提交：",
@@ -13665,6 +14159,19 @@
    "ru": "Показывать перевод на видео"
   },
   {
+   "zh": "在画面右上角显示半透明点击穿透状态胶囊，不遮挡中心准星",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "在畫面右上角顯示半透明點擊穿透狀態膠囊，不遮擋中心準星",
+   "en": "Show a translucent click-through status pill in the top-right corner without blocking the crosshair",
+   "ja": "画面右上に半透明・クリック透過のステータス表示を出します（中央の照準を妨げません）",
+   "ko": "화면 우측 상단에 중앙 조준점을 가리지 않는 반투명 클릭 통과 상태 캡슐을 표시합니다",
+   "es": "Muestra una cápsula translúcida sin bloqueo de clics en la esquina superior derecha, sin tapar la mira",
+   "fr": "Affiche une pastille translucide transparente aux clics en haut à droite sans gêner le réticule",
+   "de": "Zeigt eine halbtransparente, klickdurchlässige Status-Pille oben rechts ohne das Fadenkreuz zu verdecken",
+   "pt-BR": "Exibe uma pílula translúcida com clique transparente no canto superior direito sem cobrir a mira",
+   "ru": "Показывать полупрозрачную кликабельную сквозь неё капсулу статуса в правом верхнем углу, не перекрывая прицел"
+  },
+  {
    "zh": "在直播软件的视频采集设备中选择 Veyra Virtual Camera；输出处理后的完整画面，不需要全屏",
    "src": "qml/SettingsPage.qml",
    "zh-TW": "在直播軟體的視訊擷取裝置中選擇 Veyra Virtual Camera；輸出處理後的完整畫面，無需全螢幕",
@@ -13806,6 +14313,19 @@
    "de": "VSync: Anzeige-Warteschlangensteuerung nicht verfügbar",
    "pt-BR": "VSync: não está disponível o controle da fila de exibição",
    "ru": "VSync: управление очередями дисплея недоступно"
+  },
+  {
+   "zh": "垂直视角俯仰灵敏度（点击右侧数值可精确输入）",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "垂直視角俯仰靈敏度（點擊右側數值可精確輸入）",
+   "en": "Vertical pitch look sensitivity (click the number on the right to type an exact value)",
+   "ja": "上下視点の感度（右の数値をクリックして直接入力できます）",
+   "ko": "수직 시점 감도(오른쪽 숫자를 클릭해 정확히 입력 가능)",
+   "es": "Sensibilidad vertical de cámara (haz clic en el valor a la derecha para escribir un número exacto)",
+   "fr": "Sensibilité verticale de la caméra (cliquez sur la valeur à droite pour saisir un nombre précis)",
+   "de": "Vertikale Blick-Empfindlichkeit (Wert rechts anklicken für exakte Eingabe)",
+   "pt-BR": "Sensibilidade vertical da câmera (clique no número à direita para digitar um valor exato)",
+   "ru": "Вертикальная чувствительность обзора (нажмите на число справа для точного ввода)"
   },
   {
    "zh": "基础设置",
@@ -15355,6 +15875,19 @@
    "ru": "Обрабатывается в режиме реального времени и переписывается"
   },
   {
+   "zh": "实时手柄可视化",
+   "src": "qml/Ps5KbmVisualizer.qml",
+   "zh-TW": "即時手把視覺化",
+   "en": "Live Gamepad Visualizer",
+   "ja": "ライブコントローラー表示",
+   "ko": "실시간 게임패드 시각화",
+   "es": "Visualizador de mando en vivo",
+   "fr": "Visualiseur manette en direct",
+   "de": "Live-Gamepad-Visualisierung",
+   "pt-BR": "Visualizador de controle ao vivo",
+   "ru": "Визуализатор геймпада"
+  },
+  {
    "zh": "实时翻译",
    "src": "qml/LiveTranslationDialog.qml",
    "zh-TW": "即時翻譯",
@@ -15407,6 +15940,19 @@
    "ru": "Требуется Windows 11 22H2 или новее"
   },
   {
+   "zh": "实时调校灵敏度、反死区、响应曲线、ADS 倍率与自定义按键（立即生效）",
+   "src": "qml/CaptureSourceDialog.qml",
+   "zh-TW": "即時調校靈敏度、反死區、響應曲線、ADS 倍率與自訂按鍵（立即生效）",
+   "en": "Tune sensitivity, anti-deadzone, response curve, ADS multiplier, and custom keybindings live",
+   "ja": "感度・アンチデッドゾーン・応答カーブ・ADS 倍率・キー割当をリアルタイムに調整",
+   "ko": "감도, 안티 데드존, 응답 곡선, ADS 배율 및 사용자 지정 키를 즉시 조정합니다",
+   "es": "Ajusta en vivo la sensibilidad, zona anti-muerta, curva, multiplicador ADS y teclas",
+   "fr": "Ajustez en direct sensibilité, anti-zone morte, courbe, multiplicateur ADS et touches",
+   "de": "Empfindlichkeit, Anti-Deadzone, Kurve, ADS-Faktor und Tasten live anpassen",
+   "pt-BR": "Ajuste em tempo real sensibilidade, anti-zona morta, curva, multiplicador ADS e teclas",
+   "ru": "Настраивайте чувствительность, анти-мертвую зону, кривую, ADS и клавиши в реальном времени"
+  },
+  {
    "zh": "实时采集",
    "src": "src/engine/EngineController.cpp",
    "zh-TW": "即時擷取",
@@ -15444,6 +15990,19 @@
    "de": "Live Preview; Einstellungen gelten für jede Datei",
    "pt-BR": "Visualização ao vivo; as configurações se aplicam a cada arquivo",
    "ru": "Превью в реальном времени; настройки применяются к каждому файлу"
+  },
+  {
+   "zh": "实机捕获",
+   "src": "qml/Ps5KbmVisualizer.qml",
+   "zh-TW": "實機擷取",
+   "en": "Captured",
+   "ja": "キャプチャ中",
+   "ko": "캡처 중",
+   "es": "Capturado",
+   "fr": "Capturé",
+   "de": "Erfasst",
+   "pt-BR": "Capturado",
+   "ru": "Захват"
   },
   {
    "zh": "实线：当前值 · 虚线：默认值；向外增加该项，并非越大越好。",
@@ -15667,6 +16226,19 @@
    "ru": "Импорт .vpcolor…"
   },
   {
+   "zh": "导入 JSON",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "匯入 JSON",
+   "en": "Import JSON",
+   "ja": "JSON インポート",
+   "ko": "JSON 가져오기",
+   "es": "Importar JSON",
+   "fr": "Importer JSON",
+   "de": "JSON importieren",
+   "pt-BR": "Importar JSON",
+   "ru": "Импорт JSON"
+  },
+  {
    "zh": "导入失败：%1",
    "src": "src/ui/bridge/Preferences.cpp",
    "zh-TW": "匯入失敗：%1",
@@ -15860,6 +16432,19 @@
    "de": "Exportieren ",
    "pt-BR": "Exportar ",
    "ru": "Экспорт "
+  },
+  {
+   "zh": "导出 JSON",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "匯出 JSON",
+   "en": "Export JSON",
+   "ja": "JSON エクスポート",
+   "ko": "JSON 내보내기",
+   "es": "Exportar JSON",
+   "fr": "Exporter JSON",
+   "de": "JSON exportieren",
+   "pt-BR": "Exportar JSON",
+   "ru": "Экспорт JSON"
   },
   {
    "zh": "导出、暂停单帧和图片照常逐帧完整推理。目前支持英伟达 NR、SDR 和列表模式。",
@@ -16785,6 +17370,71 @@
    "ru": "Слева внизу"
   },
   {
+   "zh": "左摇杆 上 / 前进",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "左搖桿 上 / 前進",
+   "en": "Left Stick Up / Forward",
+   "ja": "左スティック 上 / 前進",
+   "ko": "왼쪽 스틱 위 / 전진",
+   "es": "Stick izq. Arriba / Avanzar",
+   "fr": "Stick G Haut / Avancer",
+   "de": "Linker Stick Hoch / Vorwärts",
+   "pt-BR": "Analógico esq. Cima / Avançar",
+   "ru": "Левый стик Вверх / Вперёд"
+  },
+  {
+   "zh": "左摇杆 下 / 后退",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "左搖桿 下 / 後退",
+   "en": "Left Stick Down / Backward",
+   "ja": "左スティック 下 / 後退",
+   "ko": "왼쪽 스틱 아래 / 후진",
+   "es": "Stick izq. Abajo / Retroceder",
+   "fr": "Stick G Bas / Reculer",
+   "de": "Linker Stick Runter / Rückwärts",
+   "pt-BR": "Analógico esq. Baixo / Recuar",
+   "ru": "Левый стик Вниз / Назад"
+  },
+  {
+   "zh": "左摇杆 右 / 右移",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "左搖桿 右 / 右移",
+   "en": "Left Stick Right / Strafe Right",
+   "ja": "左スティック 右 / 右移動",
+   "ko": "왼쪽 스틱 오른쪽 / 우이동",
+   "es": "Stick izq. Derecha / Mover der.",
+   "fr": "Stick G Droite / Aller à droite",
+   "de": "Linker Stick Rechts",
+   "pt-BR": "Analógico esq. Direita",
+   "ru": "Левый стик Вправо"
+  },
+  {
+   "zh": "左摇杆 左 / 左移",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "左搖桿 左 / 左移",
+   "en": "Left Stick Left / Strafe Left",
+   "ja": "左スティック 左 / 左移動",
+   "ko": "왼쪽 스틱 왼쪽 / 좌이동",
+   "es": "Stick izq. Izquierda / Mover izq.",
+   "fr": "Stick G Gauche / Aller à gauche",
+   "de": "Linker Stick Links",
+   "pt-BR": "Analógico esq. Esquerda",
+   "ru": "Левый стик Влево"
+  },
+  {
+   "zh": "左摇杆与模式",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "左搖桿與模式",
+   "en": "Left stick & mode",
+   "ja": "左スティックとモード",
+   "ko": "왼쪽 스틱 및 모드",
+   "es": "Stick izquierdo y modo",
+   "fr": "Stick gauche et mode",
+   "de": "Linker Stick & Modus",
+   "pt-BR": "Analógico esquerdo e modo",
+   "ru": "Левый стик и режим"
+  },
+  {
    "zh": "已从上次位置 %1 继续",
    "src": "src/ui/QmlPlayerBridge.cpp",
    "zh-TW": "已從上次位置 %1 繼續",
@@ -16955,7 +17605,7 @@
   },
   {
    "zh": "已关闭当前硬件或包不支持的效果，参数仍保留：",
-   "src": "src/ui/bridge/Preferences.cpp",
+   "src": "src/ui/QmlPlayerBridge.cpp",
    "zh-TW": "已關閉目前硬體或套件不支援的效果，參數仍保留：",
    "en": "Unavailable effects have been disabled; their parameters are preserved: ",
    "ja": "非対応の効果を無効にしました。設定値は保持されています：",
@@ -17004,6 +17654,19 @@
    "de": "Wiedergabequelle geändert; Aufzeichnung gespeichert",
    "pt-BR": "Fonte da reprodução alterada; gravação gravada",
    "ru": "Источник воспроизведения изменен; запись сохранена"
+  },
+  {
+   "zh": "已切换预设：%1",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "已切換預設：%1",
+   "en": "Preset applied: %1",
+   "ja": "プリセットを適用しました：%1",
+   "ko": "프리셋 적용됨: %1",
+   "es": "Preajuste aplicado: %1",
+   "fr": "Préréglage appliqué : %1",
+   "de": "Vorlage angewendet: %1",
+   "pt-BR": "Predefinição aplicada: %1",
+   "ru": "Применён пресет: %1"
   },
   {
    "zh": "已删除。",
@@ -17162,6 +17825,19 @@
    "ru": "Пробуждение отменено"
   },
   {
+   "zh": "已取消录制",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "已取消錄製",
+   "en": "Recording canceled",
+   "ja": "入力待機をキャンセルしました",
+   "ko": "녹화가 취소되었습니다",
+   "es": "Grabación cancelada",
+   "fr": "Enregistrement annulé",
+   "de": "Aufnahme abgebrochen",
+   "pt-BR": "Gravação cancelada",
+   "ru": "Запись отменена"
+  },
+  {
    "zh": "已取消摄像机组件的管理员授权",
    "src": "src/engine/VirtualCamera.cpp",
    "zh-TW": "已取消攝影機元件的系統管理員授權",
@@ -17254,7 +17930,7 @@
   },
   {
    "zh": "已启用",
-   "src": "qml/ProDisplayPanel.qml",
+   "src": "qml/CaptureSourceDialog.qml",
    "zh-TW": "已啟用",
    "en": "Enabled",
    "ja": "有効",
@@ -17435,6 +18111,19 @@
    "ru": "LUT Ввозится и используется: %1"
   },
   {
+   "zh": "已导入键鼠配置 JSON",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "已匯入鍵鼠設定 JSON",
+   "en": "KBM configuration JSON imported",
+   "ja": "キーマウ設定 JSON をインポートしました",
+   "ko": "키보드·마우스 설정 JSON을 가져왔습니다",
+   "es": "Configuración KBM JSON importada",
+   "fr": "Configuration KBM JSON importée",
+   "de": "KBM-Konfiguration (JSON) importiert",
+   "pt-BR": "Configuração KBM JSON importada",
+   "ru": "Конфигурация К/М JSON импортирована"
+  },
+  {
    "zh": "已导入预设：%1",
    "src": "src/ui/bridge/Preferences.cpp",
    "zh-TW": "已匯入預設：%1",
@@ -17461,6 +18150,19 @@
    "ru": "Предустановленный цвет импортируется: %1"
   },
   {
+   "zh": "已导出键鼠配置 JSON",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "已匯出鍵鼠設定 JSON",
+   "en": "KBM configuration JSON exported",
+   "ja": "キーマウ設定 JSON をエクスポートしました",
+   "ko": "키보드·마우스 설정 JSON을 내보냈습니다",
+   "es": "Configuración KBM JSON exportada",
+   "fr": "Configuration KBM JSON exportée",
+   "de": "KBM-Konfiguration (JSON) exportiert",
+   "pt-BR": "Configuração KBM JSON exportada",
+   "ru": "Конфигурация К/М JSON экспортирована"
+  },
+  {
    "zh": "已导出颜色预设",
    "src": "src/ui/bridge/Colour.cpp",
    "zh-TW": "已匯出顏色預設",
@@ -17472,6 +18174,19 @@
    "de": "Farb-Preset exportiert",
    "pt-BR": "Predefinição de cor exportada",
    "ru": "Цветовой пресет экспортирован"
+  },
+  {
+   "zh": "已将捕获开关热键设为「%1」",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "已將擷取開關熱鍵設為「%1」",
+   "en": "Capture toggle hotkey set to \"%1\"",
+   "ja": "キャプチャ切替ホットキーを「%1」に設定しました",
+   "ko": "캡처 전환 단축키를 「%1」로 설정했습니다",
+   "es": "Atajo de captura establecido en \"%1\"",
+   "fr": "Raccourci de capture défini sur « %1 »",
+   "de": "Erfassungs-Hotkey auf „%1“ gesetzt",
+   "pt-BR": "Atalho de captura definido para \"%1\"",
+   "ru": "Клавиша захвата изменена на «%1»"
   },
   {
    "zh": "已开启",
@@ -17552,6 +18267,19 @@
    "ru": "Включено: %1"
   },
   {
+   "zh": "已恢复默认 FPS 无极映射配置",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "已恢復預設 FPS 無極映射設定",
+   "en": "Restored default FPS stepless mapping profile",
+   "ja": "デフォルトの FPS 無段階設定に戻しました",
+   "ko": "기본 FPS 무단계 매핑 설정으로 복원했습니다",
+   "es": "Restaurada la configuración predeterminada FPS",
+   "fr": "Profil FPS continu par défaut restauré",
+   "de": "Standard-FPS-Profil wiederhergestellt",
+   "pt-BR": "Perfil padrão FPS contínuo restaurado",
+   "ru": "Восстановлен стандартный профиль FPS"
+  },
+  {
    "zh": "已按片源自动选档：%1",
    "src": "src/ui/bridge/Enhancement.cpp",
    "zh-TW": "已按片源自動選檔：%1",
@@ -17563,6 +18291,45 @@
    "de": "Aus den Quellmetadaten ausgewählt: %1",
    "pt-BR": "Seleccionado a partir dos meta- dados de origem: %1",
    "ru": "Выбрано из метаданных источника: %1"
+  },
+  {
+   "zh": "已捕获",
+   "src": "qml/CaptureSourceDialog.qml",
+   "zh-TW": "已擷取",
+   "en": "Captured",
+   "ja": "キャプチャ中",
+   "ko": "캡처됨",
+   "es": "Capturado",
+   "fr": "Capturé",
+   "de": "Erfasst",
+   "pt-BR": "Capturado",
+   "ru": "Захвачено"
+  },
+  {
+   "zh": "已捕获 · 按 %1 或 Ctrl+Alt+Shift+Z 释放",
+   "src": "qml/CaptureSourceDialog.qml",
+   "zh-TW": "已擷取 · 按 %1 或 Ctrl+Alt+Shift+Z 釋放",
+   "en": "Captured · Press %1 or Ctrl+Alt+Shift+Z to release",
+   "ja": "キャプチャ中 · %1 または Ctrl+Alt+Shift+Z で解除",
+   "ko": "캡처됨 · %1 또는 Ctrl+Alt+Shift+Z로 해제",
+   "es": "Capturado · Pulsa %1 o Ctrl+Alt+Shift+Z para liberar",
+   "fr": "Capturé · Appuyez sur %1 ou Ctrl+Alt+Shift+Z pour libérer",
+   "de": "Erfasst · %1 oder Ctrl+Alt+Shift+Z zum Freigeben drücken",
+   "pt-BR": "Capturado · Pressione %1 ou Ctrl+Alt+Shift+Z para liberar",
+   "ru": "Захвачено · Нажмите %1 или Ctrl+Alt+Shift+Z для освобождения"
+  },
+  {
+   "zh": "已捕获 · 按 %1 或 Ctrl+Alt+Shift+Z 释放，支持与实体手柄共存",
+   "src": "qml/Ps5SourceDialog.qml",
+   "zh-TW": "已擷取 · 按 %1 或 Ctrl+Alt+Shift+Z 釋放，支援與實體手把共存",
+   "en": "Captured · Press %1 or Ctrl+Alt+Shift+Z to release; coexists with physical controllers",
+   "ja": "キャプチャ中 · %1 または Ctrl+Alt+Shift+Z で解除（物理コントローラーと併用可能）",
+   "ko": "캡처됨 · %1 또는 Ctrl+Alt+Shift+Z로 해제(실물 컨트롤러와 공존 가능)",
+   "es": "Capturado · Pulsa %1 o Ctrl+Alt+Shift+Z para liberar; coexiste con mandos físicos",
+   "fr": "Capturé · %1 ou Ctrl+Alt+Shift+Z pour libérer ; coexiste avec une manette physique",
+   "de": "Erfasst · %1 oder Ctrl+Alt+Shift+Z zum Freigeben; mit physischem Controller kombinierbar",
+   "pt-BR": "Capturado · Pressione %1 ou Ctrl+Alt+Shift+Z para liberar; funciona junto com controles físicos",
+   "ru": "Захвачено · Нажмите %1 или Ctrl+Alt+Shift+Z для освобождения; работает вместе с физическим геймпадом"
   },
   {
    "zh": "已接入",
@@ -17695,6 +18462,19 @@
    "ru": "Добавлено %1 элементов · %2 всего"
   },
   {
+   "zh": "已清除「%1」的按键绑定",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "已清除「%1」的按鍵綁定",
+   "en": "Cleared binding for \"%1\"",
+   "ja": "「%1」のキー割当を解除しました",
+   "ko": "「%1」의 키 바인딩을 지웠습니다",
+   "es": "Asignación de \"%1\" eliminada",
+   "fr": "Assignation supprimée pour « %1 »",
+   "de": "Belegung für „%1“ gelöscht",
+   "pt-BR": "Atalho removido para \"%1\"",
+   "ru": "Привязка для «%1» очищена"
+  },
+  {
    "zh": "已清除影片记忆",
    "src": "src/ui/bridge/Enhancement.cpp",
    "zh-TW": "已清除影片記憶",
@@ -17797,6 +18577,32 @@
    "de": "Angemeldet, aber keine Konsole wurde unter diesem Konto gefunden. Melden Sie sich auf der Konsole mit dem gleichen Konto an und aktivieren Sie Remote-Funktionen unter Einstellungen → Geräte & Verbindungen → Remote-Funktionen.",
    "pt-BR": "Assinado, mas nenhuma consola foi encontrada sob esta conta. Entre no console com a mesma conta e habilite recursos remotos em Configurações → Dispositivos e conexões → Recursos remotos.",
    "ru": "Зарегистрировано, но консоли под этим аккаунтом не нашлось. Войдите в консоль с той же учетной записью и включите удаленные функции в разделе Настройки → Устройства и соединения → Удаленные функции."
+  },
+  {
+   "zh": "已绑定「%1」",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "已綁定「%1」",
+   "en": "Bound \"%1\"",
+   "ja": "「%1」を割り当てました",
+   "ko": "「%1」 바인딩됨",
+   "es": "Asignado \"%1\"",
+   "fr": "Assigné à « %1 »",
+   "de": "„%1“ zugewiesen",
+   "pt-BR": "Vinculado \"%1\"",
+   "ru": "Назначено «%1»"
+  },
+  {
+   "zh": "已绑定「%1」（原「%2」的冲突绑定已自动移绑）",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "已綁定「%1」（原「%2」的衝突綁定已自動移綁）",
+   "en": "Bound \"%1\" (reassigned from conflicting \"%2\")",
+   "ja": "「%1」を割り当てました（「%2」の重複割当を自動解除）",
+   "ko": "「%1」 바인딩됨(충돌한 「%2」 바인딩은 자동 해제)",
+   "es": "Asignado \"%1\" (se movió desde el conflicto en \"%2\")",
+   "fr": "Assigné à « %1 » (conflit avec « %2 » déplacé automatiquement)",
+   "de": "„%1“ zugewiesen (Konflikt bei „%2“ automatisch gelöst)",
+   "pt-BR": "Vinculado \"%1\" (conflito em \"%2\" movido automaticamente)",
+   "ru": "Назначено «%1» (конфликт с «%2» снят автоматически)"
   },
   {
    "zh": "已结束 PS5 手柄控制：PS5 同一时间只允许一个远程游玩连接",
@@ -18486,6 +19292,32 @@
    "de": "Ein: neues Modell B. Aus: Legacy-Modell A. Switching baut NR um und kann das Bild ändern.",
    "pt-BR": "On: novo modelo B. Off: legado modelo A. A mudança reconstrui NR e pode mudar a imagem.",
    "ru": "Новая модель B. Off: унаследованная модель A. Переключение перестраивает NR и может изменить картину."
+  },
+  {
+   "zh": "开启后调节 X 或 Y 灵敏度时保持两轴同步",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "開啟後調節 X 或 Y 靈敏度時保持兩軸同步",
+   "en": "Keep X and Y sensitivities synchronized when adjusting either axis",
+   "ja": "オンにすると X / Y どちらかの感度を動かした際にもう一方も連動します",
+   "ko": "켜면 X 또는 Y 감도를 조절할 때 두 축이 동기화됩니다",
+   "es": "Mantiene sincronizadas las sensibilidades X e Y al ajustar cualquiera de los ejes",
+   "fr": "Synchronise les sensibilités X et Y lors du réglage de l’un des deux axes",
+   "de": "Synchronisiert X- und Y-Empfindlichkeit beim Anpassen einer Achse",
+   "pt-BR": "Mantém as sensibilidades X e Y sincronizadas ao ajustar qualquer eixo",
+   "ru": "Синхронизирует чувствительность X и Y при изменении любой из осей"
+  },
+  {
+   "zh": "开启后驾驶模式下右键为 L1（车内瞄准）、左键为 R1（车内射击），W/S 为 R2/L2 油门刹车",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "開啟後駕駛模式下右鍵為 L1（車內瞄準）、左鍵為 R1（車內射擊），W/S 為 R2/L2 油門煞車",
+   "en": "In vehicle mode, RMB maps to L1 (aim), LMB to R1 (fire), and W/S to R2/L2 throttle/brake",
+   "ja": "運転モードでは右クリックを L1（照準）、左クリックを R1（射撃）、W/S を R2/L2 に割り当てます",
+   "ko": "운전 모드에서 우클릭을 L1(조준), 좌클릭을 R1(사격), W/S를 R2/L2 가속·브레이크로 매핑합니다",
+   "es": "En modo vehículo, clic der. es L1 (apuntar), clic izq. es R1 (disparar) y W/S son R2/L2",
+   "fr": "En mode véhicule, clic droit = L1 (viser), clic gauche = R1 (tirer) et W/S = R2/L2",
+   "de": "Im Fahrzeugmodus liegt Rechtsklick auf L1 (Zielen), Linksklick auf R1 (Feuern) und W/S auf R2/L2",
+   "pt-BR": "No modo veículo, botão direito = L1 (mirar), esquerdo = R1 (atirar) e W/S = R2/L2",
+   "ru": "В режиме транспорта ПКМ = L1 (прицел), ЛКМ = R1 (стрельба), а W/S = R2/L2 (газ/тормоз)"
   },
   {
    "zh": "开启后麦克风在第 2 条音轨，剪辑时可单独调整；普通播放器通常只播放第 1 条",
@@ -19255,6 +20087,19 @@
    "ru": "Текущие настройки воспроизведения"
   },
   {
+   "zh": "当前映射模式",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "目前映射模式",
+   "en": "Active mapping layer",
+   "ja": "現在のマッピングモード",
+   "ko": "현재 매핑 모드",
+   "es": "Modo de mapeo actual",
+   "fr": "Mode de mappage actif",
+   "de": "Aktiver Mapping-Modus",
+   "pt-BR": "Modo de mapeamento atual",
+   "ru": "Текущий режим маппинга"
+  },
+  {
    "zh": "当前显卡不支持预热",
    "src": "qml/SettingsPage.qml",
    "zh-TW": "目前顯示卡不支援預熱",
@@ -19866,6 +20711,19 @@
    "ru": "Круговая задержка "
   },
   {
+   "zh": "径向反死区",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "徑向反死區",
+   "en": "Radial anti-deadzone",
+   "ja": "放射状アンチデッドゾーン",
+   "ko": "방사형 안티 데드존",
+   "es": "Anti-zona muerta radial",
+   "fr": "Anti-zone morte radiale",
+   "de": "Radiale Anti-Deadzone",
+   "pt-BR": "Anti-zona morta radial",
+   "ru": "Радиальная анти-мёртвая зона"
+  },
+  {
    "zh": "待呈现",
    "src": "qml/NodePage.qml",
    "zh-TW": "待呈現",
@@ -19929,6 +20787,19 @@
    "de": "WeChat Pay",
    "pt-BR": "WeChat Pay",
    "ru": "WeChat Pay"
+  },
+  {
+   "zh": "微动鼠标立即跃过游戏原生摇杆死区（0% ~ 45%，360° 径向保角）",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "微動滑鼠立即躍過遊戲原生搖桿死區（0% ~ 45%，360° 徑向保角）",
+   "en": "Instantly clears the game’s native stick deadzone on slight mouse motion (0%–45%, 360° angle-preserving)",
+   "ja": "わずかなマウス移動でゲーム側のデッドゾーンを即座に超えます（0%〜45%、360°角度保持）",
+   "ko": "미세한 마우스 움직임으로 게임 기본 스틱 데드존을 즉시 통과합니다(0%~45%, 360° 각도 유지)",
+   "es": "Supera al instante la zona muerta nativa del juego con ligeros movimientos (0%–45%, preserva 360°)",
+   "fr": "Franchit instantanément la zone morte native du jeu dès un léger mouvement (0%–45%, 360° préservé)",
+   "de": "Überwindet die spielinterne Stick-Deadzone sofort bei leichter Bewegung (0%–45%, 360°-winkeltreu)",
+   "pt-BR": "Ultrapassa instantaneamente a zona morta nativa do jogo com leve movimento (0%–45%, 360° exato)",
+   "ru": "Мгновенно преодолевает встроенную мёртвую зону игры при лёгком движении мыши (0%–45%, сохранение угла 360°)"
   },
   {
    "zh": "心理视觉调优",
@@ -20906,6 +21777,19 @@
    "ru": "Недействительный размер плана выполнения или цель с супер разрешением"
   },
   {
+   "zh": "扳机与肩键",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "扳機與肩鍵",
+   "en": "Triggers & bumpers",
+   "ja": "トリガーとバンパー",
+   "ko": "트리거 및 범퍼",
+   "es": "Gatillos y botones superiores",
+   "fr": "Gâchettes et boutons L/R",
+   "de": "Trigger & Schultertasten",
+   "pt-BR": "Gatilhos e botões superiores",
+   "ru": "Триггеры и бамперы"
+  },
+  {
    "zh": "批量处理图片…",
    "src": "qml/ExportPage.qml",
    "zh-TW": "批量處理圖片…",
@@ -21270,6 +22154,19 @@
    "ru": "Перетащите края или переместите рамку обрезки · %1 × %2"
   },
   {
+   "zh": "指数 %1",
+   "src": "qml/Ps5KbmCurveCanvas.qml",
+   "zh-TW": "指數 %1",
+   "en": "Exp %1",
+   "ja": "指数 %1",
+   "ko": "지수 %1",
+   "es": "Exp %1",
+   "fr": "Exp %1",
+   "de": "Exp %1",
+   "pt-BR": "Exp %1",
+   "ru": "Кривая %1"
+  },
+  {
    "zh": "按下新按键…",
    "src": "qml/SettingsPage.qml",
    "zh-TW": "按下新按鍵…",
@@ -21281,6 +22178,19 @@
    "de": "Neue Taste drücken…",
    "pt-BR": "Pressione a nova tecla…",
    "ru": "Нажмите новую клавишу…"
+  },
+  {
+   "zh": "按住 L2 瞄准时的独立精细灵敏度倍率（0.10× ~ 2.00×）",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "按住 L2 瞄準時的獨立精細靈敏度倍率（0.10× ~ 2.00×）",
+   "en": "Dedicated sensitivity multiplier while holding L2 to aim (0.10×–2.00×)",
+   "ja": "L2 長押しエイム時の独立した感度倍率（0.10×〜2.00×）",
+   "ko": "L2 조준을 누르고 있을 때 적용되는 독립 정밀 감도 배율(0.10×~2.00×)",
+   "es": "Multiplicador de sensibilidad independiente al mantener L2 para apuntar (0.10×–2.00×)",
+   "fr": "Multiplicateur de sensibilité dédié en maintenant L2 pour viser (0.10×–2.00×)",
+   "de": "Eigener Empfindlichkeitsfaktor beim Halten von L2 zum Zielen (0.10×–2.00×)",
+   "pt-BR": "Multiplicador de sensibilidade dedicado ao segurar L2 para mirar (0.10×–2.00×)",
+   "ru": "Отдельный множитель чувствительности при удержании L2 для прицеливания (0.10×–2.00×)"
   },
   {
    "zh": "按住 V 查看原画",
@@ -21333,6 +22243,19 @@
    "de": "Halten für Original",
    "pt-BR": "Segure para o original",
    "ru": "Удерживайте для оригинала"
+  },
+  {
+   "zh": "按住静步键时的左摇杆推幅比例（20% ~ 90%）",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "按住靜步鍵時的左搖桿推幅比例（20% ~ 90%）",
+   "en": "Left-stick deflection scale while holding the slow-walk key (20%–90%)",
+   "ja": "静音歩行キー長押し時の左スティック倒し量（20%〜90%）",
+   "ko": "저속 이동 키를 누를 때 왼쪽 스틱 기울기 비율(20%~90%)",
+   "es": "Escala de inclinación del stick izquierdo al mantener caminar lento (20%–90%)",
+   "fr": "Amplitude du stick gauche en maintenant la touche marche lente (20%–90%)",
+   "de": "Ausschlag des linken Sticks beim Halten der Schleichentaste (20%–90%)",
+   "pt-BR": "Amplitude do analógico esquerdo ao segurar caminhada lenta (20%–90%)",
+   "ru": "Амплитуда левого стика при удержании клавиши тихого шага (20%–90%)"
   },
   {
    "zh": "按指南用索尼官方登录获取 Account ID，再到 PS5 串流窗口填写并配对。切勿向第三方网站提供 NPSSO。",
@@ -21411,6 +22334,45 @@
    "de": "Automatisch an Audiospur ausrichten",
    "pt-BR": "Alinhar automaticamente pela faixa de áudio",
    "ru": "Автовыравнивание по звуковой дорожке"
+  },
+  {
+   "zh": "捕获开关热键",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "擷取開關熱鍵",
+   "en": "Capture toggle hotkey",
+   "ja": "キャプチャ切替ホットキー",
+   "ko": "캡처 전환 단축키",
+   "es": "Atajo para alternar captura",
+   "fr": "Raccourci de bascule de capture",
+   "de": "Hotkey für Erfassung",
+   "pt-BR": "Atalho para alternar captura",
+   "ru": "Горячая клавиша захвата"
+  },
+  {
+   "zh": "捕获开关热键仅支持键盘按键，请改按键盘键或按 Esc 取消",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "擷取開關熱鍵僅支援鍵盤按鍵，請改按鍵盤鍵或按 Esc 取消",
+   "en": "The capture toggle hotkey only accepts keyboard keys; press a keyboard key or Esc to cancel",
+   "ja": "キャプチャ切替ホットキーにはキーボードのキーのみ設定できます（Esc でキャンセル）",
+   "ko": "캡처 전환 단축키는 키보드 키만 지원합니다. 키보드 키를 누르거나 Esc로 취소하세요",
+   "es": "El atajo de captura solo admite teclas del teclado; pulsa una tecla o Esc para cancelar",
+   "fr": "Le raccourci de capture n’accepte que les touches du clavier ; appuyez sur une touche ou Échap",
+   "de": "Der Erfassungs-Hotkey unterstützt nur Tastaturtasten; Taste drücken oder Esc zum Abbrechen",
+   "pt-BR": "O atalho de captura aceita apenas teclas do teclado; pressione uma tecla ou Esc para cancelar",
+   "ru": "Горячая клавиша захвата поддерживает только клавиатуру; нажмите клавишу или Esc для отмены"
+  },
+  {
+   "zh": "捕获开关热键设置失败",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "擷取開關熱鍵設定失敗",
+   "en": "Failed to set capture toggle hotkey",
+   "ja": "キャプチャ切替ホットキーの設定に失敗しました",
+   "ko": "캡처 전환 단축키 설정 실패",
+   "es": "No se pudo configurar el atajo de captura",
+   "fr": "Échec de la définition du raccourci de capture",
+   "de": "Erfassungs-Hotkey konnte nicht gesetzt werden",
+   "pt-BR": "Falha ao definir o atalho de captura",
+   "ru": "Не удалось задать клавишу захвата"
   },
   {
    "zh": "捕获目标",
@@ -22181,6 +23143,19 @@
    "ru": "Название не может быть пустым, длиннее 48 символов или таким же, как другой предустановленный"
   },
   {
+   "zh": "改键保存失败",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "改鍵儲存失敗",
+   "en": "Failed to save keybinding",
+   "ja": "キー設定の保存に失敗しました",
+   "ko": "키 바인딩 저장 실패",
+   "es": "No se pudo guardar la asignación",
+   "fr": "Échec de l’enregistrement de la touche",
+   "de": "Tastenbelegung konnte nicht gespeichert werden",
+   "pt-BR": "Falha ao salvar a tecla",
+   "ru": "Не удалось сохранить привязку клавиши"
+  },
+  {
    "zh": "效果",
    "src": "qml/ColourPanel.qml",
    "zh-TW": "效果",
@@ -22649,6 +23624,19 @@
    "ru": "Имя нового пресета"
   },
   {
+   "zh": "方向键（D-Pad）",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "方向鍵（D-Pad）",
+   "en": "Directional pad (D-Pad)",
+   "ja": "方向キー（D-Pad）",
+   "ko": "방향키(D-Pad)",
+   "es": "Cruceta (D-Pad)",
+   "fr": "Croix directionnelle (D-Pad)",
+   "de": "Steuerkreuz (D-Pad)",
+   "pt-BR": "Direcional (D-Pad)",
+   "ru": "Крестовина (D-Pad)"
+  },
+  {
    "zh": "方式",
    "src": "qml/AntiAliasEditor.qml",
    "zh-TW": "方式",
@@ -22725,6 +23713,45 @@
    "de": "Ungültiger Bearbeitungsmodus",
    "pt-BR": "Modo de edição inválido",
    "ru": "Неверный режим правки"
+  },
+  {
+   "zh": "无极参数与自定义改键",
+   "src": "qml/CaptureSourceDialog.qml",
+   "zh-TW": "無極參數與自訂改鍵",
+   "en": "Stepless tuning & keybindings",
+   "ja": "無段階パラメータとキー設定",
+   "ko": "무단계 파라미터 및 키 설정",
+   "es": "Ajuste continuo y asignación de teclas",
+   "fr": "Réglages continus et touches",
+   "de": "Stufenloses Tuning & Tastenbelegung",
+   "pt-BR": "Ajuste contínuo e teclas",
+   "ru": "Плавная настройка и клавиши"
+  },
+  {
+   "zh": "无极响应曲线",
+   "src": "qml/Ps5KbmCurveCanvas.qml",
+   "zh-TW": "無極響應曲線",
+   "en": "Stepless response curve",
+   "ja": "無段階応答カーブ",
+   "ko": "무단계 응답 곡선",
+   "es": "Curva de respuesta continua",
+   "fr": "Courbe de réponse continue",
+   "de": "Stufenlose Reaktionskurve",
+   "pt-BR": "Curva de resposta contínua",
+   "ru": "Плавная кривая отклика"
+  },
+  {
+   "zh": "无极调校与实时预览",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "無極調校與即時預覽",
+   "en": "Tuning & live preview",
+   "ja": "無段階調整・ライブ確認",
+   "ko": "무단계 튜닝 및 실시간 미리보기",
+   "es": "Ajuste y vista previa",
+   "fr": "Réglage et aperçu",
+   "de": "Tuning & Live-Vorschau",
+   "pt-BR": "Ajuste e prévia ao vivo",
+   "ru": "Тюнинг и предпросмотр"
   },
   {
    "zh": "无法为本次导出预留唯一临时文件",
@@ -27069,6 +28096,32 @@
    "ru": "Запуск захвата экрана…"
   },
   {
+   "zh": "正在录制捕获开关热键",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "正在錄製擷取開關熱鍵",
+   "en": "Recording capture toggle hotkey",
+   "ja": "キャプチャ切替ホットキーを入力待機中",
+   "ko": "캡처 전환 단축키 녹화 중",
+   "es": "Grabando atajo de captura",
+   "fr": "Enregistrement du raccourci de capture",
+   "de": "Erfassungs-Hotkey wird aufgenommen",
+   "pt-BR": "Gravando atalho de captura",
+   "ru": "Запись горячей клавиши захвата"
+  },
+  {
+   "zh": "正在录制自定义按键",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "正在錄製自訂按鍵",
+   "en": "Recording custom binding",
+   "ja": "カスタムキーを入力待機中",
+   "ko": "사용자 지정 키 녹화 중",
+   "es": "Grabando tecla personalizada",
+   "fr": "Enregistrement de la touche",
+   "de": "Tastenbelegung wird aufgenommen",
+   "pt-BR": "Gravando tecla personalizada",
+   "ru": "Запись пользовательской клавиши"
+  },
+  {
    "zh": "正在恢复",
    "src": "src/ui/bridge/Preferences.cpp",
    "zh-TW": "正在恢復",
@@ -27784,6 +28837,19 @@
    "ru": "Эта карта захвата не предлагает этот формат. Выберите поддерживаемое разрешение, частоту кадров и формат пикселей."
   },
   {
+   "zh": "步行 / 驾驶模式切换",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "步行 / 駕駛模式切換",
+   "en": "Toggle On-Foot / Vehicle mode",
+   "ja": "徒歩 / 運転モード切替",
+   "ko": "도보 / 운전 모드 전환",
+   "es": "Alternar modo a pie / vehículo",
+   "fr": "Basculer mode à pied / véhicule",
+   "de": "Fuß- / Fahrzeugmodus umschalten",
+   "pt-BR": "Alternar modo a pé / veículo",
+   "ru": "Переключить пеший / транспортный режим"
+  },
+  {
    "zh": "残差",
    "src": "src/ui/bridge/Status.cpp",
    "zh-TW": "殘差",
@@ -27912,6 +28978,19 @@
    "de": "Vergleicht die Quelle mit dem vorherigen Frame: Pixel ohne klare Änderung verwenden die vorherige Ausgabe wieder; klar veränderte Bereiche nehmen das neue Ergebnis direkt auf.",
    "pt-BR": "Compara a fonte com o quadro anterior: pixels sem uma mudança clara reutilizam a saída anterior; áreas claramente alteradas tomam o novo resultado diretamente.",
    "ru": "Сравнивает источник с предыдущим кадром: пиксели без четкого изменения повторно используют предыдущий вывод; четко измененные области принимают новый результат напрямую."
+  },
+  {
+   "zh": "水平视角转向灵敏度（点击右侧数值可精确输入）",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "水平視角轉向靈敏度（點擊右側數值可精確輸入）",
+   "en": "Horizontal yaw look sensitivity (click the number on the right to type an exact value)",
+   "ja": "左右視点の感度（右の数値をクリックして直接入力できます）",
+   "ko": "수평 시점 감도(오른쪽 숫자를 클릭해 정확히 입력 가능)",
+   "es": "Sensibilidad horizontal de cámara (haz clic en el valor a la derecha para escribir un número exacto)",
+   "fr": "Sensibilité horizontale de la caméra (cliquez sur la valeur à droite pour saisir un nombre précis)",
+   "de": "Horizontale Blick-Empfindlichkeit (Wert rechts anklicken für exakte Eingabe)",
+   "pt-BR": "Sensibilidade horizontal da câmera (clique no número à direita para digitar um valor exato)",
+   "ru": "Горизонтальная чувствительность обзора (нажмите на число справа для точного ввода)"
   },
   {
    "zh": "没有匹配的格式",
@@ -28499,6 +29578,19 @@
    "ru": "Игры и программы · "
   },
   {
+   "zh": "游戏中可按「%1」瞬切步行 / 驾驶模式",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "遊戲中可按「%1」瞬切步行 / 駕駛模式",
+   "en": "Press \"%1\" in-game to toggle On-Foot / Vehicle mode instantly",
+   "ja": "ゲーム中に「%1」で徒歩 / 運転モードを瞬時に切り替えられます",
+   "ko": "게임 중 「%1」 키로 도보 / 운전 모드를 즉시 전환할 수 있습니다",
+   "es": "Pulsa \"%1\" en el juego para alternar al instante entre modo a pie y vehículo",
+   "fr": "Appuyez sur « %1 » en jeu pour basculer instantanément entre à pied et véhicule",
+   "de": "Im Spiel „%1“ drücken, um sofort zwischen Fuß- und Fahrzeugmodus zu wechseln",
+   "pt-BR": "Pressione \"%1\" no jogo para alternar instantaneamente entre a pé e veículo",
+   "ru": "Нажмите «%1» в игре для мгновенного переключения пешего и транспортного режимов"
+  },
+  {
    "zh": "游戏加加（GamePP）",
    "src": "qml/Main.qml",
    "zh-TW": "遊戲加加（GamePP）",
@@ -28681,6 +29773,19 @@
    "ru": "Сила отката (%)"
   },
   {
+   "zh": "满偏参考速度",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "滿偏參考速度",
+   "en": "Full-deflection reference speed",
+   "ja": "フル入力基準速度",
+   "ko": "최대 기울기 기준 속도",
+   "es": "Velocidad de referencia máxima",
+   "fr": "Vitesse de référence maximale",
+   "de": "Referenzgeschwindigkeit (Vollausschlag)",
+   "pt-BR": "Velocidade de referência máxima",
+   "ru": "Опорная скорость полного отклонения"
+  },
+  {
    "zh": "点一下滑块后用 ← → 调整，每次的幅度；Esc 或单击画面交还方向键给快进快退",
    "src": "qml/SettingsPage.qml",
    "zh-TW": "點一下滑塊後用 ← → 調整，每次的幅度；Esc 或單擊畫面交還方向鍵給快進快退",
@@ -28744,6 +29849,19 @@
    "de": "Ein Klick auf Start friert die Einstellungen dieses Batches ein. ",
    "pt-BR": "Clicando em Iniciar congela as configurações deste lote. ",
    "ru": "Clicking Start замораживает настройки этой партии. "
+  },
+  {
+   "zh": "点击按键胶囊或「+」即可录制键盘扫描码（显示本机布局键名）、鼠标 5 键与滚轮；若与其他动作冲突将自动移绑，点击「×」可清除单键。",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "點擊按鍵膠囊或「+」即可錄製鍵盤掃描碼（顯示本機配置鍵名）、滑鼠 5 鍵與滾輪；若與其他動作衝突將自動移綁，點擊「×」可清除單鍵。",
+   "en": "Click a key chip or \"+\" to record keyboard scan codes (shown in your local layout), 5 mouse buttons, or scroll wheel; conflicting bindings move automatically and \"×\" clears a slot.",
+   "ja": "キーチップまたは「+」をクリックしてキーボードのスキャンコード（ローカル配列名で表示）、マウス 5 ボタン、ホイールを登録できます。重複時は自動で移し替え、「×」で解除します。",
+   "ko": "키 칩 또는 「+」를 클릭해 키보드 스캔코드(로컬 자판 이름 표시), 마우스 5버튼 및 휠을 녹화할 수 있습니다. 충돌 시 자동으로 이동되며 「×」로 개별 해제합니다.",
+   "es": "Haz clic en una ficha o en \"+\" para grabar códigos de teclado (según tu distribución), 5 botones de ratón o rueda; los conflictos se reasignan automáticamente y \"×\" borra la ranura.",
+   "fr": "Cliquez sur une pastille ou « + » pour enregistrer un scancode clavier (affiché selon votre disposition), les 5 boutons de souris ou la molette ; les conflits sont déplacés automatiquement et « × » efface l’emplacement.",
+   "de": "Auf einen Chip oder „+“ klicken, um Tastatur-Scancodes (im lokalen Layout), 5 Maustasten oder das Mausrad aufzunehmen; Konflikte werden automatisch verschoben, „×“ löscht einen Slot.",
+   "pt-BR": "Clique em um chip ou em \"+\" para gravar scancodes do teclado (no layout local), 5 botões do mouse ou roda; conflitos são movidos automaticamente e \"×\" limpa o slot.",
+   "ru": "Нажмите на ячейку или «+», чтобы записать скан-код клавиатуры (с именем вашей раскладки), 5 кнопок мыши или колесо; конфликты переносятся автоматически, а «×» очищает слот."
   },
   {
    "zh": "点击画面选择片源",
@@ -30319,6 +31437,19 @@
    "ru": "Не в сети"
   },
   {
+   "zh": "离线预览",
+   "src": "qml/Ps5KbmVisualizer.qml",
+   "zh-TW": "離線預覽",
+   "en": "Offline preview",
+   "ja": "オフライン試用",
+   "ko": "오프라인 미리보기",
+   "es": "Vista previa",
+   "fr": "Aperçu hors ligne",
+   "de": "Offline-Vorschau",
+   "pt-BR": "Prévia offline",
+   "ru": "Офлайн-превью"
+  },
+  {
    "zh": "秒",
    "src": "qml/SettingsPage.qml",
    "zh-TW": "秒",
@@ -30330,6 +31461,19 @@
    "de": "s",
    "pt-BR": "s",
    "ru": "с"
+  },
+  {
+   "zh": "移动、载具双模式与状态 HUD",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "移動、載具雙模式與狀態 HUD",
+   "en": "Movement, vehicle layer & HUD",
+   "ja": "移動・車両モードと状態 HUD",
+   "ko": "이동, 차량 모드 및 상태 HUD",
+   "es": "Movimiento, modo vehículo y HUD",
+   "fr": "Déplacement, mode véhicule et HUD",
+   "de": "Bewegung, Fahrzeugmodus & HUD",
+   "pt-BR": "Movimento, modo veículo e HUD",
+   "ru": "Движение, транспорт и HUD"
   },
   {
    "zh": "程序启动时的页面、窗口和恢复行为。",
@@ -30917,6 +32061,19 @@
    "ru": "GPU Корректировка приоритета недоступна"
   },
   {
+   "zh": "系统与触摸板",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "系統與觸控板",
+   "en": "System & touchpad",
+   "ja": "システムとタッチパッド",
+   "ko": "시스템 및 터치패드",
+   "es": "Sistema y panel táctil",
+   "fr": "Système et pavé tactile",
+   "de": "System & Touchpad",
+   "pt-BR": "Sistema e touchpad",
+   "ru": "Система и сенсорная панель"
+  },
+  {
    "zh": "系统报告：峰值 %1、全屏 %2、黑位 %3 nit",
    "src": "qml/ProDisplayPanel.qml",
    "zh-TW": "系統報告：峰值 %1、全螢幕 %2、黑位 %3 nit",
@@ -31112,6 +32269,19 @@
    "ru": "Микрофон системы по умолчанию"
   },
   {
+   "zh": "紧急释放：Ctrl+Alt+Shift+Z · 切窗或失焦自动无残留释放",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "緊急釋放：Ctrl+Alt+Shift+Z · 切窗或失焦自動無殘留釋放",
+   "en": "Emergency release: Ctrl+Alt+Shift+Z · Auto-releases cleanly on Alt+Tab or focus loss",
+   "ja": "緊急解除：Ctrl+Alt+Shift+Z · ウィンドウ切替やフォーカス喪失時に自動解放",
+   "ko": "긴급 해제: Ctrl+Alt+Shift+Z · 창 전환 또는 포커스 해제 시 잔류 없이 자동 해제",
+   "es": "Liberación de emergencia: Ctrl+Alt+Shift+Z · Se libera automáticamente al cambiar de ventana",
+   "fr": "Libération d’urgence : Ctrl+Alt+Shift+Z · Libération propre automatique lors d’un Alt+Tab",
+   "de": "Notfall-Freigabe: Ctrl+Alt+Shift+Z · Automatische saubere Freigabe bei Fensterwechsel",
+   "pt-BR": "Liberação de emergência: Ctrl+Alt+Shift+Z · Liberação automática limpa ao trocar de janela",
+   "ru": "Экстренное освобождение: Ctrl+Alt+Shift+Z · Автоматический сброс при переключении окна"
+  },
+  {
    "zh": "紫色",
    "src": "qml/ColourMixer.qml",
    "zh-TW": "紫色",
@@ -31201,6 +32371,32 @@
    "de": "Über %1 (Video) %2 Mbps × %3, Audio extra",
    "pt-BR": "Sobre %1 (vídeo %2 Mbps × %3, áudio extra)",
    "ru": "%1 (видео) %2 Mbps × %3, аудио дополнительно"
+  },
+  {
+   "zh": "纯原生 250 Hz 无极映射 · 所有参数实时生效，无需重连 PS5",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "純原生 250 Hz 無極映射 · 所有參數即時生效，無需重連 PS5",
+   "en": "Native 250 Hz stepless mapping · All settings apply live without reconnecting PS5",
+   "ja": "ネイティブ 250 Hz 無段階マッピング · 全設定は PS5 再接続なしで即時反映",
+   "ko": "네이티브 250 Hz 무단계 매핑 · 모든 설정은 PS5 재연결 없이 즉시 적용됩니다",
+   "es": "Mapeo continuo nativo a 250 Hz · Todos los ajustes se aplican en vivo sin reconectar la PS5",
+   "fr": "Mappage continu natif 250 Hz · Tous les paramètres s’appliquent en direct sans reconnecter la PS5",
+   "de": "Natives 250-Hz-Stepless-Mapping · Alle Einstellungen wirken sofort ohne PS5-Neuverbindung",
+   "pt-BR": "Mapeamento contínuo nativo 250 Hz · Todos os ajustes valem na hora sem reconectar o PS5",
+   "ru": "Нативный плавный маппинг 250 Гц · Все параметры применяются мгновенно без переподключения PS5"
+  },
+  {
+   "zh": "纯原生 250 Hz 映射到 PS5 手柄，无需虚拟驱动 · 按 %1 捕获或释放",
+   "src": "qml/Ps5SourceDialog.qml",
+   "zh-TW": "純原生 250 Hz 映射到 PS5 手把，無需虛擬驅動 · 按 %1 擷取或釋放",
+   "en": "Native 250 Hz PS5 controller mapping without virtual drivers · Press %1 to capture or release",
+   "ja": "仮想ドライバ不要のネイティブ 250 Hz PS5 操作変換 · %1 でキャプチャ切替",
+   "ko": "가상 드라이버 없이 네이티브 250 Hz로 PS5 컨트롤러 매핑 · %1로 캡처/해제",
+   "es": "Mapeo nativo a 250 Hz para mando PS5 sin drivers virtuales · Pulsa %1 para capturar o liberar",
+   "fr": "Mappage natif 250 Hz vers manette PS5 sans pilote virtuel · %1 pour capturer ou libérer",
+   "de": "Natives 250-Hz-PS5-Controller-Mapping ohne virtuelle Treiber · %1 zum Erfassen/Freigeben",
+   "pt-BR": "Mapeamento nativo 250 Hz para controle PS5 sem driver virtual · Pressione %1 para capturar ou liberar",
+   "ru": "Нативный маппинг 250 Гц в геймпад PS5 без виртуальных драйверов · Нажмите %1 для захвата/освобождения"
   },
   {
    "zh": "纹理",
@@ -32737,6 +33933,19 @@
    "ru": "Своя скорость воспроизведения"
   },
   {
+   "zh": "自定义改键",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "自訂改鍵",
+   "en": "Custom keybindings",
+   "ja": "カスタムキー設定",
+   "ko": "사용자 지정 키 설정",
+   "es": "Teclas personalizadas",
+   "fr": "Touches personnalisées",
+   "de": "Tastenbelegung",
+   "pt-BR": "Teclas personalizadas",
+   "ru": "Настройка клавиш"
+  },
+  {
    "zh": "自定义：已用下面的滑块微调过。",
    "src": "qml/ProDisplayPanel.qml",
    "zh-TW": "自訂：已用下面的滑桿微調過。",
@@ -33855,6 +35064,19 @@
    "ru": "Виртуальная камера: графическое устройство отключено."
   },
   {
+   "zh": "虚线: ADS %1×",
+   "src": "qml/Ps5KbmCurveCanvas.qml",
+   "zh-TW": "虛線: ADS %1×",
+   "en": "Dashed: ADS %1×",
+   "ja": "破線: ADS %1×",
+   "ko": "점선: ADS %1×",
+   "es": "Punteada: ADS %1×",
+   "fr": "Pointillé : ADS %1×",
+   "de": "Gestrichelt: ADS %1×",
+   "pt-BR": "Tracejada: ADS %1×",
+   "ru": "Пунктир: ADS %1×"
+  },
+  {
    "zh": "补帧",
    "src": "qml/ProPage.qml",
    "zh-TW": "補幀",
@@ -34479,6 +35701,19 @@
    "ru": "Не удалось прочесть первый видеокадр"
   },
   {
+   "zh": "角标状态 HUD 胶囊",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "角標狀態 HUD 膠囊",
+   "en": "Corner status HUD pill",
+   "ja": "コーナー状態 HUD カプセル",
+   "ko": "모서리 상태 HUD 캡슐",
+   "es": "Cápsula HUD de estado",
+   "fr": "Pastille HUD d’état",
+   "de": "Eck-Status-HUD-Pille",
+   "pt-BR": "Pílula HUD de status",
+   "ru": "Капсула статуса HUD в углу"
+  },
+  {
    "zh": "解压后的模型文件校验失败",
    "src": "src/ui/TranslationAssets.cpp",
    "zh-TW": "解壓縮後的模型檔案驗證失敗",
@@ -34542,6 +35777,19 @@
    "de": "Nur Touchpad-Klicks",
    "pt-BR": "Apenas cliques do touchpad",
    "ru": "Только нажатия сенсорной панели"
+  },
+  {
+   "zh": "触摸板按压（地图）",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "觸控板按壓（地圖）",
+   "en": "Touchpad Click (Map)",
+   "ja": "タッチパッド押込（マップ）",
+   "ko": "터치패드 클릭(지도)",
+   "es": "Clic panel táctil (Mapa)",
+   "fr": "Clic pavé tactile (Carte)",
+   "de": "Touchpad-Klick (Karte)",
+   "pt-BR": "Clique touchpad (Mapa)",
+   "ru": "Нажатие сенсорной панели (Карта)"
   },
   {
    "zh": "让主机切换到串流分辨率",
@@ -35155,6 +36403,19 @@
    "ru": "Максимум строк перевода"
   },
   {
+   "zh": "试手感中",
+   "src": "qml/Ps5KbmVisualizer.qml",
+   "zh-TW": "試手感中",
+   "en": "Testing feel",
+   "ja": "試用中",
+   "ko": "테스트 중",
+   "es": "Probando",
+   "fr": "Test actif",
+   "de": "Test aktiv",
+   "pt-BR": "Testando",
+   "ru": "Тест активен"
+  },
+  {
    "zh": "该地址没有视频流",
    "src": "src/media/DemuxSession.cpp",
    "zh-TW": "該位址沒有影片串流",
@@ -35686,6 +36947,71 @@
    "de": "Win + Strg + L öffnet die Liveuntertitel",
    "pt-BR": "Pressione Win + Ctrl + L para abrir as legendas",
    "ru": "Нажмите Win + Ctrl + L, чтобы открыть субтитры"
+  },
+  {
+   "zh": "请按下任意键盘按键、鼠标 5 键（左/中/右/侧键）或上下滚动滚轮；按 Esc 取消。",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "請按下任意鍵盤按鍵、滑鼠 5 鍵（左/中/右/側鍵）或上下捲動滾輪；按 Esc 取消。",
+   "en": "Press any keyboard key, any of the 5 mouse buttons, or scroll the wheel up/down; press Esc to cancel.",
+   "ja": "キーボードのキー、マウス 5 ボタン（左/中/右/サイド）、またはホイール上下を入力してください（Esc でキャンセル）。",
+   "ko": "키보드 키, 마우스 5버튼(좌/중/우/측면) 또는 휠 위/아래를 입력하세요(Esc로 취소).",
+   "es": "Pulsa cualquier tecla, uno de los 5 botones del ratón o gira la rueda; pulsa Esc para cancelar.",
+   "fr": "Appuyez sur une touche du clavier, l’un des 5 boutons de souris ou faites défiler la molette ; Échap pour annuler.",
+   "de": "Drücke eine Tastaturtaste, eine der 5 Maustasten oder drehe das Mausrad; Esc zum Abbrechen.",
+   "pt-BR": "Pressione qualquer tecla, um dos 5 botões do mouse ou gire a roda; Esc para cancelar.",
+   "ru": "Нажмите любую клавишу, одну из 5 кнопок мыши или прокрутите колесо; Esc для отмены."
+  },
+  {
+   "zh": "请按下任意键盘按键作为捕获开关热键；按 Esc 取消。",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "請按下任意鍵盤按鍵作為擷取開關熱鍵；按 Esc 取消。",
+   "en": "Press any keyboard key to use as the capture toggle hotkey; press Esc to cancel.",
+   "ja": "キャプチャ切替ホットキーにするキーボードのキーを押してください（Esc でキャンセル）。",
+   "ko": "캡처 전환 단축키로 사용할 키보드 키를 누르세요(Esc로 취소).",
+   "es": "Pulsa cualquier tecla del teclado como atajo de captura; pulsa Esc para cancelar.",
+   "fr": "Appuyez sur une touche du clavier pour le raccourci de capture ; Échap pour annuler.",
+   "de": "Drücke eine beliebige Tastaturtaste als Erfassungs-Hotkey; Esc zum Abbrechen.",
+   "pt-BR": "Pressione qualquer tecla do teclado como atalho de captura; Esc para cancelar.",
+   "ru": "Нажмите любую клавишу клавиатуры для захвата/освобождения; Esc для отмены."
+  },
+  {
+   "zh": "请按下新的捕获开关热键（仅支持键盘按键 · Esc 取消）",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "請按下新的擷取開關熱鍵（僅支援鍵盤按鍵 · Esc 取消）",
+   "en": "Press a new capture toggle hotkey (keyboard only · Esc to cancel)",
+   "ja": "新しいキャプチャ切替ホットキーを押してください（キーボードのみ · Esc でキャンセル）",
+   "ko": "새 캡처 전환 단축키를 누르세요(키보드 전용 · Esc 취소)",
+   "es": "Pulsa el nuevo atajo de captura (solo teclado · Esc para cancelar)",
+   "fr": "Appuyez sur le nouveau raccourci de capture (clavier uniquement · Échap pour annuler)",
+   "de": "Neuen Erfassungs-Hotkey drücken (nur Tastatur · Esc zum Abbrechen)",
+   "pt-BR": "Pressione o novo atalho de captura (apenas teclado · Esc para cancelar)",
+   "ru": "Нажмите новую клавишу захвата (только клавиатура · Esc для отмены)"
+  },
+  {
+   "zh": "请按下要绑定的键盘按键、鼠标 5 键或滚轮（Esc 取消）",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "請按下要綁定的鍵盤按鍵、滑鼠 5 鍵或滾輪（Esc 取消）",
+   "en": "Press a keyboard key, mouse button (1–5), or scroll wheel to bind (Esc to cancel)",
+   "ja": "割り当てるキーボードキー・マウス 5 ボタン・ホイールを入力してください（Esc でキャンセル）",
+   "ko": "바인딩할 키보드 키, 마우스 5버튼 또는 휠을 입력하세요(Esc 취소)",
+   "es": "Pulsa la tecla, botón del ratón (1–5) o rueda a asignar (Esc para cancelar)",
+   "fr": "Appuyez sur une touche, un bouton de souris (1–5) ou la molette (Échap pour annuler)",
+   "de": "Taste, Maustaste (1–5) oder Mausrad zum Belegen drücken (Esc zum Abbrechen)",
+   "pt-BR": "Pressione a tecla, botão do mouse (1–5) ou roda para vincular (Esc para cancelar)",
+   "ru": "Нажмите клавишу, кнопку мыши (1–5) или колесо для привязки (Esc для отмены)"
+  },
+  {
+   "zh": "请按键…",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "請按鍵…",
+   "en": "Press key…",
+   "ja": "入力待機…",
+   "ko": "키 입력…",
+   "es": "Pulsa…",
+   "fr": "Touche…",
+   "de": "Taste…",
+   "pt-BR": "Tecla…",
+   "ru": "Нажмите…"
   },
   {
    "zh": "请检查安装目录的访问权限、系统策略和安全软件的保护历史记录。",
@@ -37144,6 +38470,32 @@
    "ru": "Загрузить источник"
   },
   {
+   "zh": "载具双模式",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "載具雙模式",
+   "en": "Vehicle dual-mode",
+   "ja": "車両デュアル",
+   "ko": "차량 듀얼 모드",
+   "es": "Vehículo dual",
+   "fr": "Véhicule mixte",
+   "de": "Fahrzeug-Dual",
+   "pt-BR": "Veículo dual",
+   "ru": "Транспорт"
+  },
+  {
+   "zh": "载具模式转向斜坡速度",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "載具模式轉向斜坡速度",
+   "en": "Vehicle steering ramp rate",
+   "ja": "車両ステアリング追従速度",
+   "ko": "차량 모드 조향 램프 속도",
+   "es": "Velocidad de rampa de dirección (vehículo)",
+   "fr": "Vitesse de rampe de direction (véhicule)",
+   "de": "Lenkrampen-Geschwindigkeit (Fahrzeug)",
+   "pt-BR": "Taxa de rampa de direção (veículo)",
+   "ru": "Скорость нарастания руля (транспорт)"
+  },
+  {
    "zh": "输入",
    "src": "qml/NodePage.qml",
    "zh-TW": "輸入",
@@ -37324,6 +38676,19 @@
    "de": "Eingang wählen",
    "pt-BR": "Escolher entrada",
    "ru": "Выбрать вход"
+  },
+  {
+   "zh": "输入速度 → 摇杆输出",
+   "src": "qml/Ps5KbmCurveCanvas.qml",
+   "zh-TW": "輸入速度 → 搖桿輸出",
+   "en": "Input speed → Stick output",
+   "ja": "入力速度 → スティック出力",
+   "ko": "입력 속도 → 스틱 출력",
+   "es": "Velocidad entrada → Salida stick",
+   "fr": "Vitesse entrée → Sortie stick",
+   "de": "Eingabetempo → Stick-Ausgabe",
+   "pt-BR": "Velocidade entrada → Saída analógico",
+   "ru": "Скорость мыши → Выход стика"
   },
   {
    "zh": "输出",
@@ -37703,6 +39068,19 @@
    "ru": "Порог краёв"
   },
   {
+   "zh": "达到 100% 右摇杆满偏的鼠标速度参考值（counts/s）",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "達到 100% 右搖桿滿偏的滑鼠速度參考值（counts/s）",
+   "en": "Mouse speed reference (counts/s) required for 100% full right-stick deflection",
+   "ja": "右スティックを 100% フル出力する基準マウス速度（counts/s）",
+   "ko": "오른쪽 스틱 100% 최대 출력에 해당하는 기준 마우스 속도(counts/s)",
+   "es": "Velocidad de referencia del ratón (counts/s) para el 100% de inclinación del stick derecho",
+   "fr": "Vitesse souris de référence (counts/s) pour une inclinaison à 100 % du stick droit",
+   "de": "Maus-Referenzgeschwindigkeit (Counts/s) für 100 % Vollausschlag des rechten Sticks",
+   "pt-BR": "Velocidade de referência do mouse (counts/s) para 100% do analógico direito",
+   "ru": "Опорная скорость мыши (counts/s) для 100% отклонения правого стика"
+  },
+  {
    "zh": "达到任一限制后，在下一关键帧分段。0 表示关闭，设置在下次录制时生效。",
    "src": "qml/SettingsPage.qml",
    "zh-TW": "達到任一限制後，在下一個關鍵影格分段。0 表示關閉，設定於下次錄製時生效。",
@@ -37844,6 +39222,19 @@
    "de": "Ausführen Node Order fehlt Instanzeinstellungen",
    "pt-BR": "A execução da ordem do nó está a faltar a configuração da instância",
    "ru": "Запуск Node Order отсутствует в настройках экземпляра"
+  },
+  {
+   "zh": "返回",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "返回",
+   "en": "Back",
+   "ja": "戻る",
+   "ko": "뒤로",
+   "es": "Volver",
+   "fr": "Retour",
+   "de": "Zurück",
+   "pt-BR": "Voltar",
+   "ru": "Назад"
   },
   {
    "zh": "返回列表",
@@ -38247,6 +39638,19 @@
    "de": "Genaue Werte für die drei Grundkontrollen: Schatten, Helligkeitsausgleich und Lichtschutz. Gesamtstärke und Display-Peak sind bereits direkte Kontrollen.",
    "pt-BR": "Valores exatos para os três controles básicos: sombras, equilíbrio de brilho e proteção de realce. A força global e o pico de exibição já são controles diretos.",
    "ru": "Точные значения для трех основных элементов управления: тени, баланс яркости и защита подсветки. Общая прочность и пик дисплея уже являются прямым управлением."
+  },
+  {
+   "zh": "进入或释放键鼠无限捕获的热键；紧急释放固定为 Ctrl+Alt+Shift+Z",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "進入或釋放鍵鼠無限擷取的熱鍵；緊急釋放固定為 Ctrl+Alt+Shift+Z",
+   "en": "Hotkey to toggle infinite KBM capture; emergency release is always Ctrl+Alt+Shift+Z",
+   "ja": "無限マウス・キーボードキャプチャを切り替えるホットキー（緊急解除は常に Ctrl+Alt+Shift+Z）",
+   "ko": "무한 키보드·마우스 캡처를 전환하는 단축키(긴급 해제는 항상 Ctrl+Alt+Shift+Z)",
+   "es": "Atajo para activar o liberar la captura infinita; la liberación de emergencia es siempre Ctrl+Alt+Shift+Z",
+   "fr": "Raccourci pour activer/libérer la capture infinie ; la libération d’urgence reste Ctrl+Alt+Shift+Z",
+   "de": "Hotkey zum Umschalten der unbegrenzten Erfassung; Notfall-Freigabe ist stets Ctrl+Alt+Shift+Z",
+   "pt-BR": "Atalho para alternar a captura infinita; a liberação de emergência é sempre Ctrl+Alt+Shift+Z",
+   "ru": "Горячая клавиша для захвата/освобождения К/М; экстренное освобождение всегда Ctrl+Alt+Shift+Z"
   },
   {
    "zh": "进程内待呈现",
@@ -38793,6 +40197,32 @@
    "de": "Progressiv",
    "pt-BR": "Progressivo",
    "ru": "прогрессивный"
+  },
+  {
+   "zh": "通用 FPS",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "通用 FPS",
+   "en": "General FPS",
+   "ja": "汎用 FPS",
+   "ko": "범용 FPS",
+   "es": "FPS general",
+   "fr": "FPS général",
+   "de": "Allgemein FPS",
+   "pt-BR": "FPS geral",
+   "ru": "Общий FPS"
+  },
+  {
+   "zh": "通用 TPS",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "通用 TPS",
+   "en": "General TPS",
+   "ja": "汎用 TPS",
+   "ko": "범용 TPS",
+   "es": "TPS general",
+   "fr": "TPS général",
+   "de": "Allgemein TPS",
+   "pt-BR": "TPS geral",
+   "ru": "Общий TPS"
   },
   {
    "zh": "部分轨道当前封装装不下，未保留（详见队列说明）",
@@ -39926,6 +41356,32 @@
    "ru": "Клавиатура и мышь переданы хосту · Ctrl + Alt + Shift + Z релизы · + Q отключается"
   },
   {
+   "zh": "键盘鼠标无极映射",
+   "src": "qml/CaptureSourceDialog.qml",
+   "zh-TW": "鍵盤滑鼠無極映射",
+   "en": "Stepless KBM mapping",
+   "ja": "キーボード・マウス無段階マッピング",
+   "ko": "키보드·마우스 무단계 매핑",
+   "es": "Mapeo continuo de teclado y ratón",
+   "fr": "Mappage continu clavier / souris",
+   "de": "Stufenloses KBM-Mapping",
+   "pt-BR": "Mapeamento contínuo de teclado e mouse",
+   "ru": "Плавный маппинг К/М"
+  },
+  {
+   "zh": "键盘鼠标无极映射（实时生效）",
+   "src": "qml/Ps5SourceDialog.qml",
+   "zh-TW": "鍵盤滑鼠無極映射（即時生效）",
+   "en": "Stepless KBM mapping (live)",
+   "ja": "キーボード・マウス無段階マッピング（即時反映）",
+   "ko": "키보드·마우스 무단계 매핑(즉시 적용)",
+   "es": "Mapeo continuo de teclado y ratón (en vivo)",
+   "fr": "Mappage continu clavier / souris (en direct)",
+   "de": "Stufenloses KBM-Mapping (sofort wirksam)",
+   "pt-BR": "Mapeamento contínuo de teclado e mouse (ao vivo)",
+   "ru": "Плавный маппинг К/М (в реальном времени)"
+  },
+  {
    "zh": "键盘鼠标未捕获 · 点击画面捕获",
    "src": "qml/StreamHud.qml",
    "zh-TW": "鍵盤滑鼠未擷取 · 點擊畫面擷取",
@@ -39937,6 +41393,71 @@
    "de": "Tastatur und Maus nicht erfasst · Klicken Sie auf das Bild",
    "pt-BR": "Teclado e mouse não capturado · clique na imagem para capturar",
    "ru": "Клавиатура и мышь не захвачены · щелкните картинку для захвата"
+  },
+  {
+   "zh": "键鼠已捕获 · FPS · %1 释放",
+   "src": "qml/Ps5KbmHud.qml",
+   "zh-TW": "鍵鼠已擷取 · FPS · %1 釋放",
+   "en": "KBM Captured · FPS · %1 Release",
+   "ja": "キーマウ捕捉中 · FPS · %1 解除",
+   "ko": "키마 캡처됨 · FPS · %1 해제",
+   "es": "KBM capturado · FPS · %1 liberar",
+   "fr": "KBM capturé · FPS · %1 libérer",
+   "de": "KBM erfasst · FPS · %1 freigeben",
+   "pt-BR": "KBM capturado · FPS · %1 liberar",
+   "ru": "К/М захвачен · FPS · %1 отпустить"
+  },
+  {
+   "zh": "键鼠已捕获 · 驾驶模式 · %1 切换",
+   "src": "qml/Ps5KbmHud.qml",
+   "zh-TW": "鍵鼠已擷取 · 駕駛模式 · %1 切換",
+   "en": "KBM Captured · Driving · %1 Switch",
+   "ja": "キーマウ捕捉中 · 運転モード · %1 切替",
+   "ko": "키마 캡처됨 · 운전 모드 · %1 전환",
+   "es": "KBM capturado · Conducción · %1 cambiar",
+   "fr": "KBM capturé · Conduite · %1 basculer",
+   "de": "KBM erfasst · Fahren · %1 wechseln",
+   "pt-BR": "KBM capturado · Direção · %1 alternar",
+   "ru": "К/М захвачен · Вождение · %1 режим"
+  },
+  {
+   "zh": "键鼠已捕获 · 驾驶模式 · %1 释放",
+   "src": "qml/Ps5KbmHud.qml",
+   "zh-TW": "鍵鼠已擷取 · 駕駛模式 · %1 釋放",
+   "en": "KBM Captured · Driving · %1 Release",
+   "ja": "キーマウ捕捉中 · 運転モード · %1 解除",
+   "ko": "키마 캡처됨 · 운전 모드 · %1 해제",
+   "es": "KBM capturado · Conducción · %1 liberar",
+   "fr": "KBM capturé · Conduite · %1 libérer",
+   "de": "KBM erfasst · Fahren · %1 freigeben",
+   "pt-BR": "KBM capturado · Direção · %1 liberar",
+   "ru": "К/М захвачен · Вождение · %1 отпустить"
+  },
+  {
+   "zh": "键鼠未捕获 · %1 捕获",
+   "src": "qml/Ps5KbmHud.qml",
+   "zh-TW": "鍵鼠未擷取 · %1 擷取",
+   "en": "KBM Idle · Press %1 to Capture",
+   "ja": "キーマウ待機 · %1 で捕捉",
+   "ko": "키마 대기 중 · %1 캡처",
+   "es": "KBM en espera · %1 capturar",
+   "fr": "KBM inactif · %1 capturer",
+   "de": "KBM bereit · %1 erfassen",
+   "pt-BR": "KBM inativo · %1 capturar",
+   "ru": "К/М не захвачен · %1 захват"
+  },
+  {
+   "zh": "键鼠调校与改键…",
+   "src": "qml/CaptureSourceDialog.qml",
+   "zh-TW": "鍵鼠調校與改鍵…",
+   "en": "KBM tuning & bindings…",
+   "ja": "キーマウ調整・改鍵…",
+   "ko": "키마 튜닝 및 키 설정…",
+   "es": "Ajuste y teclas KBM…",
+   "fr": "Réglage et touches KBM…",
+   "de": "KBM-Tuning & Tasten…",
+   "pt-BR": "Ajuste e teclas KBM…",
+   "ru": "Настройка К/М и клавиш…"
   },
   {
    "zh": "镜像失败时自动改用 GitHub 直连。",
@@ -40561,6 +42082,19 @@
    "de": "Statische Akkumulation",
    "pt-BR": "Acúmulo estático",
    "ru": "Статическое накопление"
+  },
+  {
+   "zh": "静步",
+   "src": "qml/Ps5KbmVisualizer.qml",
+   "zh-TW": "靜步",
+   "en": "Walk",
+   "ja": "静音歩行",
+   "ko": "저속",
+   "es": "Lento",
+   "fr": "Marche",
+   "de": "Schleichen",
+   "pt-BR": "Lento",
+   "ru": "Шаг"
   },
   {
    "zh": "静音",
@@ -42032,6 +43566,19 @@
    "ru": "Пресет: "
   },
   {
+   "zh": "预设：%1 · 灵敏度 %2/%3 · 反死区 %4% · 曲线 %5",
+   "src": "qml/Ps5SourceDialog.qml",
+   "zh-TW": "預設：%1 · 靈敏度 %2/%3 · 反死區 %4% · 曲線 %5",
+   "en": "Preset: %1 · Sens %2/%3 · Anti-DZ %4% · Curve %5",
+   "ja": "プリセット：%1 · 感度 %2/%3 · アンチDZ %4% · カーブ %5",
+   "ko": "프리셋: %1 · 감도 %2/%3 · 안티DZ %4% · 곡선 %5",
+   "es": "Preajuste: %1 · Sens. %2/%3 · Anti-DZ %4% · Curva %5",
+   "fr": "Préréglage : %1 · Sens. %2/%3 · Anti-ZM %4% · Courbe %5",
+   "de": "Vorlage: %1 · Empf. %2/%3 · Anti-DZ %4% · Kurve %5",
+   "pt-BR": "Predef.: %1 · Sens. %2/%3 · Anti-ZM %4% · Curva %5",
+   "ru": "Пресет: %1 · Чувств. %2/%3 · Анти-МЗ %4% · Кривая %5"
+  },
+  {
    "zh": "颜色",
    "src": "qml/ColourPanel.qml",
    "zh-TW": "顏色",
@@ -42433,6 +43980,58 @@
    "de": "Fahrereinstellung (kein Override)",
    "pt-BR": "Padrão do controlador (sem sobreposição)",
    "ru": "Водитель по умолчанию (без переопределения)"
+  },
+  {
+   "zh": "驾驶",
+   "src": "qml/Ps5KbmVisualizer.qml",
+   "zh-TW": "駕駛",
+   "en": "Drive",
+   "ja": "運転",
+   "ko": "운전",
+   "es": "Conducir",
+   "fr": "Conduite",
+   "de": "Fahren",
+   "pt-BR": "Direção",
+   "ru": "Авто"
+  },
+  {
+   "zh": "驾驶模式",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "駕駛模式",
+   "en": "Driving mode",
+   "ja": "運転モード",
+   "ko": "운전 모드",
+   "es": "Modo conducción",
+   "fr": "Mode conduite",
+   "de": "Fahrmodus",
+   "pt-BR": "Modo direção",
+   "ru": "Режим вождения"
+  },
+  {
+   "zh": "驾驶模式下 A/D 转向从回正过渡到打满的速度，越大越灵敏",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "駕駛模式下 A/D 轉向從回正過渡到打滿的速度，越大越靈敏",
+   "en": "How fast A/D steering ramps from center to full lock in driving mode; higher is snappier",
+   "ja": "運転モードで A/D 操作が中央から最大舵角に達する速さ。大きいほど機敏になります",
+   "ko": "운전 모드에서 A/D 조향이 중앙에서 최대각까지 도달하는 속도(높을수록 민첩함)",
+   "es": "Velocidad con la que A/D pasa del centro al giro máximo al conducir; mayor es más rápido",
+   "fr": "Vitesse à laquelle A/D passe du centre au braquage maximal en conduite ; plus élevé = plus vif",
+   "de": "Wie schnell die A/D-Lenkung im Fahrmodus von Mitte auf Volleinschlag ansteigt; höher ist direkter",
+   "pt-BR": "Velocidade com que A/D vai do centro ao esterçamento total dirigindo; maior é mais rápido",
+   "ru": "Скорость нарастания поворота A/D от центра до упора в режиме вождения; выше — резче"
+  },
+  {
+   "zh": "驾驶模式鼠标映射肩键",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "駕駛模式滑鼠映射肩鍵",
+   "en": "Map mouse to L1/R1 in driving mode",
+   "ja": "運転モードでマウスを L1/R1 に割当",
+   "ko": "운전 모드에서 마우스를 L1/R1에 매핑",
+   "es": "Mapear ratón a L1/R1 al conducir",
+   "fr": "Mapper la souris sur L1/R1 en conduite",
+   "de": "Maus im Fahrmodus auf L1/R1 legen",
+   "pt-BR": "Mapear mouse para L1/R1 dirigindo",
+   "ru": "Мышь на L1/R1 в режиме вождения"
   },
   {
    "zh": "验证运行库",
@@ -42966,6 +44565,32 @@
    "de": "Der voreingestellte Bearbeitungsmodus ist ungültig",
    "pt-BR": "O modo de edição predefinido é inválido",
    "ru": "Режим редактирования по умолчанию является недействительным"
+  },
+  {
+   "zh": "鼠标移入上方圆盘可即时预览摇杆，点击圆盘后可叠加键盘离线试手感",
+   "src": "qml/Ps5KbmVisualizer.qml",
+   "zh-TW": "滑鼠移入上方圓盤可即時預覽搖桿，點擊圓盤後可疊加鍵盤離線試手感",
+   "en": "Move the mouse over the pad above to preview the stick; click it to also test keyboard keys offline",
+   "ja": "上のパッド上でマウスを動かすとスティックを即時確認でき、クリック後はキーボードも併用できます",
+   "ko": "위 패드 위로 마우스를 움직여 스틱을 미리 보고, 클릭하면 키보드도 함께 오프라인 테스트할 수 있습니다",
+   "es": "Mueve el ratón sobre el panel para previsualizar el stick; haz clic para probar también el teclado sin conexión",
+   "fr": "Survolez la zone ci-dessus pour prévisualiser le stick ; cliquez pour tester aussi le clavier hors ligne",
+   "de": "Maus über das Feld bewegen für Stick-Vorschau; anklicken für zusätzlichen Offline-Tastaturtest",
+   "pt-BR": "Mova o mouse sobre o painel acima para ver o analógico; clique para testar também o teclado offline",
+   "ru": "Двигайте мышь над областью выше для предпросмотра стика; кликните для офлайн-теста с клавиатурой"
+  },
+  {
+   "zh": "鼠标静止超过该时长（ms）后右摇杆立刻清零，消除视角滑行",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "滑鼠靜止超過該時長（ms）後右搖桿立刻清零，消除視角滑行",
+   "en": "Snaps the right stick to zero immediately after the mouse stops for this duration (ms), eliminating drift",
+   "ja": "マウスがこの時間（ms）静止すると右スティックを即座に 0 に戻し、視点の滑りを防ぎます",
+   "ko": "마우스가 이 시간(ms) 이상 멈추면 오른쪽 스틱을 즉시 0으로 초기화해 시점 밀림을 제거합니다",
+   "es": "Devuelve el stick derecho a cero al instante tras este tiempo (ms) sin mover el ratón, eliminando el deslizamiento",
+   "fr": "Remet instantanément le stick droit à zéro après cette durée (ms) d’arrêt souris, supprimant toute dérive",
+   "de": "Setzt den rechten Stick sofort auf Null, sobald die Maus so lange (ms) ruht — kein Nachlaufen mehr",
+   "pt-BR": "Zera o analógico direito imediatamente após o mouse parar por esse tempo (ms), eliminando deslize",
+   "ru": "Мгновенно обнуляет правый стик после остановки мыши на это время (мс), устраняя инерцию камеры"
   },
   {
    "zh": "（MP4，录下处理后的画面和正在播放的声音）",

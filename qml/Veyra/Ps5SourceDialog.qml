@@ -26,6 +26,15 @@ DialogLayer {
     }
     readonly property var qualities: [{ id: "0", label: "720p · 30 fps" }, { id: "1", label: "720p · 60 fps" }, { id: "2", label: "1080p · 30 fps" }, { id: "3", label: "1080p · 60 fps" }]
     readonly property var bitrates: [5, 10, 15, 20, 30, 50, 80, 100].map((m, i) => ({ id: String(i), label: m + " Mbps" }))
+    readonly property var kbm: veyra.ps5Kbm || ({})
+    readonly property string kbmPresetLabel: {
+        switch (kbm.preset) {
+        case "fps": return qsTr("通用 FPS")
+        case "tps": return qsTr("通用 TPS")
+        case "vehicle": return qsTr("载具双模式")
+        default: return qsTr("自定义")
+        }
+    }
 
     DialogSection { text: qsTr("主机") }
     DialogGroup {
@@ -144,6 +153,47 @@ DialogLayer {
             label: qsTr("陀螺仪")
             hint: veyra.ps5.controller ? (veyra.ps5.gyro ? qsTr("手柄支持陀螺仪") : qsTr("手柄没有陀螺仪")) : qsTr("连接串流及电脑手柄后可校准")
             VButton { text: veyra.ps5.calibrating ? qsTr("校准中…") : qsTr("校准"); ghost: true; onClicked: veyra.ps5Calibrate() }
+        }
+    }
+    DialogSection { visible: ps5Dialog.kbm.available === true; text: qsTr("键盘鼠标无极映射（实时生效）") }
+    DialogGroup {
+        visible: ps5Dialog.kbm.available === true
+        VRow {
+            label: qsTr("键盘鼠标无极映射")
+            hint: ps5Dialog.kbm.captured === true
+                  ? qsTr("已捕获 · 按 %1 或 Ctrl+Alt+Shift+Z 释放，支持与实体手柄共存").arg(ps5Dialog.kbm.toggleCaptureKeyLabel || "F8")
+                  : qsTr("纯原生 250 Hz 映射到 PS5 手柄，无需虚拟驱动 · 按 %1 捕获或释放").arg(ps5Dialog.kbm.toggleCaptureKeyLabel || "F8")
+            VSwitch {
+                objectName: "ps5-kbm-enabled"
+                checked: ps5Dialog.kbm.enabled === true
+                enabled: veyra.ps5.viewOnly !== true
+                opacity: enabled ? 1 : 0.35
+                onToggled: checked => veyra.ps5KbmSet("enabled", checked)
+            }
+        }
+        VRow {
+            label: qsTr("无极参数与自定义改键")
+            hint: qsTr("预设：%1 · 灵敏度 %2/%3 · 反死区 %4% · 曲线 %5")
+                  .arg(ps5Dialog.kbmPresetLabel)
+                  .arg(Number(ps5Dialog.kbm.sensitivityX !== undefined ? ps5Dialog.kbm.sensitivityX : 1.2).toFixed(2))
+                  .arg(Number(ps5Dialog.kbm.sensitivityY !== undefined ? ps5Dialog.kbm.sensitivityY : 1.2).toFixed(2))
+                  .arg((Number(ps5Dialog.kbm.antiDeadzone !== undefined ? ps5Dialog.kbm.antiDeadzone : 0.14) * 100).toFixed(0))
+                  .arg(Number(ps5Dialog.kbm.curveExponent !== undefined ? ps5Dialog.kbm.curveExponent : 0.85).toFixed(2))
+            RowLayout {
+                spacing: 6
+                VTag {
+                    visible: ps5Dialog.kbm.enabled === true
+                    text: ps5Dialog.kbm.captured === true ? qsTr("已捕获") : qsTr("已启用")
+                    kind: ps5Dialog.kbm.captured === true ? "ok" : "acc"
+                }
+                VButton {
+                    objectName: "ps5-kbm-configure"
+                    text: qsTr("键鼠调校与改键…")
+                    iconName: "sliders"
+                    ghost: true
+                    onClicked: dialogHost.open("ps5-kbm")
+                }
+            }
         }
     }
     DialogSection { text: qsTr("登录 PIN") }
