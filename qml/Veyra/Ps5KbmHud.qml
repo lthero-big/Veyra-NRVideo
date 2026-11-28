@@ -76,7 +76,7 @@ Rectangle {
             text: hud.statusLabel
             color: hud.captured ? Theme.t1 : Theme.t2
             font.family: Theme.fontUi
-            font.pixelSize: 11.5
+            font.pixelSize: 12
             font.weight: hud.captured ? Font.DemiBold : Font.Normal
             font.variableAxes: hud.captured ? Theme.axesDemiBold : ({})
         }

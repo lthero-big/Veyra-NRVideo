@@ -243,21 +243,21 @@ Rectangle {
                 text: "100"
                 color: Theme.t3
                 font.family: Theme.fontMono
-                font.pixelSize: 9.5
+                font.pixelSize: 10
             }
             Text {
                 x: 8; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: -6
                 text: "50"
                 color: Theme.t3
                 font.family: Theme.fontMono
-                font.pixelSize: 9.5
+                font.pixelSize: 10
             }
             Text {
                 x: 13; anchors.bottom: parent.bottom; anchors.bottomMargin: 20
                 text: "0"
                 color: Theme.t3
                 font.family: Theme.fontMono
-                font.pixelSize: 9.5
+                font.pixelSize: 10
             }
 
             // X-axis caption
