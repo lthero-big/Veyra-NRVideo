@@ -114,6 +114,7 @@ function New-MockKbmTarget {
     [void][System.IO.Directory]::CreateDirectory($TargetPath)
     $files = @{
         'veyra_qml_ui.exe'                   = 'KBM-TARGET-EXE-BYTES-V1'
+        'qt.conf'                            = "[Paths]`nPrefix=.`nPlugins=.`nQmlImports=qml`nTranslations=translations`n"
         'qml\Veyra\Main.qml'                 = '// KBM Main.qml with Ps5KbmDialog'
         'qml\Veyra\Ps5KbmDialog.qml'         = '// KBM Stepless Tuning Dialog'
         'shaders\NisSdr.dxil'                = 'KBM-SHADER-DXIL-BYTES'
@@ -136,6 +137,7 @@ function New-MockOfficialNvidiaSource {
 
     # Decoy core files that MUST NEVER overwrite target files.
     [void](Write-TestFile -Root $SourcePath -RelativePath 'veyra_qml_ui.exe' -Content 'OFFICIAL-OLD-EXE-MUST-NOT-OVERWRITE')
+    [void](Write-TestFile -Root $SourcePath -RelativePath 'qt.conf' -Content 'OFFICIAL-OLD-QT-CONF-MUST-NOT-OVERWRITE')
     [void](Write-TestFile -Root $SourcePath -RelativePath 'qml\Veyra\Main.qml' -Content '// OFFICIAL OLD QML MUST NOT OVERWRITE')
     [void](Write-TestFile -Root $SourcePath -RelativePath 'shaders\NisSdr.dxil' -Content 'OFFICIAL-OLD-SHADER-MUST-NOT-OVERWRITE')
     [void](Write-TestFile -Root $SourcePath -RelativePath 'virtualcam\veyra-virtualcam64.dll' -Content 'OFFICIAL-OLD-VCAM-MUST-NOT-OVERWRITE')

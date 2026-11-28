@@ -302,14 +302,36 @@ jobs:
           }
           Copy-Item C:\v\installed\x64-windows\bin\*.dll $stage
           Copy-Item C:\dovi\bin\*.dll $stage
-          & "$env:QT_ROOT_DIR\bin\windeployqt.exe" --release --qmldir qml --no-translations `
+          & "$env:QT_ROOT_DIR\bin\windeployqt.exe" --release --qmldir qml `
+            --no-compiler-runtime --no-translations --no-patchqt --no-opengl-sw `
             --skip-plugin-types qmltooling,generic "$stage\veyra_qml_ui.exe"
           if ($LASTEXITCODE -ne 0) { throw "windeployqt failed with exit code $LASTEXITCODE" }
-          $qmlModules = 'qml/QtCore/qmldir', 'qml/QtCore/qtqmlcoreplugin.dll',
-                        'qml/QtQuick/Dialogs/qmldir', 'qml/QtQuick/Dialogs/qtquickdialogsplugin.dll'
-          foreach ($file in $qmlModules) {
+          # Match scripts/package-qml-release.py: Qt6Core.dll with --no-patchqt requires root qt.conf
+          # so QPA plugins (platforms/qwindows.dll) and QML imports resolve inside the portable folder.
+          [System.IO.File]::WriteAllText(
+            (Join-Path $stage 'qt.conf'),
+            "[Paths]`nPrefix=.`nPlugins=.`nQmlImports=qml`nTranslations=translations`n",
+            (New-Object System.Text.UTF8Encoding($false))
+          )
+          New-Item -ItemType Directory -Force "$stage\assets" | Out-Null
+          Copy-Item 'assets\veyra-app-icon.png' "$stage\assets\veyra-app-icon.png"
+          $requiredStaged = @(
+            'qt.conf',
+            'platforms/qwindows.dll',
+            'assets/veyra-app-icon.png',
+            'qml/Veyra/Main.qml',
+            'qml/Veyra/Ps5KbmSettingsDialog.qml',
+            'qml/Veyra/Ps5KbmHud.qml',
+            'qml/Veyra/Ps5KbmCurveCanvas.qml',
+            'qml/Veyra/Ps5KbmVisualizer.qml',
+            'qml/QtCore/qmldir',
+            'qml/QtCore/qtqmlcoreplugin.dll',
+            'qml/QtQuick/Dialogs/qmldir',
+            'qml/QtQuick/Dialogs/qtquickdialogsplugin.dll'
+          )
+          foreach ($file in $requiredStaged) {
             if (!(Test-Path -LiteralPath (Join-Path $stage $file) -PathType Leaf)) {
-              throw "QML deployment is missing $file"
+              throw "Portable deployment is missing $file"
             }
           }
           Copy-Item "$env:VCToolsRedistDir\x64\Microsoft.VC143.CRT\*.dll" $stage
@@ -341,17 +363,26 @@ jobs:
             streaming = (Get-Content C:\streaming-manifest.json -Raw | ConvertFrom-Json)
             notIncluded = 'Proprietary GPU runtimes (runtime/, runtime_local/), BGM, VB-CABLE package'
           } | ConvertTo-Json -Depth 6 | Set-Content -Encoding utf8 "$stage\BUILD-INFO.json"
+
+          # Real startup smoke tests on the staged portable package BEFORE zipping (uses external C:\smoke).
+          & scripts/ci/smoke-test-portable.ps1 -StageDir $stage -QtRootDir $env:QT_ROOT_DIR -WorkRoot C:\smoke
+
           Compress-Archive -Path $stage -DestinationPath "C:\out\$name.zip"
           Add-Type -AssemblyName System.IO.Compression.FileSystem
           $zip = [System.IO.Compression.ZipFile]::OpenRead("C:\out\$name.zip")
           try {
             $zipEntries = @($zip.Entries | ForEach-Object { $_.FullName -replace '\\', '/' })
-            foreach ($expectedEntry in "$name/Merge-Official-GPU-Runtimes.cmd", "$name/merge-official-runtimes.ps1") {
+            foreach ($expectedEntry in "$name/qt.conf", "$name/platforms/qwindows.dll", "$name/assets/veyra-app-icon.png",
+                                       "$name/Merge-Official-GPU-Runtimes.cmd", "$name/merge-official-runtimes.ps1") {
               if ($zipEntries -notcontains $expectedEntry) {
                 throw "Portable archive is missing $expectedEntry"
               }
             }
-            Write-Host 'Verified portable archive contains Merge-Official-GPU-Runtimes.cmd and merge-official-runtimes.ps1'
+            $leakedEntries = @($zipEntries | Where-Object { $_ -match '(?i)(^|/)logs/' -or $_ -match '(?i)\.(log|dmp)$' })
+            if ($leakedEntries.Count -gt 0) {
+              throw "Portable archive contains temporary log/dump entries: $($leakedEntries -join ', ')"
+            }
+            Write-Host 'Verified portable archive contains qt.conf, platforms/qwindows.dll, assets/veyra-app-icon.png, merge scripts, and no temporary logs'
           }
           finally {
             $zip.Dispose()

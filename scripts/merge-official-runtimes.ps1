@@ -180,6 +180,7 @@ function Test-ProtectedTargetRelativePath {
     $norm = ($RelativePath -replace '/', '\').TrimStart('\')
     $protectedExact = @(
         'veyra_qml_ui.exe',
+        'qt.conf',
         'BUILD-INFO.json',
         'CI-BUILD.txt',
         'Merge-Official-GPU-Runtimes.cmd',
@@ -538,7 +539,7 @@ try {
 
     Write-Host ''
     Write-Info ("待处理内容: {0}" -f ($matchedSections -join ' | '))
-    Write-Info '受保护项（绝不覆盖）: veyra_qml_ui.exe, qml\, shaders\, virtualcam\, 根目录 DLL, BUILD-INFO.json, CI-BUILD.txt'
+    Write-Info '受保护项（绝不覆盖）: veyra_qml_ui.exe, qt.conf, qml\, shaders\, virtualcam\, 根目录 DLL, BUILD-INFO.json, CI-BUILD.txt'
 
     if ($DryRun) {
         Write-Host ''
