@@ -10,6 +10,7 @@ Rectangle {
     objectName: "ps5-kbm-curve-card"
     property real antiDeadzone: 0.14
     property real curveExponent: 0.85
+    property real flickBoost: 0.0
     property real adsMultiplier: 0.60
     property bool adsActive: false
     property real liveMagnitude: 0.0
@@ -19,19 +20,25 @@ Rectangle {
     color: Theme.card2
     border.width: 1
     border.color: Theme.stroke
-    implicitHeight: 224
+    implicitHeight: 248
 
     function evalMagnitude(speed) {
-        const s = Math.max(0, Math.min(1, speed))
+        let s = Math.max(0, Math.min(1, speed))
         if (s <= 0) return 0
         const ad = Math.max(0, Math.min(0.45, antiDeadzone))
         const exp = Math.max(0.30, Math.min(3.00, curveExponent))
+        const fb = Math.max(0, Math.min(1.5, flickBoost))
+        if (fb > 0 && s > 0.35) {
+            const t = (s - 0.35) / 0.65
+            s = Math.min(1, s * (1 + fb * t * t))
+        }
         return Math.max(0, Math.min(1, ad + (1 - ad) * Math.pow(s, exp)))
     }
 
     function repaintCurve() { canvas.requestPaint() }
     onAntiDeadzoneChanged: repaintCurve()
     onCurveExponentChanged: repaintCurve()
+    onFlickBoostChanged: repaintCurve()
     onAdsMultiplierChanged: repaintCurve()
     onAdsActiveChanged: repaintCurve()
     onLiveMagnitudeChanged: repaintCurve()

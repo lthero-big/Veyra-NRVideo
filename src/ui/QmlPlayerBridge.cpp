@@ -735,6 +735,7 @@ QmlPlayerBridge::~QmlPlayerBridge() {
     // Before anything is torn down: this reads the playback position.
     // The overlay is a child window: it has to go before the video window does.
     ps5KbmCapture(false);
+    stopPs5KbmPollThread();
     flushPs5KbmSave();
     flushHdrMemory();
     if (qApp) qApp->removeEventFilter(this);

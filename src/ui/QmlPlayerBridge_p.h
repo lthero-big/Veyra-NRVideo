@@ -84,6 +84,9 @@
 #pragma comment(lib, "version.lib")
 #pragma comment(lib, "setupapi.lib")
 #pragma comment(lib, "dinput8.lib")
+#ifdef _WIN32
+#include <mmsystem.h>
+#endif
 #include "veyra/remoteplay/ControllerInput.h"
 #include "veyra/remoteplay/Discovery.h"
 #include "veyra/remoteplay/ProfileStore.h"
@@ -523,34 +526,51 @@ struct QmlPlayerBridge::Impl {
     }
     // --- PS5 Stepless KBM mapping ---
     struct Ps5KbmInputSink final : moonlight::InputSink {
+        std::mutex* mutex = nullptr;
         remoteplay::SteplessKbmMapper* mapper = nullptr;
         std::function<void()> onModeToggled;
         void key(uint32_t /*virtualKey*/, uint32_t scanCode, bool extended, bool down) override {
-            if (!mapper) return;
-            const auto res = mapper->onKey(scanCode, extended, down, remoteplay::monotonic100ns());
+            if (!mapper || !mutex) return;
+            remoteplay::KbmKeyResult res = remoteplay::KbmKeyResult::Ignored;
+            {
+                std::lock_guard lock(*mutex);
+                res = mapper->onKey(scanCode, extended, down, remoteplay::monotonic100ns());
+            }
             if (res == remoteplay::KbmKeyResult::ModeToggled && onModeToggled) onModeToggled();
         }
         void mouseMove(int dx, int dy) override {
-            if (mapper) mapper->onMouseMove(dx, dy, remoteplay::monotonic100ns());
+            if (!mapper || !mutex) return;
+            std::lock_guard lock(*mutex);
+            mapper->onMouseMove(dx, dy, remoteplay::monotonic100ns());
         }
         void mouseButton(int button, bool down) override {
-            if (mapper) mapper->onMouseButton(button, down, remoteplay::monotonic100ns());
+            if (!mapper || !mutex) return;
+            std::lock_guard lock(*mutex);
+            mapper->onMouseButton(button, down, remoteplay::monotonic100ns());
         }
         void scroll(int delta, bool horizontal) override {
-            if (mapper && !horizontal) mapper->onMouseWheel(delta, remoteplay::monotonic100ns());
+            if (!mapper || !mutex || horizontal) return;
+            std::lock_guard lock(*mutex);
+            mapper->onMouseWheel(delta, remoteplay::monotonic100ns());
         }
     };
+    mutable std::mutex ps5KbmMutex;
     remoteplay::SteplessKbmMapper ps5Kbm;
     Ps5KbmInputSink ps5KbmSink;
     QTimer* ps5KbmSaveTimer = nullptr;
     bool ps5KbmSaveDirty = false;
     bool ps5KbmPreviewActive = false;
     bool ps5KbmWasCanCapture = false;
+    remoteplay::ControllerState ps5PadSnapshot{};
     remoteplay::ControllerState ps5KbmLastState{};
     remoteplay::SteplessKbmDiagnostics ps5KbmLastDiag{};
     QVariantMap ps5KbmLiveSnapshot;
+    std::atomic<bool> ps5KbmPollRunning{false};
+    std::atomic<bool> ps5KbmWindowFocused{false};
     // Declared after ps5Kbm & ps5KbmSink so capture releases before they are destroyed.
     std::unique_ptr<ui::MoonlightInputCapture> ps5KbmCapture;
+    // Declared last among KBM members so the 250 Hz worker joins before any shared state is destroyed.
+    std::jthread ps5KbmPollThread;
 #endif
     std::jthread ps5Worker;                  // last: joined before what it touches
     // --- screen capture ---

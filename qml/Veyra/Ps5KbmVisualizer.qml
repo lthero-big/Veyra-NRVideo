@@ -30,6 +30,10 @@ Rectangle {
     readonly property bool adsActive: live.adsActive === true
     readonly property bool slowWalkActive: live.slowWalkActive === true
     readonly property bool vehicleMode: live.vehicleMode === true
+    readonly property bool turnSpeedCapped: live.turnSpeedCapped === true
+    readonly property real saturationRatio: Math.max(0, Number(live.saturationRatio || 0))
+    readonly property real carryOverRemainingMs: Math.max(0, Number(live.carryOverRemainingMs || 0))
+    readonly property bool capAlertActive: turnSpeedCapped || saturationRatio > 1.0 || carryOverRemainingMs > 0.5
     readonly property real rightMagnitude: Math.min(1, Math.hypot(rightX, rightY))
 
     // Track keys pressed during offline keyboard testing so none stay stuck on focus loss
@@ -98,7 +102,7 @@ Rectangle {
     color: Theme.card2
     border.width: 1
     border.color: previewInput.activeFocus ? Theme.accent : Theme.stroke
-    implicitHeight: 224
+    implicitHeight: 248
 
     // DualSense semantic button definitions matching ControllerState::Button bitmask
     readonly property var buttonBadges: [
@@ -473,6 +477,62 @@ Rectangle {
                         font.pixelSize: 9
                     }
                 }
+            }
+        }
+
+        // Turn-Speed Cap & Flick Carry-Over saturation meter (XIM-style cap warning)
+        RowLayout {
+            id: capMeterRow
+            objectName: "ps5-kbm-cap-meter"
+            Layout.fillWidth: true
+            spacing: 6
+            Text {
+                text: root.capAlertActive ? qsTr("触顶补偿") : qsTr("速度饱和")
+                color: root.capAlertActive ? "#FF7373" : Theme.t3
+                font.family: Theme.fontUi
+                font.pixelSize: 10
+                font.weight: root.capAlertActive ? Font.DemiBold : Font.Normal
+                font.variableAxes: root.capAlertActive ? Theme.axesDemiBold : ({})
+            }
+            Rectangle {
+                id: capTrack
+                Layout.fillWidth: true
+                height: 6
+                radius: 3
+                color: Qt.rgba(1, 1, 1, 0.08)
+                border.width: 1
+                border.color: root.capAlertActive ? Qt.rgba(1, 0.42, 0.42, 0.65) : Theme.stroke
+                // Fill scaled across 0%..150% so 100% cap mark sits at 2/3 width
+                Rectangle {
+                    anchors.left: parent.left
+                    anchors.top: parent.top
+                    anchors.bottom: parent.bottom
+                    anchors.margins: 1
+                    width: Math.max(0, Math.round((parent.width - 2) * Math.min(1, root.saturationRatio / 1.5)))
+                    radius: 2
+                    color: root.capAlertActive ? "#FF5D5D"
+                         : root.saturationRatio >= 0.85 ? Theme.warn
+                         : Theme.accent
+                }
+                // 100% turn-speed cap reference marker (at 1.0 / 1.5 of bar width)
+                Rectangle {
+                    x: Math.round((parent.width - 2) * (1.0 / 1.5)) + 1
+                    anchors.top: parent.top
+                    anchors.bottom: parent.bottom
+                    width: 1
+                    color: Qt.rgba(1, 1, 1, 0.45)
+                }
+            }
+            Text {
+                objectName: "ps5-kbm-cap-readout"
+                text: root.carryOverRemainingMs > 0.5
+                      ? (Math.round(root.saturationRatio * 100) + "% · +" + Math.round(root.carryOverRemainingMs) + "ms")
+                      : (Math.round(root.saturationRatio * 100) + "%")
+                color: root.capAlertActive ? "#FF9B9B" : Theme.t3
+                font.family: Theme.fontMono
+                font.pixelSize: 10
+                font.weight: root.capAlertActive ? Font.DemiBold : Font.Normal
+                font.variableAxes: root.capAlertActive ? Theme.axesDemiBold : ({})
             }
         }
 

@@ -480,17 +480,28 @@ bool QmlPlayerBridge::ps5Connect() {
                     if (s.remotePlay && (s.running || s.transport == engine::TransportState::Opening)) {
                         const bool focused = QGuiApplication::focusWindow() != nullptr;
                         auto padState = j.controller.poll(focused);
-                        remoteplay::ControllerState kbmState{};
-                        if (j.ps5KbmCapture && j.ps5KbmCapture->captured() && focused) {
-                            kbmState = j.ps5Kbm.poll(remoteplay::monotonic100ns());
-                            j.ps5KbmLastDiag = j.ps5Kbm.diagnostics();
+                        j.ps5KbmWindowFocused.store(focused, std::memory_order_release);
+                        if (j.ps5KbmPollRunning.load(std::memory_order_acquire)) {
+                            // Dedicated high-priority 250 Hz thread owns KBM poll, merge, and submission.
+                            std::lock_guard lock(j.ps5KbmMutex);
+                            j.ps5PadSnapshot = padState;
+                        } else {
+                            {
+                                std::lock_guard lock(j.ps5KbmMutex);
+                                j.ps5PadSnapshot = padState;
+                                j.ps5KbmLastState = padState;
+                            }
+                            j.engine.remotePlayController(padState);
                         }
-                        const auto merged = remoteplay::SteplessKbmMapper::merge(padState, kbmState);
-                        j.ps5KbmLastState = merged;
-                        j.engine.remotePlayController(merged);
                         j.controller.feedback(j.engine.remotePlayFeedback(), focused);
                     } else {
                         ps5KbmCapture(false);
+                        stopPs5KbmPollThread();
+                        {
+                            std::lock_guard lock(j.ps5KbmMutex);
+                            j.ps5PadSnapshot = {};
+                            j.ps5KbmLastState = {};
+                        }
                         j.engine.remotePlayController({}); j.releasePad(Impl::PadPs5); j.controllerTimer->stop();
                     }
                 });
@@ -721,20 +732,32 @@ void QmlPlayerBridge::startPs5Control(bool restart) {
             auto& j = *impl_;
             // A PS5 stream polls the pad with its own timer and takes the slot.
             if (j.snapshot.remotePlay || !j.engine.remoteControlRequested()) {
-                if (!j.snapshot.remotePlay) ps5KbmCapture(false);
+                if (!j.snapshot.remotePlay) {
+                    ps5KbmCapture(false);
+                    stopPs5KbmPollThread();
+                }
+                {
+                    std::lock_guard lock(j.ps5KbmMutex);
+                    j.ps5PadSnapshot = {};
+                }
                 j.ps5ControlTimer->stop(); j.releasePad(Impl::PadPs5Control); return;
             }
             const bool windowFocused = QGuiApplication::focusWindow() != nullptr;
             const bool padFocused = windowFocused || j.prefBool("ps5ControlBackground", false);
             auto padState = j.controller.poll(padFocused);
-            remoteplay::ControllerState kbmState{};
-            if (j.ps5KbmCapture && j.ps5KbmCapture->captured() && windowFocused) {
-                kbmState = j.ps5Kbm.poll(remoteplay::monotonic100ns());
-                j.ps5KbmLastDiag = j.ps5Kbm.diagnostics();
+            j.ps5KbmWindowFocused.store(windowFocused, std::memory_order_release);
+            if (j.ps5KbmPollRunning.load(std::memory_order_acquire)) {
+                // Dedicated high-priority 250 Hz thread owns KBM poll, merge, and submission.
+                std::lock_guard lock(j.ps5KbmMutex);
+                j.ps5PadSnapshot = padState;
+            } else {
+                {
+                    std::lock_guard lock(j.ps5KbmMutex);
+                    j.ps5PadSnapshot = padState;
+                    j.ps5KbmLastState = padState;
+                }
+                j.engine.remotePlayController(padState);
             }
-            const auto merged = remoteplay::SteplessKbmMapper::merge(padState, kbmState);
-            j.ps5KbmLastState = merged;
-            j.engine.remotePlayController(merged);
             j.controller.feedback(j.engine.remotePlayFeedback(), padFocused);
         });
     }
@@ -821,29 +844,49 @@ void QmlPlayerBridge::setupPs5Kbm() {
 #ifdef VEYRA_ENABLE_REMOTEPLAY
     auto& i = *impl_;
     const QString savedJson = i.prefString("ps5KbmConfigJson");
-    if (!savedJson.isEmpty()) {
-        std::string err;
-        if (auto parsed = remoteplay::deserializeKbmConfigJson(savedJson.toStdString(), &err)) {
-            i.ps5Kbm.setConfig(*parsed);
+    remoteplay::KbmKeyCode toggleKey = remoteplay::kbm_key::F8;
+    {
+        std::lock_guard lock(i.ps5KbmMutex);
+        if (!savedJson.isEmpty()) {
+            std::string err;
+            if (auto parsed = remoteplay::deserializeKbmConfigJson(savedJson.toStdString(), &err)) {
+                i.ps5Kbm.setConfig(*parsed);
+            } else {
+                veyra::log::warn("remoteplay-kbm", std::format("saved KBM config invalid ({}); using FPS defaults", err));
+                i.ps5Kbm.setConfig(remoteplay::makeKbmPreset(remoteplay::KbmPresetId::Fps));
+            }
         } else {
-            veyra::log::warn("remoteplay-kbm", std::format("saved KBM config invalid ({}); using FPS defaults", err));
             i.ps5Kbm.setConfig(remoteplay::makeKbmPreset(remoteplay::KbmPresetId::Fps));
         }
-    } else {
-        i.ps5Kbm.setConfig(remoteplay::makeKbmPreset(remoteplay::KbmPresetId::Fps));
+        toggleKey = i.ps5Kbm.config().toggleCaptureKey;
     }
+    i.ps5KbmSink.mutex = &i.ps5KbmMutex;
     i.ps5KbmSink.mapper = &i.ps5Kbm;
     i.ps5KbmSink.onModeToggled = [this] { emit ps5KbmChanged(); };
     i.ps5KbmCapture = std::make_unique<ui::MoonlightInputCapture>(
         &i.ps5KbmSink,
         [this] {
-            impl_->ps5Kbm.resetInput();
-            impl_->ps5KbmLastState = {};
-            impl_->ps5KbmLastDiag = impl_->ps5Kbm.diagnostics();
+            stopPs5KbmPollThread();
+            remoteplay::ControllerState padSnapshot{};
+            {
+                std::lock_guard lock(impl_->ps5KbmMutex);
+                impl_->ps5Kbm.resetInput();
+                padSnapshot = impl_->ps5PadSnapshot;
+                impl_->ps5KbmLastState = padSnapshot;
+                impl_->ps5KbmLastDiag = impl_->ps5Kbm.diagnostics();
+            }
+            impl_->engine.remotePlayController(padSnapshot);
         });
-    i.ps5KbmCapture->setToggleHotkey(i.ps5Kbm.config().toggleCaptureKey);
+    i.ps5KbmCapture->setToggleHotkey(toggleKey);
     connect(i.ps5KbmCapture.get(), &ui::MoonlightInputCapture::capturedChanged, this, [this](bool captured) {
-        if (!captured) impl_->ps5Kbm.resetInput();
+        if (captured) {
+            startPs5KbmPollThread();
+        } else {
+            stopPs5KbmPollThread();
+            std::lock_guard lock(impl_->ps5KbmMutex);
+            impl_->ps5Kbm.resetInput();
+            impl_->ps5KbmLastDiag = impl_->ps5Kbm.diagnostics();
+        }
         emit ps5KbmChanged();
     });
     connect(i.ps5KbmCapture.get(), &ui::MoonlightInputCapture::releaseRequested, this, [this] {
@@ -853,6 +896,73 @@ void QmlPlayerBridge::setupPs5Kbm() {
     i.ps5KbmSaveTimer->setSingleShot(true);
     i.ps5KbmSaveTimer->setInterval(250);
     connect(i.ps5KbmSaveTimer, &QTimer::timeout, this, [this] { flushPs5KbmSave(); });
+#endif
+}
+
+void QmlPlayerBridge::startPs5KbmPollThread() {
+#ifdef VEYRA_ENABLE_REMOTEPLAY
+    auto& i = *impl_;
+    if (i.ps5KbmPollThread.joinable()) {
+        if (i.ps5KbmPollRunning.load(std::memory_order_acquire)) return;
+        i.ps5KbmPollThread.join();
+    }
+    i.ps5KbmWindowFocused.store(QGuiApplication::focusWindow() != nullptr, std::memory_order_release);
+    i.ps5KbmPollRunning.store(true, std::memory_order_release);
+    i.ps5KbmPollThread = std::jthread([this](std::stop_token stop) {
+#ifdef _WIN32
+        struct TimerPeriodGuard {
+            bool active = false;
+            TimerPeriodGuard() noexcept : active(timeBeginPeriod(1) == TIMERR_NOERROR) {}
+            ~TimerPeriodGuard() noexcept { if (active) timeEndPeriod(1); }
+        } timerGuard;
+        SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_HIGHEST);
+#endif
+        auto& j = *impl_;
+        using Clock = std::chrono::steady_clock;
+        constexpr auto kPollPeriod = std::chrono::milliseconds(4); // 250 Hz precision pacing
+        auto nextTick = Clock::now();
+        while (!stop.stop_requested() && j.ps5KbmPollRunning.load(std::memory_order_acquire)) {
+            nextTick += kPollPeriod;
+            const auto nowSteady = Clock::now();
+            if (nextTick < nowSteady - std::chrono::milliseconds(16)) {
+                nextTick = nowSteady + kPollPeriod;
+            }
+            if (nowSteady + std::chrono::milliseconds(2) < nextTick) {
+                std::this_thread::sleep_until(nextTick - std::chrono::milliseconds(1));
+            }
+            while (!stop.stop_requested() && j.ps5KbmPollRunning.load(std::memory_order_acquire) && Clock::now() < nextTick) {
+                std::this_thread::yield();
+            }
+            if (stop.stop_requested() || !j.ps5KbmPollRunning.load(std::memory_order_acquire)) break;
+
+            remoteplay::ControllerState merged{};
+            const bool focused = j.ps5KbmWindowFocused.load(std::memory_order_acquire);
+            {
+                std::lock_guard lock(j.ps5KbmMutex);
+                const auto padState = j.ps5PadSnapshot;
+                remoteplay::ControllerState kbmState{};
+                if (focused) {
+                    kbmState = j.ps5Kbm.poll(remoteplay::monotonic100ns());
+                    j.ps5KbmLastDiag = j.ps5Kbm.diagnostics();
+                }
+                merged = remoteplay::SteplessKbmMapper::merge(padState, kbmState);
+                j.ps5KbmLastState = merged;
+            }
+            j.engine.remotePlayController(merged);
+        }
+        j.ps5KbmPollRunning.store(false, std::memory_order_release);
+    });
+#endif
+}
+
+void QmlPlayerBridge::stopPs5KbmPollThread() {
+#ifdef VEYRA_ENABLE_REMOTEPLAY
+    auto& i = *impl_;
+    i.ps5KbmPollRunning.store(false, std::memory_order_release);
+    if (i.ps5KbmPollThread.joinable()) {
+        i.ps5KbmPollThread.request_stop();
+        i.ps5KbmPollThread.join();
+    }
 #endif
 }
 
@@ -885,15 +995,22 @@ QVariantMap QmlPlayerBridge::ps5Kbm() const {
     QVariantMap out;
 #ifdef VEYRA_ENABLE_REMOTEPLAY
     const auto& i = *impl_;
-    const auto& cfg = i.ps5Kbm.config();
+    remoteplay::SteplessKbmConfig cfg;
+    bool vehicleMode = false;
+    {
+        std::lock_guard lock(i.ps5KbmMutex);
+        cfg = i.ps5Kbm.config();
+        vehicleMode = i.ps5Kbm.vehicleMode();
+    }
     out[QStringLiteral("available")] = true;
     out[QStringLiteral("enabled")] = i.prefBool("ps5KbmEnabled", false);
     out[QStringLiteral("hudEnabled")] = i.prefBool("ps5KbmHudEnabled", true);
     out[QStringLiteral("xyLocked")] = i.prefBool("ps5KbmXyLocked", true);
     out[QStringLiteral("captured")] = ps5KbmCaptured();
     out[QStringLiteral("canCapture")] = ps5KbmCanCapture();
-    out[QStringLiteral("vehicleMode")] = i.ps5Kbm.vehicleMode();
+    out[QStringLiteral("vehicleMode")] = vehicleMode;
     out[QStringLiteral("preset")] = QString::fromStdString(cfg.preset);
+    out[QStringLiteral("mouseDpi")] = cfg.mouseDpi;
     out[QStringLiteral("sensitivityX")] = cfg.sensitivityX;
     out[QStringLiteral("sensitivityY")] = cfg.sensitivityY;
     out[QStringLiteral("invertY")] = cfg.invertY;
@@ -903,6 +1020,8 @@ QVariantMap QmlPlayerBridge::ps5Kbm() const {
     out[QStringLiteral("adsMultiplier")] = cfg.adsMultiplier;
     out[QStringLiteral("emaAlpha")] = cfg.emaAlpha;
     out[QStringLiteral("stopTimeoutMs")] = cfg.stopTimeoutMs;
+    out[QStringLiteral("carryOverMaxMs")] = cfg.carryOverMaxMs;
+    out[QStringLiteral("flickBoost")] = cfg.flickBoost;
     out[QStringLiteral("walkScale")] = cfg.walkScale;
     out[QStringLiteral("steeringRampRate")] = cfg.steeringRampRate;
     out[QStringLiteral("vehicleMouseToBumpers")] = cfg.vehicleMouseToBumpers;
@@ -949,7 +1068,12 @@ QVariantMap QmlPlayerBridge::ps5KbmLive() const {
 bool QmlPlayerBridge::savePs5KbmConfig(bool immediate) {
 #ifdef VEYRA_ENABLE_REMOTEPLAY
     auto& i = *impl_;
-    i.prefs[QStringLiteral("ps5KbmConfigJson")] = QString::fromStdString(remoteplay::serializeKbmConfigJson(i.ps5Kbm.config()));
+    remoteplay::SteplessKbmConfig cfg;
+    {
+        std::lock_guard lock(i.ps5KbmMutex);
+        cfg = i.ps5Kbm.config();
+    }
+    i.prefs[QStringLiteral("ps5KbmConfigJson")] = QString::fromStdString(remoteplay::serializeKbmConfigJson(cfg));
     if (immediate) {
         i.ps5KbmSaveDirty = false;
         if (i.ps5KbmSaveTimer) i.ps5KbmSaveTimer->stop();
@@ -970,7 +1094,12 @@ void QmlPlayerBridge::flushPs5KbmSave() {
     if (i.ps5KbmSaveTimer) i.ps5KbmSaveTimer->stop();
     if (!i.ps5KbmSaveDirty) return;
     i.ps5KbmSaveDirty = false;
-    i.prefs[QStringLiteral("ps5KbmConfigJson")] = QString::fromStdString(remoteplay::serializeKbmConfigJson(i.ps5Kbm.config()));
+    remoteplay::SteplessKbmConfig cfg;
+    {
+        std::lock_guard lock(i.ps5KbmMutex);
+        cfg = i.ps5Kbm.config();
+    }
+    i.prefs[QStringLiteral("ps5KbmConfigJson")] = QString::fromStdString(remoteplay::serializeKbmConfigJson(cfg));
     if (!i.savePrefs()) veyra::log::warn("remoteplay-kbm", "failed to save KBM configuration");
 #endif
 }
@@ -995,15 +1124,24 @@ bool QmlPlayerBridge::ps5KbmSet(const QString& key, const QVariant& value) {
         return true;
     }
     if (key == QLatin1String("vehicleMode")) {
-        i.ps5Kbm.setVehicleMode(value.toBool());
+        {
+            std::lock_guard lock(i.ps5KbmMutex);
+            i.ps5Kbm.setVehicleMode(value.toBool());
+        }
         emit ps5KbmChanged();
         return true;
     }
 
-    auto cfg = i.ps5Kbm.config();
+    remoteplay::SteplessKbmConfig cfg;
+    {
+        std::lock_guard lock(i.ps5KbmMutex);
+        cfg = i.ps5Kbm.config();
+    }
     bool ok = true;
     bool immediate = false;
-    if (key == QLatin1String("sensitivityX")) {
+    if (key == QLatin1String("mouseDpi")) {
+        cfg.mouseDpi = value.toDouble(&ok);
+    } else if (key == QLatin1String("sensitivityX")) {
         cfg.sensitivityX = value.toDouble(&ok);
     } else if (key == QLatin1String("sensitivityY")) {
         cfg.sensitivityY = value.toDouble(&ok);
@@ -1022,6 +1160,10 @@ bool QmlPlayerBridge::ps5KbmSet(const QString& key, const QVariant& value) {
         cfg.emaAlpha = value.toDouble(&ok);
     } else if (key == QLatin1String("stopTimeoutMs")) {
         cfg.stopTimeoutMs = value.toInt(&ok);
+    } else if (key == QLatin1String("carryOverMaxMs")) {
+        cfg.carryOverMaxMs = value.toDouble(&ok);
+    } else if (key == QLatin1String("flickBoost")) {
+        cfg.flickBoost = value.toDouble(&ok);
     } else if (key == QLatin1String("walkScale")) {
         cfg.walkScale = value.toDouble(&ok);
     } else if (key == QLatin1String("steeringRampRate")) {
@@ -1039,8 +1181,13 @@ bool QmlPlayerBridge::ps5KbmSet(const QString& key, const QVariant& value) {
     }
     if (!ok) return false;
     cfg.preset = "custom";
-    i.ps5Kbm.setConfig(cfg);
-    if (i.ps5KbmCapture) i.ps5KbmCapture->setToggleHotkey(i.ps5Kbm.config().toggleCaptureKey);
+    remoteplay::KbmKeyCode toggleKey = remoteplay::kbm_key::F8;
+    {
+        std::lock_guard lock(i.ps5KbmMutex);
+        i.ps5Kbm.setConfig(cfg);
+        toggleKey = i.ps5Kbm.config().toggleCaptureKey;
+    }
+    if (i.ps5KbmCapture) i.ps5KbmCapture->setToggleHotkey(toggleKey);
     savePs5KbmConfig(immediate);
     emit ps5KbmChanged();
     return true;
@@ -1055,9 +1202,14 @@ bool QmlPlayerBridge::ps5KbmApplyPreset(const QString& presetId) {
     const auto id = remoteplay::kbmPresetFromId(presetId.toStdString());
     if (!id || *id == remoteplay::KbmPresetId::Custom) return false;
     auto& i = *impl_;
-    i.ps5Kbm.setConfig(remoteplay::makeKbmPreset(*id));
-    i.ps5Kbm.setVehicleMode(false);
-    if (i.ps5KbmCapture) i.ps5KbmCapture->setToggleHotkey(i.ps5Kbm.config().toggleCaptureKey);
+    remoteplay::KbmKeyCode toggleKey = remoteplay::kbm_key::F8;
+    {
+        std::lock_guard lock(i.ps5KbmMutex);
+        i.ps5Kbm.setConfig(remoteplay::makeKbmPreset(*id));
+        i.ps5Kbm.setVehicleMode(false);
+        toggleKey = i.ps5Kbm.config().toggleCaptureKey;
+    }
+    if (i.ps5KbmCapture) i.ps5KbmCapture->setToggleHotkey(toggleKey);
     savePs5KbmConfig(true);
     emit ps5KbmChanged();
     return true;
@@ -1077,10 +1229,13 @@ bool QmlPlayerBridge::ps5KbmSetBinding(const QString& actionId, int slot, int ke
     const auto action = remoteplay::kbmActionFromId(actionId.toStdString());
     if (!action || keyCode < 0) return false;
     auto& i = *impl_;
-    auto cfg = i.ps5Kbm.config();
-    cfg.setBinding(*action, slot, static_cast<remoteplay::KbmKeyCode>(keyCode));
-    cfg.preset = "custom";
-    i.ps5Kbm.setConfig(cfg);
+    {
+        std::lock_guard lock(i.ps5KbmMutex);
+        auto cfg = i.ps5Kbm.config();
+        cfg.setBinding(*action, slot, static_cast<remoteplay::KbmKeyCode>(keyCode));
+        cfg.preset = "custom";
+        i.ps5Kbm.setConfig(cfg);
+    }
     savePs5KbmConfig(true);
     emit ps5KbmChanged();
     return true;
@@ -1112,7 +1267,12 @@ QString QmlPlayerBridge::ps5KbmKeyName(int keyCode) const {
 
 QString QmlPlayerBridge::ps5KbmExportJson() const {
 #ifdef VEYRA_ENABLE_REMOTEPLAY
-    return QString::fromStdString(remoteplay::serializeKbmConfigJson(impl_->ps5Kbm.config()));
+    remoteplay::SteplessKbmConfig cfg;
+    {
+        std::lock_guard lock(impl_->ps5KbmMutex);
+        cfg = impl_->ps5Kbm.config();
+    }
+    return QString::fromStdString(remoteplay::serializeKbmConfigJson(cfg));
 #else
     return {};
 #endif
@@ -1127,8 +1287,13 @@ bool QmlPlayerBridge::ps5KbmImportJson(const QString& json) {
         return false;
     }
     auto& i = *impl_;
-    i.ps5Kbm.setConfig(*parsed);
-    if (i.ps5KbmCapture) i.ps5KbmCapture->setToggleHotkey(i.ps5Kbm.config().toggleCaptureKey);
+    remoteplay::KbmKeyCode toggleKey = remoteplay::kbm_key::F8;
+    {
+        std::lock_guard lock(i.ps5KbmMutex);
+        i.ps5Kbm.setConfig(*parsed);
+        toggleKey = i.ps5Kbm.config().toggleCaptureKey;
+    }
+    if (i.ps5KbmCapture) i.ps5KbmCapture->setToggleHotkey(toggleKey);
     savePs5KbmConfig(true);
     emit ps5KbmChanged();
     return true;
@@ -1172,15 +1337,25 @@ bool QmlPlayerBridge::ps5KbmCapture(bool on) {
     if (!i.ps5KbmCapture) return false;
     if (!on) {
         const bool was = i.ps5KbmCapture->captured();
+        stopPs5KbmPollThread();
         i.ps5KbmCapture->capture(false);
-        i.ps5Kbm.resetInput();
+        {
+            std::lock_guard lock(i.ps5KbmMutex);
+            i.ps5Kbm.resetInput();
+            i.ps5KbmLastDiag = i.ps5Kbm.diagnostics();
+        }
         if (was) emit ps5KbmChanged();
         return true;
     }
     if (!i.prefBool("ps5KbmEnabled", false) || !ps5KbmCanCapture() || !i.videoWindow) return false;
     moonlightCapture(false);
-    i.ps5Kbm.resetInput();
-    i.ps5KbmCapture->setToggleHotkey(i.ps5Kbm.config().toggleCaptureKey);
+    remoteplay::KbmKeyCode toggleKey = remoteplay::kbm_key::F8;
+    {
+        std::lock_guard lock(i.ps5KbmMutex);
+        i.ps5Kbm.resetInput();
+        toggleKey = i.ps5Kbm.config().toggleCaptureKey;
+    }
+    i.ps5KbmCapture->setToggleHotkey(toggleKey);
     i.ps5KbmCapture->setWindow(GetAncestor(i.videoWindow, GA_ROOT));
     return i.ps5KbmCapture->capture(true);
 #else
@@ -1199,7 +1374,11 @@ void QmlPlayerBridge::ps5KbmSetPreviewActive(bool active) {
     if (i.ps5KbmPreviewActive == active) return;
     i.ps5KbmPreviewActive = active;
     if (!active && !ps5KbmCaptured()) {
-        i.ps5Kbm.resetInput();
+        {
+            std::lock_guard lock(i.ps5KbmMutex);
+            i.ps5Kbm.resetInput();
+            i.ps5KbmLastDiag = i.ps5Kbm.diagnostics();
+        }
         i.ps5KbmLiveSnapshot.clear();
         emit ps5KbmLiveChanged();
     }
@@ -1212,6 +1391,7 @@ void QmlPlayerBridge::ps5KbmFeedPreviewMove(double dx, double dy) {
 #ifdef VEYRA_ENABLE_REMOTEPLAY
     if (!impl_->ps5KbmPreviewActive || ps5KbmCaptured()) return;
     if (!std::isfinite(dx) || !std::isfinite(dy)) return;
+    std::lock_guard lock(impl_->ps5KbmMutex);
     impl_->ps5Kbm.onMouseMove(int(std::lround(dx)), int(std::lround(dy)), remoteplay::monotonic100ns());
 #else
     (void)dx; (void)dy;
@@ -1222,7 +1402,11 @@ void QmlPlayerBridge::ps5KbmFeedPreviewKey(int keyCode, bool down) {
 #ifdef VEYRA_ENABLE_REMOTEPLAY
     if (!impl_->ps5KbmPreviewActive || ps5KbmCaptured() || keyCode <= 0) return;
     const auto code = static_cast<remoteplay::KbmKeyCode>(keyCode);
-    const auto res = impl_->ps5Kbm.onKeyCode(code, down, remoteplay::monotonic100ns());
+    remoteplay::KbmKeyResult res = remoteplay::KbmKeyResult::Ignored;
+    {
+        std::lock_guard lock(impl_->ps5KbmMutex);
+        res = impl_->ps5Kbm.onKeyCode(code, down, remoteplay::monotonic100ns());
+    }
     if (res == remoteplay::KbmKeyResult::ModeToggled) emit ps5KbmChanged();
 #else
     (void)keyCode; (void)down;
@@ -1232,6 +1416,7 @@ void QmlPlayerBridge::ps5KbmFeedPreviewKey(int keyCode, bool down) {
 void QmlPlayerBridge::ps5KbmFeedPreviewWheel(int delta) {
 #ifdef VEYRA_ENABLE_REMOTEPLAY
     if (!impl_->ps5KbmPreviewActive || ps5KbmCaptured() || delta == 0) return;
+    std::lock_guard lock(impl_->ps5KbmMutex);
     impl_->ps5Kbm.onMouseWheel(delta, remoteplay::monotonic100ns());
 #else
     (void)delta;
@@ -1241,9 +1426,13 @@ void QmlPlayerBridge::ps5KbmFeedPreviewWheel(int delta) {
 QVariantList QmlPlayerBridge::ps5KbmSampleCurve(int steps) const {
     QVariantList list;
 #ifdef VEYRA_ENABLE_REMOTEPLAY
-    const auto& cfg = impl_->ps5Kbm.config();
+    remoteplay::SteplessKbmConfig cfg;
+    {
+        std::lock_guard lock(impl_->ps5KbmMutex);
+        cfg = impl_->ps5Kbm.config();
+    }
     const auto samples = remoteplay::sampleSteplessResponseCurve(
-        cfg.antiDeadzone, cfg.curveExponent, static_cast<std::size_t>(std::clamp(steps, 2, 256)));
+        cfg.antiDeadzone, cfg.curveExponent, static_cast<std::size_t>(std::clamp(steps, 2, 256)), cfg.flickBoost);
     list.reserve(int(samples.size()));
     for (const auto& [x, y] : samples) {
         list << QVariantMap{{QStringLiteral("x"), x}, {QStringLiteral("y"), y}};
@@ -1266,11 +1455,19 @@ void QmlPlayerBridge::tickPs5Kbm() {
     const bool captured = ps5KbmCaptured();
     if (!captured && !i.ps5KbmPreviewActive) return;
 
-    remoteplay::ControllerState state = i.ps5KbmLastState;
-    remoteplay::SteplessKbmDiagnostics diag = i.ps5KbmLastDiag;
-    if (i.ps5KbmPreviewActive && !captured) {
-        state = i.ps5Kbm.poll(remoteplay::monotonic100ns());
-        diag = i.ps5Kbm.diagnostics();
+    remoteplay::ControllerState state{};
+    remoteplay::SteplessKbmDiagnostics diag{};
+    {
+        std::lock_guard lock(i.ps5KbmMutex);
+        if (i.ps5KbmPreviewActive && !captured) {
+            state = i.ps5Kbm.poll(remoteplay::monotonic100ns());
+            diag = i.ps5Kbm.diagnostics();
+            i.ps5KbmLastState = state;
+            i.ps5KbmLastDiag = diag;
+        } else {
+            state = i.ps5KbmLastState;
+            diag = i.ps5KbmLastDiag;
+        }
     }
 
     QVariantMap snap;
@@ -1284,6 +1481,9 @@ void QmlPlayerBridge::tickPs5Kbm() {
     snap[QStringLiteral("adsActive")] = diag.adsActive;
     snap[QStringLiteral("slowWalkActive")] = diag.slowWalkActive;
     snap[QStringLiteral("vehicleMode")] = diag.vehicleMode;
+    snap[QStringLiteral("turnSpeedCapped")] = diag.turnSpeedCapped;
+    snap[QStringLiteral("saturationRatio")] = diag.saturationRatio;
+    snap[QStringLiteral("carryOverRemainingMs")] = diag.carryOverRemainingMs;
     snap[QStringLiteral("captured")] = captured;
     snap[QStringLiteral("inputActive")] = state.inputActive;
 

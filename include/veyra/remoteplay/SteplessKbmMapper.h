@@ -130,6 +130,7 @@ enum class KbmAction : std::uint8_t {
     R2,
     L3,
     R3,
+    L3R3,
     Options,
     Share,
     Touchpad,
@@ -160,6 +161,9 @@ enum class KbmPresetId : std::uint8_t {
 
 struct SteplessKbmConfig {
     // Tuning ranges (validated and clamped by sanitized()).
+    static constexpr double kReferenceMouseDpi = 1600.0;
+    static constexpr double kMinMouseDpi = 400.0;
+    static constexpr double kMaxMouseDpi = 16000.0;
     static constexpr double kMinSensitivity = 0.10;
     static constexpr double kMaxSensitivity = 10.00;
     static constexpr double kMinAntiDeadzone = 0.00;
@@ -174,6 +178,10 @@ struct SteplessKbmConfig {
     static constexpr double kMaxEmaAlpha = 1.00;
     static constexpr int kMinStopTimeoutMs = 4;
     static constexpr int kMaxStopTimeoutMs = 24;
+    static constexpr double kMinCarryOverMaxMs = 0.0;
+    static constexpr double kMaxCarryOverMaxMs = 120.0;
+    static constexpr double kMinFlickBoost = 0.0;
+    static constexpr double kMaxFlickBoost = 1.5;
     static constexpr double kMinWalkScale = 0.20;
     static constexpr double kMaxWalkScale = 0.90;
     static constexpr double kMinSteeringRampRate = 1.0;
@@ -182,15 +190,18 @@ struct SteplessKbmConfig {
     std::string preset = "fps";
 
     // Right-stick stepless mouse math parameters
+    double mouseDpi = 1600.0;       // Physical mouse DPI [400.0, 16000.0], normalized against 1600 DPI
     double sensitivityX = 1.20;
     double sensitivityY = 1.20;
     bool invertY = false;
     double antiDeadzone = 0.14;     // Radial anti-deadzone [0.00, 0.45]
     double curveExponent = 0.85;    // Response curve exponent [0.30, 3.00]
-    double maxSpeed = 2400.0;       // Reference counts/sec for full stick deflection
+    double maxSpeed = 4200.0;       // Reference normalized counts/sec (at 1600 DPI) for full stick deflection
     double adsMultiplier = 0.60;    // Sensitivity multiplier while holding L2 (ADS)
-    double emaAlpha = 0.75;         // EMA smoothing at 250Hz [0.05, 1.00], 1.0 = raw direct
+    double emaAlpha = 1.00;         // EMA smoothing at 250Hz [0.05, 1.00], 1.0 = raw direct
     int stopTimeoutMs = 10;         // Zero-Coast Stop threshold [4, 24] ms
+    double carryOverMaxMs = 60.0;   // Flick carry-over anti-negative-acceleration pool cap [0.0, 120.0] ms
+    double flickBoost = 0.0;        // Optional high-speed flick gain [0.0, 1.5], 0.0 = pure linear muscle memory
 
     // Left-stick & vehicle parameters
     double walkScale = 0.50;        // FPS slow-walk scale while holding WalkSlow
@@ -234,9 +245,10 @@ std::optional<SteplessKbmConfig> deserializeKbmConfigJson(std::string_view json,
 
 // Pure response-curve math shared by runtime and UI preview graphs.
 // Maps normalized speed s in [0, 1] -> stick magnitude in [0, 1].
-double evalSteplessResponseMagnitude(double normalizedSpeed, double antiDeadzone, double curveExponent) noexcept;
+double evalSteplessResponseMagnitude(
+    double normalizedSpeed, double antiDeadzone, double curveExponent, double flickBoost = 0.0) noexcept;
 std::vector<std::pair<double, double>> sampleSteplessResponseCurve(
-    double antiDeadzone, double curveExponent, std::size_t steps = 64);
+    double antiDeadzone, double curveExponent, std::size_t steps = 64, double flickBoost = 0.0);
 
 enum class KbmKeyResult : std::uint8_t {
     Ignored = 0,
@@ -251,6 +263,9 @@ struct SteplessKbmDiagnostics {
     bool adsActive = false;
     bool slowWalkActive = false;
     bool emergencyChordActive = false;
+    bool turnSpeedCapped = false;
+    double saturationRatio = 0.0;
+    double carryOverRemainingMs = 0.0;
     double rightNormX = 0.0;
     double rightNormY = 0.0;
     double leftNormX = 0.0;
@@ -331,6 +346,8 @@ private:
 
     double smoothedVx_ = 0.0;
     double smoothedVy_ = 0.0;
+    double carryX_ = 0.0;
+    double carryY_ = 0.0;
     bool stickMoving_ = false;
 
     // Vehicle smooth steering state [-1.0, 1.0].

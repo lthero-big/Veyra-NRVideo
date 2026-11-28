@@ -6358,6 +6358,19 @@
    "ru": "«Все эффекты» показывает исходное изображение. При включении RTX Video HDR область может выглядеть темнее окружающей картинки."
   },
   {
+   "zh": "一键匹配常见鼠标硬件 DPI 档位，实时生效",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "",
+   "en": "",
+   "ja": "",
+   "ko": "",
+   "es": "",
+   "fr": "",
+   "de": "",
+   "pt-BR": "",
+   "ru": ""
+  },
+  {
    "zh": "一键推荐",
    "src": "qml/ProDisplayPanel.qml",
    "zh-TW": "一鍵推薦",
@@ -7292,6 +7305,19 @@
    "de": "Mitteltöne",
    "pt-BR": "Meios-tons",
    "ru": "Средние тона"
+  },
+  {
+   "zh": "中高移速平滑叠加额外转向增益，改善慢转身游戏快甩手感（0.00 = 纯线性肌肉记忆）",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "",
+   "en": "",
+   "ja": "",
+   "ko": "",
+   "es": "",
+   "fr": "",
+   "de": "",
+   "pt-BR": "",
+   "ru": ""
   },
   {
    "zh": "串流中断，正在重新连接（{}/3）…",
@@ -19047,6 +19073,19 @@
    "ru": "Восстановление кадрового темпа · ожидание дублированного удаления для измерения частоты кадров"
   },
   {
+   "zh": "常用 DPI 快捷档",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "",
+   "en": "",
+   "ja": "",
+   "ko": "",
+   "es": "",
+   "fr": "",
+   "de": "",
+   "pt-BR": "",
+   "ru": ""
+  },
+  {
    "zh": "常见的是 RGB24，带宽更高。确实需要 RGB 或设备在该档只有 RGB 时再选。若自动去重一直报 60 帧，可以用 NV12 对照一下。",
    "src": "qml/CaptureGuideDialog.qml",
    "zh-TW": "常見的是 RGB24，頻寬需求較高。確實需要 RGB 或裝置在該模式只提供 RGB 時再選。若自動去除一直回報 60 幀，可以用 NV12 對照。",
@@ -20854,6 +20893,19 @@
    "ru": "Не удалось сохранить сочетание клавиш"
   },
   {
+   "zh": "快速甩鼠超出摇杆满偏上限时缓存多余位移并在后续帧补完（0 ms = 关闭，反向拉鼠瞬清零）",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "",
+   "en": "",
+   "ja": "",
+   "ko": "",
+   "es": "",
+   "fr": "",
+   "de": "",
+   "pt-BR": "",
+   "ru": ""
+  },
+  {
    "zh": "性能",
    "src": "qml/BeautyEditor.qml",
    "zh-TW": "性能",
@@ -22308,6 +22360,19 @@
    "de": "Aus Quelle wählen",
    "pt-BR": "Escolher da fonte",
    "ru": "Выбрать из источника"
+  },
+  {
+   "zh": "按物理 DPI 归一化转向速度（基准 1600 DPI），不同 DPI 下移动相同距离手感一致（点击右侧数值可直输）",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "",
+   "en": "",
+   "ja": "",
+   "ko": "",
+   "es": "",
+   "fr": "",
+   "de": "",
+   "pt-BR": "",
+   "ru": ""
   },
   {
    "zh": "按键可在 设置 → 快捷键 里改",
@@ -29747,6 +29812,19 @@
    "ru": "Не смог прочитать исходное видео; обработка прекратилась"
   },
   {
+   "zh": "溢出位移补偿池",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "",
+   "en": "",
+   "ja": "",
+   "ko": "",
+   "es": "",
+   "fr": "",
+   "de": "",
+   "pt-BR": "",
+   "ru": ""
+  },
+  {
    "zh": "滑块键盘微调",
    "src": "qml/SettingsPage.qml",
    "zh-TW": "滑塊鍵盤微調",
@@ -30031,6 +30109,19 @@
    "de": "Fassung ",
    "pt-BR": "Versão ",
    "ru": "Версия "
+  },
+  {
+   "zh": "特殊能力 / 慢时间 (L3+R3)",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "",
+   "en": "",
+   "ja": "",
+   "ko": "",
+   "es": "",
+   "fr": "",
+   "de": "",
+   "pt-BR": "",
+   "ru": ""
   },
   {
    "zh": "状态: %1",
@@ -35792,6 +35883,19 @@
    "ru": "Нажатие сенсорной панели (Карта)"
   },
   {
+   "zh": "触顶补偿",
+   "src": "qml/Ps5KbmVisualizer.qml",
+   "zh-TW": "",
+   "en": "",
+   "ja": "",
+   "ko": "",
+   "es": "",
+   "fr": "",
+   "de": "",
+   "pt-BR": "",
+   "ru": ""
+  },
+  {
    "zh": "让主机切换到串流分辨率",
    "src": "qml/PcSourceDialog.qml",
    "zh-TW": "讓主機切換到串流解析度",
@@ -39068,17 +39172,17 @@
    "ru": "Порог краёв"
   },
   {
-   "zh": "达到 100% 右摇杆满偏的鼠标速度参考值（counts/s）",
+   "zh": "达到 100% 右摇杆满偏的归一化速度参考值（1600 DPI 基准 counts/s）",
    "src": "qml/Ps5KbmSettingsDialog.qml",
-   "zh-TW": "達到 100% 右搖桿滿偏的滑鼠速度參考值（counts/s）",
-   "en": "Mouse speed reference (counts/s) required for 100% full right-stick deflection",
-   "ja": "右スティックを 100% フル出力する基準マウス速度（counts/s）",
-   "ko": "오른쪽 스틱 100% 최대 출력에 해당하는 기준 마우스 속도(counts/s)",
-   "es": "Velocidad de referencia del ratón (counts/s) para el 100% de inclinación del stick derecho",
-   "fr": "Vitesse souris de référence (counts/s) pour une inclinaison à 100 % du stick droit",
-   "de": "Maus-Referenzgeschwindigkeit (Counts/s) für 100 % Vollausschlag des rechten Sticks",
-   "pt-BR": "Velocidade de referência do mouse (counts/s) para 100% do analógico direito",
-   "ru": "Опорная скорость мыши (counts/s) для 100% отклонения правого стика"
+   "zh-TW": "",
+   "en": "",
+   "ja": "",
+   "ko": "",
+   "es": "",
+   "fr": "",
+   "de": "",
+   "pt-BR": "",
+   "ru": ""
   },
   {
    "zh": "达到任一限制后，在下一关键帧分段。0 表示关闭，设置在下次录制时生效。",
@@ -40223,6 +40327,19 @@
    "de": "Allgemein TPS",
    "pt-BR": "TPS geral",
    "ru": "Общий TPS"
+  },
+  {
+   "zh": "速度饱和",
+   "src": "qml/Ps5KbmVisualizer.qml",
+   "zh-TW": "",
+   "en": "",
+   "ja": "",
+   "ko": "",
+   "es": "",
+   "fr": "",
+   "de": "",
+   "pt-BR": "",
+   "ru": ""
   },
   {
    "zh": "部分轨道当前封装装不下，未保留（详见队列说明）",
@@ -44242,6 +44359,19 @@
    "ru": "Более высокое качество занимает больше времени. Смешанные ярусы: средний кадр каждой пары источников использует первую модель, остальные — вторую."
   },
   {
+   "zh": "高速甩枪增益",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "",
+   "en": "",
+   "ja": "",
+   "ko": "",
+   "es": "",
+   "fr": "",
+   "de": "",
+   "pt-BR": "",
+   "ru": ""
+  },
+  {
    "zh": "麦克风单独音轨",
    "src": "qml/SettingsPage.qml",
    "zh-TW": "麥克風單獨音軌",
@@ -44565,6 +44695,19 @@
    "de": "Der voreingestellte Bearbeitungsmodus ist ungültig",
    "pt-BR": "O modo de edição predefinido é inválido",
    "ru": "Режим редактирования по умолчанию является недействительным"
+  },
+  {
+   "zh": "鼠标 DPI",
+   "src": "qml/Ps5KbmSettingsDialog.qml",
+   "zh-TW": "",
+   "en": "",
+   "ja": "",
+   "ko": "",
+   "es": "",
+   "fr": "",
+   "de": "",
+   "pt-BR": "",
+   "ru": ""
   },
   {
    "zh": "鼠标移入上方圆盘可即时预览摇杆，点击圆盘后可叠加键盘离线试手感",

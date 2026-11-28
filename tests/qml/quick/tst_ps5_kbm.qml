@@ -18,15 +18,18 @@ Item {
             canCapture: true,
             vehicleMode: false,
             preset: "fps",
+            mouseDpi: 1600,
             sensitivityX: 1.20,
             sensitivityY: 1.20,
             invertY: false,
             antiDeadzone: 0.14,
             curveExponent: 0.85,
-            maxSpeed: 2400,
+            maxSpeed: 4200,
             adsMultiplier: 0.60,
-            emaAlpha: 0.75,
+            emaAlpha: 1.00,
             stopTimeoutMs: 10,
+            carryOverMaxMs: 60,
+            flickBoost: 0.0,
             walkScale: 0.50,
             steeringRampRate: 5.0,
             vehicleMouseToBumpers: true,
@@ -36,6 +39,7 @@ Item {
             toggleModeKeyLabel: "B",
             bindings: {
                 cross: { primary: 0x39, secondary: 0, primaryLabel: "Space", secondaryLabel: "" },
+                l3r3: { primary: 0x3A, secondary: 0, primaryLabel: "CapsLock", secondaryLabel: "" },
                 moveUp: { primary: 0x11, secondary: 0, primaryLabel: "W", secondaryLabel: "" },
                 toggleMode: { primary: 0x30, secondary: 0, primaryLabel: "B", secondaryLabel: "" }
             }
@@ -43,7 +47,8 @@ Item {
         property var ps5KbmLive: ({
             leftX: 0, leftY: -0.5, rightX: 0.4, rightY: -0.3,
             l2: 1.0, r2: 0.5, buttons: 1, adsActive: true, slowWalkActive: false,
-            vehicleMode: false, captured: false, inputActive: true
+            vehicleMode: false, turnSpeedCapped: false, saturationRatio: 0.42,
+            carryOverRemainingMs: 0, captured: false, inputActive: true
         })
         property bool previewActive: false
         property var previewMoves: []

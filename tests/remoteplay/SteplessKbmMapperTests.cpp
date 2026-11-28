@@ -212,13 +212,14 @@ KBM_TEST(ema_dt_normalization_and_zero_coast_stop) {
 
     SteplessKbmMapper mapper(cfg);
     mapper.poll(ms(0));
-    mapper.onMouseMove(8, 0, ms(4));
+    // Stationary start frame fires immediately without alphaEff decay; subsequent speed step-up ramps via EMA.
+    mapper.onMouseMove(4, 0, ms(4));
     const auto t1 = mapper.poll(ms(4));
-    mapper.onMouseMove(8, 0, ms(8));
+    mapper.onMouseMove(12, 0, ms(8));
     const auto t2 = mapper.poll(ms(8));
-    mapper.onMouseMove(8, 0, ms(12));
+    mapper.onMouseMove(12, 0, ms(12));
     const auto t3 = mapper.poll(ms(12));
-    // EMA monotonically ramps toward target velocity.
+    // EMA monotonically ramps toward higher target velocity after mid-motion step-up.
     CHECK(t1.rightX > 0 && t2.rightX > t1.rightX && t3.rightX > t2.rightX);
 
     // Mouse stops at t=12ms.
@@ -513,9 +514,356 @@ KBM_TEST(presets_rebinding_and_json_roundtrip) {
     SteplessKbmConfig dirty = fps;
     dirty.sensitivityX = std::numeric_limits<double>::quiet_NaN();
     dirty.curveExponent = std::numeric_limits<double>::infinity();
+    dirty.mouseDpi = std::numeric_limits<double>::quiet_NaN();
+    dirty.carryOverMaxMs = -std::numeric_limits<double>::infinity();
+    dirty.flickBoost = std::numeric_limits<double>::quiet_NaN();
     const auto clean = dirty.sanitized();
     CHECK(std::isfinite(clean.sensitivityX) && clean.sensitivityX >= SteplessKbmConfig::kMinSensitivity);
     CHECK(std::isfinite(clean.curveExponent) && clean.curveExponent >= SteplessKbmConfig::kMinCurveExponent);
+    CHECK(clean.mouseDpi == SteplessKbmConfig::kReferenceMouseDpi);
+    CHECK(clean.carryOverMaxMs == 60.0);
+    CHECK(clean.flickBoost == 0.0);
+}
+
+// 11. Physical mouse DPI normalization consistency (800 / 1600 / 2000 / 3200 DPI).
+KBM_TEST(dpi_normalization_consistency) {
+    SteplessKbmConfig base = makeKbmPreset(KbmPresetId::Fps);
+    base.sensitivityX = 1.0;
+    base.sensitivityY = 1.0;
+    base.antiDeadzone = 0.14;
+    base.curveExponent = 0.85;
+    base.maxSpeed = 4200.0;
+    base.emaAlpha = 1.0;
+    base.carryOverMaxMs = 0.0;
+    base.flickBoost = 0.0;
+
+    // Same physical movement = 0.005 inch in 4ms => counts = DPI * 0.005:
+    // 800 DPI -> 4 counts, 1600 DPI -> 8 counts, 2000 DPI -> 10 counts, 3200 DPI -> 16 counts.
+    struct DpiCase {
+        double dpi;
+        int dx;
+        int dy;
+    };
+    const DpiCase cases[] = {
+        {800.0, 4, -2},
+        {1600.0, 8, -4},
+        {2000.0, 10, -5},
+        {3200.0, 16, -8},
+    };
+
+    ControllerState ref{};
+    bool hasRef = false;
+    for (const auto& c : cases) {
+        SteplessKbmConfig cfg = base;
+        cfg.mouseDpi = c.dpi;
+        SteplessKbmMapper mapper(cfg);
+        mapper.poll(ms(0));
+        mapper.onMouseMove(c.dx, c.dy, ms(4));
+        const auto s = mapper.poll(ms(4));
+        CHECK(s.rightX > 0 && s.rightY < 0);
+        if (!hasRef) {
+            ref = s;
+            hasRef = true;
+        } else {
+            CHECK(std::abs(s.rightX - ref.rightX) <= 1);
+            CHECK(std::abs(s.rightY - ref.rightY) <= 1);
+        }
+    }
+}
+
+// 12. Flick Carry-Over pool anti-negative-acceleration and cap enforcement.
+KBM_TEST(flick_carry_over_anti_negative_acceleration_and_cap) {
+    SteplessKbmConfig base = makeKbmPreset(KbmPresetId::Fps);
+    base.mouseDpi = 1600.0;
+    base.sensitivityX = 1.0;
+    base.sensitivityY = 1.0;
+    base.antiDeadzone = 0.0;
+    base.curveExponent = 1.0;
+    base.maxSpeed = 4000.0; // 16 counts per 4ms frame
+    base.emaAlpha = 1.0;
+    base.stopTimeoutMs = 8;
+    base.flickBoost = 0.0;
+
+    // 12a. Disabled carry-over (0 ms) vs enabled carry-over (60 ms) on a fast 200-count flick.
+    SteplessKbmConfig noCarryCfg = base;
+    noCarryCfg.carryOverMaxMs = 0.0;
+    SteplessKbmConfig carryCfg = base;
+    carryCfg.carryOverMaxMs = 60.0; // cap = 4000 * 0.06 = 240 counts -> 15 full 4ms frames
+
+    SteplessKbmMapper mNoCarry(noCarryCfg);
+    SteplessKbmMapper mCarry(carryCfg);
+    mNoCarry.poll(ms(0));
+    mCarry.poll(ms(0));
+
+    // Single fast flick frame: 176 counts (= 16 consumed + 160 excess = 40ms of carry-over, below 60ms cap).
+    mNoCarry.onMouseMove(176, 0, ms(4));
+    mCarry.onMouseMove(176, 0, ms(4));
+
+    double sumNoCarry = 0.0;
+    double sumCarry = 0.0;
+    const auto f0No = mNoCarry.poll(ms(4));
+    const auto f0Yes = mCarry.poll(ms(4));
+    CHECK(f0No.rightX == 32767 && f0Yes.rightX == 32767);
+    CHECK(mCarry.diagnostics().turnSpeedCapped);
+    CHECK(mCarry.diagnostics().saturationRatio > 10.0);
+    CHECK(std::abs(mCarry.diagnostics().carryOverRemainingMs - 40.0) < 0.5);
+    CHECK(mNoCarry.diagnostics().carryOverRemainingMs == 0.0);
+
+    sumNoCarry += static_cast<double>(f0No.rightX) / 32767.0;
+    sumCarry += static_cast<double>(f0Yes.rightX) / 32767.0;
+
+    // Poll for 80ms after mouse stops; carry-over drains 10 frames (40ms) then immediately stops via Zero-Coast.
+    for (int t = 8; t <= 80; t += 4) {
+        const auto sNo = mNoCarry.poll(ms(t));
+        const auto sYes = mCarry.poll(ms(t));
+        sumNoCarry += static_cast<double>(sNo.rightX) / 32767.0;
+        sumCarry += static_cast<double>(sYes.rightX) / 32767.0;
+        if (t <= 44) {
+            // Still draining carry-over at full deflection (10 frames: t=8..44).
+            CHECK(sYes.rightX == 32767);
+        } else {
+            // Exhausted at t=44; sinceLastMove >= stopTimeoutMs -> immediate Zero-Coast Stop!
+            CHECK(sYes.rightX == 0 && sYes.rightY == 0);
+            CHECK(mCarry.diagnostics().carryOverRemainingMs == 0.0);
+        }
+    }
+    // Carry-over preserves full 11 frames (1 + 10 = 44ms) vs noCarry's 2 frames (4ms + 1 hold frame).
+    CHECK(sumCarry > sumNoCarry * 4.0);
+
+    // 12b. Extreme flick (10000 counts) must be strictly capped at carryOverMaxMs (60ms = 15 frames).
+    SteplessKbmMapper mCapped(carryCfg);
+    mCapped.poll(ms(0));
+    mCapped.onMouseMove(10000, 0, ms(4));
+    mCapped.poll(ms(4));
+    CHECK(mCapped.diagnostics().carryOverRemainingMs <= carryCfg.carryOverMaxMs + 1e-6);
+    CHECK(std::abs(mCapped.diagnostics().carryOverRemainingMs - carryCfg.carryOverMaxMs) < 0.1);
+
+    int activeDrainFrames = 0;
+    for (int t = 8; t <= 120; t += 4) {
+        const auto s = mCapped.poll(ms(t));
+        if (s.rightX > 0) ++activeDrainFrames;
+    }
+    CHECK(activeDrainFrames == 15); // Exact 60ms / 4ms = 15 frames, zero runaway tail.
+
+    // 12c. resetInput() immediately clears carry-over pool.
+    mCapped.onMouseMove(10000, 0, ms(124));
+    mCapped.poll(ms(124));
+    CHECK(mCapped.diagnostics().carryOverRemainingMs > 50.0);
+    mCapped.resetInput();
+    CHECK(mCapped.diagnostics().carryOverRemainingMs == 0.0);
+    const auto afterReset = mCapped.poll(ms(128));
+    CHECK(afterReset.rightX == 0 && afterReset.rightY == 0);
+}
+
+// 13. Opposite-direction mouse pull instantly clears carry-over pool (zero tail).
+KBM_TEST(flick_carry_over_reverse_instant_clear) {
+    SteplessKbmConfig cfg = makeKbmPreset(KbmPresetId::Fps);
+    cfg.mouseDpi = 1600.0;
+    cfg.sensitivityX = 1.0;
+    cfg.antiDeadzone = 0.0;
+    cfg.curveExponent = 1.0;
+    cfg.maxSpeed = 4000.0;
+    cfg.emaAlpha = 1.0;
+    cfg.carryOverMaxMs = 60.0;
+
+    SteplessKbmMapper mapper(cfg);
+    mapper.poll(ms(0));
+    // Huge flick right -> fills carry-over pool to 60ms.
+    mapper.onMouseMove(1000, 0, ms(4));
+    const auto flick = mapper.poll(ms(4));
+    CHECK(flick.rightX == 32767);
+    CHECK(mapper.diagnostics().carryOverRemainingMs > 55.0);
+
+    // Next frame: tiny pull to the left (opposite direction) -> carry pool must instantly vanish!
+    mapper.onMouseMove(-4, 0, ms(8));
+    const auto rev = mapper.poll(ms(8));
+    CHECK(rev.rightX < 0);
+    CHECK(mapper.diagnostics().carryOverRemainingMs == 0.0);
+    CHECK(!mapper.diagnostics().turnSpeedCapped);
+}
+
+// 14. Stationary-start first frame has zero alphaEff attenuation even with low emaAlpha.
+KBM_TEST(stationary_start_no_first_frame_decay) {
+    SteplessKbmConfig directCfg = makeKbmPreset(KbmPresetId::Fps);
+    directCfg.mouseDpi = 1600.0;
+    directCfg.sensitivityX = 1.0;
+    directCfg.antiDeadzone = 0.14;
+    directCfg.curveExponent = 0.85;
+    directCfg.maxSpeed = 4200.0;
+    directCfg.emaAlpha = 1.0;
+    directCfg.carryOverMaxMs = 0.0;
+
+    SteplessKbmConfig smoothCfg = directCfg;
+    smoothCfg.emaAlpha = 0.25;
+
+    SteplessKbmMapper mDirect(directCfg);
+    SteplessKbmMapper mSmooth(smoothCfg);
+    mDirect.poll(ms(0));
+    mSmooth.poll(ms(0));
+
+    // First frame from rest: smoothed mapper must match direct pass-through identically!
+    mDirect.onMouseMove(8, 0, ms(4));
+    mSmooth.onMouseMove(8, 0, ms(4));
+    const auto d1 = mDirect.poll(ms(4));
+    const auto s1 = mSmooth.poll(ms(4));
+    CHECK(d1.rightX > 0);
+    CHECK(s1.rightX == d1.rightX);
+    CHECK(std::abs(mSmooth.diagnostics().smoothedVelocityX - mDirect.diagnostics().smoothedVelocityX) < 1e-6);
+
+    // Second frame (already moving, speed doubles): EMA now smooths the transition.
+    mDirect.onMouseMove(16, 0, ms(8));
+    mSmooth.onMouseMove(16, 0, ms(8));
+    const auto d2 = mDirect.poll(ms(8));
+    const auto s2 = mSmooth.poll(ms(8));
+    CHECK(s2.rightX > s1.rightX && s2.rightX < d2.rightX);
+}
+
+// 15. Optional flickBoost boundaries, low-speed preservation, and high-speed lift.
+KBM_TEST(flick_boost_boundaries_and_effect) {
+    // Low speeds (<= 0.35) are untouched so micro-aim muscle memory stays pure.
+    CHECK(std::abs(evalSteplessResponseMagnitude(0.20, 0.14, 1.0, 0.0) -
+                   evalSteplessResponseMagnitude(0.20, 0.14, 1.0, 1.5)) < 1e-9);
+    CHECK(std::abs(evalSteplessResponseMagnitude(0.35, 0.14, 1.0, 0.0) -
+                   evalSteplessResponseMagnitude(0.35, 0.14, 1.0, 1.5)) < 1e-9);
+
+    // High speed (> 0.35): flickBoost > 0 strictly boosts magnitude while staying monotonic and <= 1.0.
+    const double baseHigh = evalSteplessResponseMagnitude(0.70, 0.10, 1.0, 0.0);
+    const double boostHigh = evalSteplessResponseMagnitude(0.70, 0.10, 1.0, 1.0);
+    CHECK(boostHigh > baseHigh && boostHigh <= 1.0);
+
+    const auto samples = sampleSteplessResponseCurve(0.14, 0.85, 64, 1.5);
+    for (std::size_t i = 1; i < samples.size(); ++i) {
+        CHECK(samples[i].second >= samples[i - 1].second - 1e-12);
+        CHECK(samples[i].second <= 1.0 + 1e-12);
+    }
+
+    // Runtime poll verification: low speed identical, high sub-cap speed boosted.
+    SteplessKbmConfig cfg0 = makeKbmPreset(KbmPresetId::Fps);
+    cfg0.mouseDpi = 1600.0;
+    cfg0.sensitivityX = 1.0;
+    cfg0.antiDeadzone = 0.0;
+    cfg0.curveExponent = 1.0;
+    cfg0.maxSpeed = 4000.0; // 16 counts/4ms = 1.0
+    cfg0.emaAlpha = 1.0;
+    cfg0.flickBoost = 0.0;
+
+    SteplessKbmConfig cfg1 = cfg0;
+    cfg1.flickBoost = 1.2;
+
+    SteplessKbmMapper m0(cfg0);
+    SteplessKbmMapper m1(cfg1);
+    m0.poll(ms(0));
+    m1.poll(ms(0));
+
+    // Low speed: 4 counts / 4ms => normSpeed = 0.25 <= 0.35 -> identical.
+    m0.onMouseMove(4, 0, ms(4));
+    m1.onMouseMove(4, 0, ms(4));
+    CHECK(m0.poll(ms(4)).rightX == m1.poll(ms(4)).rightX);
+
+    // High sub-cap speed: 12 counts / 4ms => normSpeed = 0.75 > 0.35 -> boosted.
+    m0.onMouseMove(12, 0, ms(8));
+    m1.onMouseMove(12, 0, ms(8));
+    const auto r0 = m0.poll(ms(8));
+    const auto r1 = m1.poll(ms(8));
+    CHECK(r1.rightX > r0.rightX && r1.rightX <= 32767);
+}
+
+// 16. L3+R3 combo action (GTA 6 slow-mo / special ability) bound to CapsLock by default.
+KBM_TEST(l3r3_combo_action_and_capslock_default) {
+    for (const auto id : {KbmPresetId::Fps, KbmPresetId::Tps, KbmPresetId::Vehicle}) {
+        const auto preset = makeKbmPreset(id);
+        CHECK(preset.binding(KbmAction::L3R3).primary == kbm_key::CapsLock);
+        CHECK(preset.binding(KbmAction::L3R3).secondary == kKeyUnbound);
+    }
+    CHECK(kbmActionId(KbmAction::L3R3) == "l3r3");
+    CHECK(kbmActionFromId("l3r3") == KbmAction::L3R3);
+
+    SteplessKbmMapper mapper(makeKbmPreset(KbmPresetId::Fps));
+    // Press CapsLock (Scan Code 0x3A, non-extended).
+    CHECK(mapper.onKey(0x3Au, false, true, ms(4)) == KbmKeyResult::Consumed);
+    const auto pressed = mapper.poll(ms(4));
+    CHECK((pressed.buttons & ControllerState::L3) != 0);
+    CHECK((pressed.buttons & ControllerState::R3) != 0);
+
+    // Release CapsLock -> both L3 and R3 clear.
+    CHECK(mapper.onKey(0x3Au, false, false, ms(8)) == KbmKeyResult::Consumed);
+    const auto released = mapper.poll(ms(8));
+    CHECK((released.buttons & (ControllerState::L3 | ControllerState::R3)) == 0);
+
+    // Rebinding L3R3 to MouseX1 works as expected.
+    auto custom = makeKbmPreset(KbmPresetId::Fps);
+    custom.setBinding(KbmAction::L3R3, 0, kbm_key::MouseX1);
+    mapper.setConfig(custom);
+    mapper.onMouseButton(4, true, ms(12));
+    const auto mouseCombo = mapper.poll(ms(12));
+    CHECK((mouseCombo.buttons & ControllerState::L3) != 0);
+    CHECK((mouseCombo.buttons & ControllerState::R3) != 0);
+}
+
+// 17. Legacy JSON backward compatibility (without mouseDpi / carryOverMaxMs / flickBoost / l3r3) + V2 defaults.
+KBM_TEST(legacy_json_backward_compatibility_and_v2_defaults) {
+    // Verify V2 tuned defaults on FPS preset.
+    const auto fps = makeKbmPreset(KbmPresetId::Fps);
+    CHECK(fps.mouseDpi == 1600.0);
+    CHECK(fps.maxSpeed == 4200.0);
+    CHECK(fps.emaAlpha == 1.0);
+    CHECK(fps.carryOverMaxMs == 60.0);
+    CHECK(fps.flickBoost == 0.0);
+    CHECK(makeKbmPreset(KbmPresetId::Tps).maxSpeed == 4200.0);
+    CHECK(makeKbmPreset(KbmPresetId::Vehicle).maxSpeed == 4200.0);
+
+    // Legacy v1 JSON (from Stage 2/3/5) missing all V2 fields & l3r3 binding.
+    const std::string legacyJson = R"({
+      "version": 1,
+      "preset": "custom",
+      "sensitivityX": 1.75,
+      "sensitivityY": 1.50,
+      "invertY": true,
+      "antiDeadzone": 0.16,
+      "curveExponent": 0.90,
+      "maxSpeed": 2400.0,
+      "adsMultiplier": 0.55,
+      "emaAlpha": 0.75,
+      "stopTimeoutMs": 10,
+      "walkScale": 0.50,
+      "steeringRampRate": 5.0,
+      "vehicleMouseToBumpers": true,
+      "toggleCaptureKey": 66,
+      "bindings": {
+        "cross": [57, 0],
+        "l3": [42, 0],
+        "r3": [47, 4098]
+      }
+    })";
+    std::string err;
+    const auto parsed = deserializeKbmConfigJson(legacyJson, &err);
+    CHECK(parsed.has_value());
+    CHECK(parsed->sensitivityX == 1.75);
+    CHECK(parsed->sensitivityY == 1.50);
+    CHECK(parsed->invertY == true);
+    CHECK(parsed->maxSpeed == 2400.0);
+    CHECK(parsed->emaAlpha == 0.75);
+    // V2 fields fall back cleanly to defaults.
+    CHECK(parsed->mouseDpi == 1600.0);
+    CHECK(parsed->carryOverMaxMs == 60.0);
+    CHECK(parsed->flickBoost == 0.0);
+    CHECK(parsed->binding(KbmAction::L3R3).primary == kbm_key::CapsLock);
+    CHECK(parsed->binding(KbmAction::L3R3).secondary == kKeyUnbound);
+
+    // V2 clamping bounds via JSON.
+    const auto clamped = deserializeKbmConfigJson(
+        R"({"version":1,"mouseDpi":50.0,"carryOverMaxMs":500.0,"flickBoost":9.0})");
+    CHECK(clamped.has_value());
+    CHECK(clamped->mouseDpi == SteplessKbmConfig::kMinMouseDpi);
+    CHECK(clamped->carryOverMaxMs == SteplessKbmConfig::kMaxCarryOverMaxMs);
+    CHECK(clamped->flickBoost == SteplessKbmConfig::kMaxFlickBoost);
+
+    const auto clampedHigh = deserializeKbmConfigJson(
+        R"({"version":1,"mouseDpi":99999.0,"carryOverMaxMs":-10.0,"flickBoost":-2.0})");
+    CHECK(clampedHigh.has_value());
+    CHECK(clampedHigh->mouseDpi == SteplessKbmConfig::kMaxMouseDpi);
+    CHECK(clampedHigh->carryOverMaxMs == SteplessKbmConfig::kMinCarryOverMaxMs);
+    CHECK(clampedHigh->flickBoost == SteplessKbmConfig::kMinFlickBoost);
 }
 
 } // namespace
