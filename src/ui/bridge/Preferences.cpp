@@ -683,20 +683,34 @@ bool QmlPlayerBridge::eventFilter(QObject* watched, QEvent* event) {
             // The walkthrough owns keyboard input, including custom hold-to-compare bindings.
             const bool onboarding = watched->property("onboardingActive").toBool();
 #ifdef VEYRA_ENABLE_REMOTEPLAY
-            // Toggle PS5 stepless KBM capture when the configured hotkey (default F8) is pressed.
-            // Skip while the KBM tuning/rebinding dialog has offline preview active so key recording never hijacks F8.
-            if (type == QEvent::KeyPress && !typing && !onboarding && !impl_->ps5KbmPreviewActive && !ps5KbmCaptured() &&
-                impl_->prefBool("ps5KbmEnabled", false) && ps5KbmCanCapture()) {
+            // Toggle PS5 stepless KBM capture (default F6) or keybinding cheatsheet overlay (default F1)
+            // when not captured. Skip while the KBM tuning/rebinding dialog has offline preview active
+            // so key recording never gets hijacked.
+            if (type == QEvent::KeyPress && !typing && !onboarding && !impl_->ps5KbmPreviewActive && !ps5KbmCaptured()) {
+                if (impl_->ps5KbmCheatsheetVisible && key->key() == Qt::Key_Escape) {
+                    setPs5KbmCheatsheetVisible(false);
+                    return true;
+                }
                 const auto mods = key->modifiers() & (Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier);
                 const uint32_t scanKey = key->nativeScanCode() & 0x1FFu;
-                remoteplay::KbmKeyCode toggleKey = remoteplay::kKeyUnbound;
-                {
-                    std::lock_guard lock(impl_->ps5KbmMutex);
-                    toggleKey = impl_->ps5Kbm.config().toggleCaptureKey;
-                }
-                if (mods == Qt::NoModifier && scanKey != 0u && scanKey == toggleKey) {
-                    ps5KbmCapture(true);
-                    return true;
+                if (mods == Qt::NoModifier && scanKey != 0u) {
+                    remoteplay::KbmKeyCode toggleKey = remoteplay::kKeyUnbound;
+                    remoteplay::KbmKeyCode cheatsheetKey = remoteplay::kKeyUnbound;
+                    {
+                        std::lock_guard lock(impl_->ps5KbmMutex);
+                        const auto& cfg = impl_->ps5Kbm.config();
+                        toggleKey = cfg.toggleCaptureKey;
+                        cheatsheetKey = cfg.cheatsheetKey;
+                    }
+                    const bool kbmEnabled = impl_->prefBool("ps5KbmEnabled", false);
+                    if (kbmEnabled && ps5KbmCanCapture() && scanKey == toggleKey) {
+                        ps5KbmCapture(true);
+                        return true;
+                    }
+                    if (scanKey == cheatsheetKey && (impl_->ps5KbmCheatsheetVisible || kbmEnabled)) {
+                        ps5KbmToggleCheatsheet();
+                        return true;
+                    }
                 }
             }
 #endif

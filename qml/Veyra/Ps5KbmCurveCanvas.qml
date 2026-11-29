@@ -173,20 +173,21 @@ Rectangle {
                     ctx.fillStyle = areaGrad
                     ctx.fill()
 
-                    // ADS preview curve (dashed secondary line when adsMultiplier differs from 1.0)
-                    if (Math.abs(root.adsMultiplier - 1.0) > 0.01) {
+                    // ADS preview curve (dashed secondary line when adsMultiplier differs from 1.0, supports 0.10x ~ 3.00x)
+                    const clampedAds = Math.max(0.10, Math.min(3.00, root.adsMultiplier))
+                    if (Math.abs(clampedAds - 1.0) > 0.01) {
                         ctx.save()
                         ctx.setLineDash([3, 3])
                         ctx.strokeStyle = root.adsActive ? Theme.ok : "rgba(94, 212, 178, 0.55)"
                         ctx.lineWidth = root.adsActive ? 2.0 : 1.3
                         ctx.beginPath()
-                        const adsSteps = 48
+                        const adsSteps = 96
                         for (let i = 0; i <= adsSteps; ++i) {
                             const sx = i / adsSteps
-                            const eff = Math.min(1, sx * Math.max(0.1, root.adsMultiplier))
-                            const sy = sx === 0 ? 0 : root.evalMagnitude(eff)
+                            const eff = Math.max(0, Math.min(1, sx * clampedAds))
+                            const sy = sx === 0 ? 0 : Math.max(0, Math.min(1, root.evalMagnitude(eff)))
                             const px = sx * w
-                            const py = (1 - sy) * h
+                            const py = Math.max(1, Math.min(h - 1, (1 - sy) * h))
                             if (i === 0) ctx.moveTo(px, py)
                             else ctx.lineTo(px, py)
                         }

@@ -844,7 +844,8 @@ void QmlPlayerBridge::setupPs5Kbm() {
 #ifdef VEYRA_ENABLE_REMOTEPLAY
     auto& i = *impl_;
     const QString savedJson = i.prefString("ps5KbmConfigJson");
-    remoteplay::KbmKeyCode toggleKey = remoteplay::kbm_key::F8;
+    remoteplay::KbmKeyCode toggleKey = remoteplay::kbm_key::F6;
+    remoteplay::KbmKeyCode cheatsheetKey = remoteplay::kbm_key::F1;
     {
         std::lock_guard lock(i.ps5KbmMutex);
         if (!savedJson.isEmpty()) {
@@ -859,6 +860,7 @@ void QmlPlayerBridge::setupPs5Kbm() {
             i.ps5Kbm.setConfig(remoteplay::makeKbmPreset(remoteplay::KbmPresetId::Fps));
         }
         toggleKey = i.ps5Kbm.config().toggleCaptureKey;
+        cheatsheetKey = i.ps5Kbm.config().cheatsheetKey;
     }
     i.ps5KbmSink.mutex = &i.ps5KbmMutex;
     i.ps5KbmSink.wakeCv = &i.ps5KbmWakeCv;
@@ -880,6 +882,7 @@ void QmlPlayerBridge::setupPs5Kbm() {
             impl_->engine.remotePlayController(padSnapshot);
         });
     i.ps5KbmCapture->setToggleHotkey(toggleKey);
+    i.ps5KbmCapture->setCheatsheetHotkey(cheatsheetKey);
     connect(i.ps5KbmCapture.get(), &ui::MoonlightInputCapture::capturedChanged, this, [this](bool captured) {
         if (captured) {
             startPs5KbmPollThread();
@@ -893,6 +896,9 @@ void QmlPlayerBridge::setupPs5Kbm() {
     });
     connect(i.ps5KbmCapture.get(), &ui::MoonlightInputCapture::releaseRequested, this, [this] {
         emit ps5KbmChanged();
+    });
+    connect(i.ps5KbmCapture.get(), &ui::MoonlightInputCapture::cheatsheetRequested, this, [this] {
+        ps5KbmToggleCheatsheet();
     });
     i.ps5KbmSaveTimer = new QTimer(this);
     i.ps5KbmSaveTimer->setSingleShot(true);
@@ -1057,8 +1063,13 @@ QVariantMap QmlPlayerBridge::ps5Kbm() const {
     out[QStringLiteral("walkScale")] = cfg.walkScale;
     out[QStringLiteral("steeringRampRate")] = cfg.steeringRampRate;
     out[QStringLiteral("vehicleMouseToBumpers")] = cfg.vehicleMouseToBumpers;
+    out[QStringLiteral("vehicleSpaceHandbrake")] = cfg.vehicleSpaceHandbrake;
+    out[QStringLiteral("autoVehicleOnTriangle")] = cfg.autoVehicleOnTriangle;
     out[QStringLiteral("toggleCaptureKey")] = int(cfg.toggleCaptureKey);
     out[QStringLiteral("toggleCaptureKeyLabel")] = ps5KbmKeyName(int(cfg.toggleCaptureKey));
+    out[QStringLiteral("cheatsheetKey")] = int(cfg.cheatsheetKey);
+    out[QStringLiteral("cheatsheetKeyLabel")] = ps5KbmKeyName(int(cfg.cheatsheetKey));
+    out[QStringLiteral("cheatsheetVisible")] = i.ps5KbmCheatsheetVisible;
     const auto toggleModeKey = cfg.binding(remoteplay::KbmAction::ToggleMode).primary;
     out[QStringLiteral("toggleModeKey")] = int(toggleModeKey);
     out[QStringLiteral("toggleModeKeyLabel")] = ps5KbmKeyName(int(toggleModeKey));
@@ -1079,12 +1090,14 @@ QVariantMap QmlPlayerBridge::ps5Kbm() const {
         QVariantMap{{QStringLiteral("id"), QStringLiteral("fps")}},
         QVariantMap{{QStringLiteral("id"), QStringLiteral("tps")}},
         QVariantMap{{QStringLiteral("id"), QStringLiteral("vehicle")}},
+        QVariantMap{{QStringLiteral("id"), QStringLiteral("gta_pc")}},
     };
 #else
     out[QStringLiteral("available")] = false;
     out[QStringLiteral("enabled")] = false;
     out[QStringLiteral("captured")] = false;
     out[QStringLiteral("canCapture")] = false;
+    out[QStringLiteral("cheatsheetVisible")] = false;
 #endif
     return out;
 }
@@ -1095,6 +1108,29 @@ QVariantMap QmlPlayerBridge::ps5KbmLive() const {
 #else
     return {};
 #endif
+}
+
+bool QmlPlayerBridge::ps5KbmCheatsheetVisible() const {
+#ifdef VEYRA_ENABLE_REMOTEPLAY
+    return impl_->ps5KbmCheatsheetVisible;
+#else
+    return false;
+#endif
+}
+
+void QmlPlayerBridge::setPs5KbmCheatsheetVisible(bool visible) {
+#ifdef VEYRA_ENABLE_REMOTEPLAY
+    if (impl_->ps5KbmCheatsheetVisible == visible) return;
+    impl_->ps5KbmCheatsheetVisible = visible;
+    emit ps5KbmCheatsheetVisibleChanged();
+    emit ps5KbmChanged();
+#else
+    (void)visible;
+#endif
+}
+
+void QmlPlayerBridge::ps5KbmToggleCheatsheet() {
+    setPs5KbmCheatsheetVisible(!ps5KbmCheatsheetVisible());
 }
 
 bool QmlPlayerBridge::savePs5KbmConfig(bool immediate) {
@@ -1205,23 +1241,43 @@ bool QmlPlayerBridge::ps5KbmSet(const QString& key, const QVariant& value) {
     } else if (key == QLatin1String("vehicleMouseToBumpers")) {
         cfg.vehicleMouseToBumpers = value.toBool();
         immediate = true;
+    } else if (key == QLatin1String("vehicleSpaceHandbrake")) {
+        cfg.vehicleSpaceHandbrake = value.toBool();
+        immediate = true;
+    } else if (key == QLatin1String("autoVehicleOnTriangle")) {
+        cfg.autoVehicleOnTriangle = value.toBool();
+        immediate = true;
     } else if (key == QLatin1String("toggleCaptureKey")) {
         const int rawCode = value.toInt(&ok);
         if (!ok || rawCode <= 0 || !remoteplay::isKeyboardKey(static_cast<remoteplay::KbmKeyCode>(rawCode))) return false;
-        cfg.toggleCaptureKey = static_cast<remoteplay::KbmKeyCode>(rawCode);
+        const auto code = static_cast<remoteplay::KbmKeyCode>(rawCode);
+        if (code == cfg.cheatsheetKey) return false;
+        cfg.toggleCaptureKey = code;
+        immediate = true;
+    } else if (key == QLatin1String("cheatsheetKey")) {
+        const int rawCode = value.toInt(&ok);
+        if (!ok || rawCode <= 0 || !remoteplay::isKeyboardKey(static_cast<remoteplay::KbmKeyCode>(rawCode))) return false;
+        const auto code = static_cast<remoteplay::KbmKeyCode>(rawCode);
+        if (code == cfg.toggleCaptureKey) return false;
+        cfg.cheatsheetKey = code;
         immediate = true;
     } else {
         return false;
     }
     if (!ok) return false;
     cfg.preset = "custom";
-    remoteplay::KbmKeyCode toggleKey = remoteplay::kbm_key::F8;
+    remoteplay::KbmKeyCode toggleKey = remoteplay::kbm_key::F6;
+    remoteplay::KbmKeyCode cheatsheetKey = remoteplay::kbm_key::F1;
     {
         std::lock_guard lock(i.ps5KbmMutex);
         i.ps5Kbm.setConfig(cfg);
         toggleKey = i.ps5Kbm.config().toggleCaptureKey;
+        cheatsheetKey = i.ps5Kbm.config().cheatsheetKey;
     }
-    if (i.ps5KbmCapture) i.ps5KbmCapture->setToggleHotkey(toggleKey);
+    if (i.ps5KbmCapture) {
+        i.ps5KbmCapture->setToggleHotkey(toggleKey);
+        i.ps5KbmCapture->setCheatsheetHotkey(cheatsheetKey);
+    }
     savePs5KbmConfig(immediate);
     emit ps5KbmChanged();
     return true;
@@ -1236,14 +1292,31 @@ bool QmlPlayerBridge::ps5KbmApplyPreset(const QString& presetId) {
     const auto id = remoteplay::kbmPresetFromId(presetId.toStdString());
     if (!id || *id == remoteplay::KbmPresetId::Custom) return false;
     auto& i = *impl_;
-    remoteplay::KbmKeyCode toggleKey = remoteplay::kbm_key::F8;
+    remoteplay::KbmKeyCode toggleKey = remoteplay::kbm_key::F6;
+    remoteplay::KbmKeyCode cheatsheetKey = remoteplay::kbm_key::F1;
+    bool asymmetricXy = false;
     {
         std::lock_guard lock(i.ps5KbmMutex);
-        i.ps5Kbm.setConfig(remoteplay::makeKbmPreset(*id));
+        const auto prev = i.ps5Kbm.config();
+        auto nextCfg = remoteplay::makeKbmPreset(*id);
+        // Preserve user's hardware mouse DPI and global hotkeys when switching presets.
+        nextCfg.mouseDpi = prev.mouseDpi;
+        nextCfg.toggleCaptureKey = prev.toggleCaptureKey;
+        nextCfg.cheatsheetKey = prev.cheatsheetKey;
+        i.ps5Kbm.setConfig(nextCfg);
         i.ps5Kbm.setVehicleMode(false);
-        toggleKey = i.ps5Kbm.config().toggleCaptureKey;
+        const auto& applied = i.ps5Kbm.config();
+        toggleKey = applied.toggleCaptureKey;
+        cheatsheetKey = applied.cheatsheetKey;
+        asymmetricXy = std::abs(applied.sensitivityX - applied.sensitivityY) > 1e-6;
     }
-    if (i.ps5KbmCapture) i.ps5KbmCapture->setToggleHotkey(toggleKey);
+    if (asymmetricXy) {
+        i.prefs[QStringLiteral("ps5KbmXyLocked")] = false;
+    }
+    if (i.ps5KbmCapture) {
+        i.ps5KbmCapture->setToggleHotkey(toggleKey);
+        i.ps5KbmCapture->setCheatsheetHotkey(cheatsheetKey);
+    }
     savePs5KbmConfig(true);
     emit ps5KbmChanged();
     return true;
@@ -1254,7 +1327,28 @@ bool QmlPlayerBridge::ps5KbmApplyPreset(const QString& presetId) {
 }
 
 bool QmlPlayerBridge::ps5KbmResetDefaults() {
-    return ps5KbmApplyPreset(QStringLiteral("fps"));
+#ifdef VEYRA_ENABLE_REMOTEPLAY
+    auto& i = *impl_;
+    remoteplay::KbmKeyCode toggleKey = remoteplay::kbm_key::F6;
+    remoteplay::KbmKeyCode cheatsheetKey = remoteplay::kbm_key::F1;
+    {
+        std::lock_guard lock(i.ps5KbmMutex);
+        i.ps5Kbm.setConfig(remoteplay::makeKbmPreset(remoteplay::KbmPresetId::Fps));
+        i.ps5Kbm.setVehicleMode(false);
+        toggleKey = i.ps5Kbm.config().toggleCaptureKey;
+        cheatsheetKey = i.ps5Kbm.config().cheatsheetKey;
+    }
+    i.prefs[QStringLiteral("ps5KbmXyLocked")] = true;
+    if (i.ps5KbmCapture) {
+        i.ps5KbmCapture->setToggleHotkey(toggleKey);
+        i.ps5KbmCapture->setCheatsheetHotkey(cheatsheetKey);
+    }
+    savePs5KbmConfig(true);
+    emit ps5KbmChanged();
+    return true;
+#else
+    return false;
+#endif
 }
 
 bool QmlPlayerBridge::ps5KbmSetBinding(const QString& actionId, int slot, int keyCode) {
@@ -1321,13 +1415,24 @@ bool QmlPlayerBridge::ps5KbmImportJson(const QString& json) {
         return false;
     }
     auto& i = *impl_;
-    remoteplay::KbmKeyCode toggleKey = remoteplay::kbm_key::F8;
+    remoteplay::KbmKeyCode toggleKey = remoteplay::kbm_key::F6;
+    remoteplay::KbmKeyCode cheatsheetKey = remoteplay::kbm_key::F1;
+    bool asymmetricXy = false;
     {
         std::lock_guard lock(i.ps5KbmMutex);
         i.ps5Kbm.setConfig(*parsed);
-        toggleKey = i.ps5Kbm.config().toggleCaptureKey;
+        const auto& applied = i.ps5Kbm.config();
+        toggleKey = applied.toggleCaptureKey;
+        cheatsheetKey = applied.cheatsheetKey;
+        asymmetricXy = std::abs(applied.sensitivityX - applied.sensitivityY) > 1e-6;
     }
-    if (i.ps5KbmCapture) i.ps5KbmCapture->setToggleHotkey(toggleKey);
+    if (asymmetricXy) {
+        i.prefs[QStringLiteral("ps5KbmXyLocked")] = false;
+    }
+    if (i.ps5KbmCapture) {
+        i.ps5KbmCapture->setToggleHotkey(toggleKey);
+        i.ps5KbmCapture->setCheatsheetHotkey(cheatsheetKey);
+    }
     savePs5KbmConfig(true);
     emit ps5KbmChanged();
     return true;
@@ -1383,13 +1488,16 @@ bool QmlPlayerBridge::ps5KbmCapture(bool on) {
     }
     if (!i.prefBool("ps5KbmEnabled", false) || !ps5KbmCanCapture() || !i.videoWindow) return false;
     moonlightCapture(false);
-    remoteplay::KbmKeyCode toggleKey = remoteplay::kbm_key::F8;
+    remoteplay::KbmKeyCode toggleKey = remoteplay::kbm_key::F6;
+    remoteplay::KbmKeyCode cheatsheetKey = remoteplay::kbm_key::F1;
     {
         std::lock_guard lock(i.ps5KbmMutex);
         i.ps5Kbm.resetInput();
         toggleKey = i.ps5Kbm.config().toggleCaptureKey;
+        cheatsheetKey = i.ps5Kbm.config().cheatsheetKey;
     }
     i.ps5KbmCapture->setToggleHotkey(toggleKey);
+    i.ps5KbmCapture->setCheatsheetHotkey(cheatsheetKey);
     i.ps5KbmCapture->setWindow(GetAncestor(i.videoWindow, GA_ROOT));
     return i.ps5KbmCapture->capture(true);
 #else

@@ -586,6 +586,7 @@ struct QmlPlayerBridge::Impl {
     bool ps5KbmSaveDirty = false;
     bool ps5KbmPreviewActive = false;
     bool ps5KbmWasCanCapture = false;
+    bool ps5KbmCheatsheetVisible = false;
     remoteplay::ControllerState ps5PadSnapshot{};
     remoteplay::ControllerState ps5KbmLastState{};
     remoteplay::SteplessKbmDiagnostics ps5KbmLastDiag{};

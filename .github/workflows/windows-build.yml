@@ -362,6 +362,7 @@ jobs:
             'qml/Veyra/Main.qml',
             'qml/Veyra/Ps5KbmSettingsDialog.qml',
             'qml/Veyra/Ps5KbmHud.qml',
+            'qml/Veyra/Ps5KbmCheatsheetOverlay.qml',
             'qml/Veyra/Ps5KbmCurveCanvas.qml',
             'qml/Veyra/Ps5KbmVisualizer.qml',
             'qml/QtCore/qmldir',
