@@ -156,10 +156,15 @@ enum class KbmPresetId : std::uint8_t {
     Fps = 0,
     Tps = 1,
     Vehicle = 2,
-    Custom = 3
+    GtaPc = 3,
+    Custom = 4
 };
 
 struct SteplessKbmConfig {
+    // Config migration version: v2 migrated default capture toggle key from F8 -> F6
+    // to avoid conflict with Veyra's built-in F8 recording shortcut.
+    static constexpr int kCurrentConfigVersion = 2;
+
     // Tuning ranges (validated and clamped by sanitized()).
     static constexpr double kReferenceMouseDpi = 1600.0;
     static constexpr double kMinMouseDpi = 400.0;
@@ -175,7 +180,7 @@ struct SteplessKbmConfig {
     static constexpr double kMinMaxSpeed = 200.0;
     static constexpr double kMaxMaxSpeed = 20000.0;
     static constexpr double kMinAdsMultiplier = 0.10;
-    static constexpr double kMaxAdsMultiplier = 2.00;
+    static constexpr double kMaxAdsMultiplier = 3.00;
     static constexpr double kMinEmaAlpha = 0.05;
     static constexpr double kMaxEmaAlpha = 1.00;
     static constexpr int kMinStopTimeoutMs = 4;
@@ -200,19 +205,23 @@ struct SteplessKbmConfig {
     double axialDeadzone = 0.08;    // Axial / cross anti-deadzone [0.00, 0.30]
     double curveExponent = 0.85;    // Response curve exponent [0.30, 3.00]
     double maxSpeed = 4200.0;       // Reference normalized counts/sec (at 1600 DPI) for full stick deflection
-    double adsMultiplier = 0.60;    // Sensitivity multiplier while holding L2 (ADS)
+    double adsMultiplier = 0.60;    // Sensitivity multiplier while holding L2 (ADS) [0.10, 3.00]
     double emaAlpha = 1.00;         // EMA smoothing at 250Hz [0.05, 1.00], 1.0 = raw direct
     int stopTimeoutMs = 10;         // Zero-Coast Stop threshold [4, 24] ms
     double carryOverMaxMs = 45.0;   // Flick carry-over anti-negative-acceleration pool cap [0.0, 120.0] ms
     double flickBoost = 0.0;        // Optional high-speed flick gain [0.0, 1.5], 0.0 = pure linear muscle memory
 
     // Left-stick & vehicle parameters
-    double walkScale = 0.50;        // FPS slow-walk scale while holding WalkSlow
-    double steeringRampRate = 5.0;  // Vehicle A/D steering ramp speed (full-range/sec)
+    double walkScale = 0.50;           // FPS slow-walk scale while holding WalkSlow
+    double steeringRampRate = 5.0;     // Vehicle A/D steering ramp speed (full-range/sec)
     bool vehicleMouseToBumpers = true; // Vehicle mode: RMB->L1 (aim), LMB->R1 (fire)
+    bool vehicleSpaceHandbrake = true; // Vehicle mode: Space -> R1 (handbrake), suppresses Cross/Square
+    bool autoVehicleOnTriangle = false;// Pressing Triangle (enter/exit vehicle) auto-toggles vehicleMode
 
-    // Capture toggle shortcut (default F8)
-    KbmKeyCode toggleCaptureKey = kbm_key::F8;
+    // Capture toggle shortcut (default F6; avoids Veyra F8 recording conflict)
+    KbmKeyCode toggleCaptureKey = kbm_key::F6;
+    // In-app keybinding cheatsheet overlay shortcut (default F1)
+    KbmKeyCode cheatsheetKey = kbm_key::F1;
 
     // Bindings indexed by KbmAction
     std::array<KbmBindingPair, kKbmActionCount> bindings{};
@@ -232,7 +241,7 @@ struct SteplessKbmConfig {
     bool operator==(const SteplessKbmConfig&) const = default;
 };
 
-// Built-in presets: "fps" (default), "tps", "vehicle".
+// Built-in presets: "fps" (default), "tps", "vehicle", "gta_pc".
 SteplessKbmConfig makeKbmPreset(KbmPresetId id);
 std::optional<KbmPresetId> kbmPresetFromId(std::string_view id) noexcept;
 std::string_view kbmPresetIdString(KbmPresetId id) noexcept;
@@ -258,7 +267,8 @@ enum class KbmKeyResult : std::uint8_t {
     Consumed,
     ToggleCaptureRequested,
     EmergencyReleaseRequested,
-    ModeToggled
+    ModeToggled,
+    CheatsheetToggleRequested
 };
 
 struct SteplessKbmDiagnostics {
@@ -317,7 +327,7 @@ private:
 
     bool isRawKeyHeld(KbmKeyCode key) const noexcept;
     void setRawKeyHeld(KbmKeyCode key, bool down) noexcept;
-    bool isActionPressed(KbmAction action, HostTime now100ns, bool suppressModifiers) const noexcept;
+    bool isActionPressed(KbmAction action, HostTime now100ns, bool suppressModifiers, KbmKeyCode suppressedKey = kKeyUnbound) const noexcept;
     bool isEmergencyModifierChordHeld() const noexcept;
     bool isCtrlHeld() const noexcept;
     bool isAltHeld() const noexcept;
@@ -334,8 +344,9 @@ private:
     HostTime wheelUpUntil_ = 0;
     HostTime wheelDownUntil_ = 0;
 
-    // Swallowed key-up tracking for hotkeys (toggle capture / emergency release / Alt+Tab).
+    // Swallowed key-up tracking for hotkeys (toggle capture / cheatsheet / emergency release).
     KbmKeyCode swallowedToggleUp_ = kKeyUnbound;
+    KbmKeyCode swallowedCheatsheetUp_ = kKeyUnbound;
     bool swallowedEmergencyZUp_ = false;
 
     // Raw mouse accumulator & velocity estimator.

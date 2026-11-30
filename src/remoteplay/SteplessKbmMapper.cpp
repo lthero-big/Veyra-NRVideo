@@ -325,7 +325,7 @@ void SteplessKbmConfig::setBinding(KbmAction action, int slot, KbmKeyCode key) n
 
 SteplessKbmConfig SteplessKbmConfig::sanitized() const noexcept {
     SteplessKbmConfig out = *this;
-    if (out.preset != "fps" && out.preset != "tps" && out.preset != "vehicle" && out.preset != "custom") {
+    if (out.preset != "fps" && out.preset != "tps" && out.preset != "vehicle" && out.preset != "gta_pc" && out.preset != "custom") {
         out.preset = "custom";
     }
     out.mouseDpi = clampFinite(out.mouseDpi, kMinMouseDpi, kMaxMouseDpi, kReferenceMouseDpi);
@@ -343,7 +343,13 @@ SteplessKbmConfig SteplessKbmConfig::sanitized() const noexcept {
     out.walkScale = clampFinite(out.walkScale, kMinWalkScale, kMaxWalkScale, 0.50);
     out.steeringRampRate = clampFinite(out.steeringRampRate, kMinSteeringRampRate, kMaxSteeringRampRate, 5.0);
     if (!isKeyboardKey(out.toggleCaptureKey)) {
-        out.toggleCaptureKey = kbm_key::F8;
+        out.toggleCaptureKey = kbm_key::F6;
+    }
+    if (!isKeyboardKey(out.cheatsheetKey)) {
+        out.cheatsheetKey = kbm_key::F1;
+    }
+    if (out.cheatsheetKey == out.toggleCaptureKey) {
+        out.cheatsheetKey = (out.toggleCaptureKey != kbm_key::F1) ? kbm_key::F1 : kbm_key::F2;
     }
     for (auto& pair : out.bindings) {
         if (!validKeyCode(pair.primary)) pair.primary = kKeyUnbound;
@@ -364,8 +370,12 @@ SteplessKbmConfig makeKbmPreset(KbmPresetId id) {
     cfg.axialDeadzone = 0.08;
     cfg.carryOverMaxMs = 45.0;
     cfg.flickBoost = 0.0;
+    cfg.vehicleSpaceHandbrake = true;
+    cfg.autoVehicleOnTriangle = false;
+    cfg.toggleCaptureKey = F6;
+    cfg.cheatsheetKey = F1;
 
-    // Shared movement, D-Pad & system keys across all 3 presets.
+    // Shared movement, D-Pad & system keys across baseline presets (GtaPc overrides where needed).
     cfg.binding(KbmAction::MoveUp) = {W, kKeyUnbound};
     cfg.binding(KbmAction::MoveDown) = {S, kKeyUnbound};
     cfg.binding(KbmAction::MoveLeft) = {A, kKeyUnbound};
@@ -437,6 +447,48 @@ SteplessKbmConfig makeKbmPreset(KbmPresetId id) {
         cfg.binding(KbmAction::Touchpad) = {M, kKeyUnbound};
         break;
 
+    case KbmPresetId::GtaPc:
+        cfg.preset = "gta_pc";
+        cfg.sensitivityX = 1.60;
+        cfg.sensitivityY = 2.40;
+        cfg.antiDeadzone = 0.14;
+        cfg.axialDeadzone = 0.10;
+        cfg.curveExponent = 0.90;
+        cfg.maxSpeed = 4200.0;
+        cfg.adsMultiplier = 1.40;
+        cfg.emaAlpha = 1.00;
+        cfg.carryOverMaxMs = 45.0;
+        cfg.flickBoost = 0.0;
+        cfg.stopTimeoutMs = 10;
+        cfg.walkScale = 0.50;
+        cfg.steeringRampRate = 4.5;
+        cfg.vehicleMouseToBumpers = true;
+        cfg.vehicleSpaceHandbrake = true;
+        cfg.autoVehicleOnTriangle = true;
+
+        cfg.binding(KbmAction::Cross) = {LShift, kKeyUnbound};
+        cfg.binding(KbmAction::Square) = {Space, kKeyUnbound};
+        cfg.binding(KbmAction::Circle) = {R, kKeyUnbound};
+        cfg.binding(KbmAction::Triangle) = {F, kKeyUnbound};
+        cfg.binding(KbmAction::R1) = {Q, kKeyUnbound};
+        cfg.binding(KbmAction::L1) = {Tab, kKeyUnbound};
+        cfg.binding(KbmAction::L2) = {MouseRight, kKeyUnbound};
+        cfg.binding(KbmAction::R2) = {MouseLeft, kKeyUnbound};
+        cfg.binding(KbmAction::L3) = {LCtrl, kKeyUnbound};
+        cfg.binding(KbmAction::R3) = {C, kKeyUnbound};
+        cfg.binding(KbmAction::L3R3) = {CapsLock, kKeyUnbound};
+        cfg.binding(KbmAction::Touchpad) = {V, kKeyUnbound};
+        cfg.binding(KbmAction::DpadRight) = {E, ArrowRight};
+        cfg.binding(KbmAction::DpadLeft) = {G, ArrowLeft};
+        cfg.binding(KbmAction::DpadUp) = {ArrowUp, MouseMiddle};
+        cfg.binding(KbmAction::DpadDown) = {LAlt, ArrowDown};
+        cfg.binding(KbmAction::Options) = {Esc, P};
+        cfg.binding(KbmAction::Share) = {F12, kKeyUnbound};
+        cfg.binding(KbmAction::PS) = {Home, kKeyUnbound};
+        cfg.binding(KbmAction::ToggleMode) = {B, kKeyUnbound};
+        cfg.binding(KbmAction::WalkSlow) = {Z, kKeyUnbound};
+        break;
+
     case KbmPresetId::Fps:
     case KbmPresetId::Custom:
     default:
@@ -472,6 +524,7 @@ std::optional<KbmPresetId> kbmPresetFromId(std::string_view id) noexcept {
     if (id == "fps") return KbmPresetId::Fps;
     if (id == "tps") return KbmPresetId::Tps;
     if (id == "vehicle") return KbmPresetId::Vehicle;
+    if (id == "gta_pc") return KbmPresetId::GtaPc;
     if (id == "custom") return KbmPresetId::Custom;
     return std::nullopt;
 }
@@ -481,6 +534,7 @@ std::string_view kbmPresetIdString(KbmPresetId id) noexcept {
     case KbmPresetId::Fps: return "fps";
     case KbmPresetId::Tps: return "tps";
     case KbmPresetId::Vehicle: return "vehicle";
+    case KbmPresetId::GtaPc: return "gta_pc";
     case KbmPresetId::Custom: return "custom";
     }
     return "fps";
@@ -597,6 +651,7 @@ std::string serializeKbmConfigJson(const SteplessKbmConfig& rawConfig) {
     os << std::fixed << std::setprecision(4);
     os << "{\n";
     os << "  \"version\": 1,\n";
+    os << "  \"configVersion\": " << SteplessKbmConfig::kCurrentConfigVersion << ",\n";
     os << "  \"preset\": " << jsonEscape(cfg.preset) << ",\n";
     os << "  \"mouseDpi\": " << cfg.mouseDpi << ",\n";
     os << "  \"sensitivityX\": " << cfg.sensitivityX << ",\n";
@@ -614,7 +669,10 @@ std::string serializeKbmConfigJson(const SteplessKbmConfig& rawConfig) {
     os << "  \"walkScale\": " << cfg.walkScale << ",\n";
     os << "  \"steeringRampRate\": " << cfg.steeringRampRate << ",\n";
     os << "  \"vehicleMouseToBumpers\": " << (cfg.vehicleMouseToBumpers ? "true" : "false") << ",\n";
+    os << "  \"vehicleSpaceHandbrake\": " << (cfg.vehicleSpaceHandbrake ? "true" : "false") << ",\n";
+    os << "  \"autoVehicleOnTriangle\": " << (cfg.autoVehicleOnTriangle ? "true" : "false") << ",\n";
     os << "  \"toggleCaptureKey\": " << cfg.toggleCaptureKey << ",\n";
+    os << "  \"cheatsheetKey\": " << cfg.cheatsheetKey << ",\n";
     os << "  \"bindings\": {\n";
     for (std::size_t idx = 0; idx < kActionTable.size(); ++idx) {
         const auto& meta = kActionTable[idx];
@@ -641,6 +699,7 @@ std::optional<SteplessKbmConfig> deserializeKbmConfigJson(std::string_view json,
     SteplessKbmConfig cfg = makeKbmPreset(KbmPresetId::Fps);
     bool seenVersion = false;
     int version = 1;
+    int configVersion = 1;
 
     if (!p.consume('}')) {
         for (;;) {
@@ -652,6 +711,8 @@ std::optional<SteplessKbmConfig> deserializeKbmConfigJson(std::string_view json,
                 if (!p.parseInt(version)) return fail("invalid version");
                 if (version != 1) return fail("unsupported config version");
                 seenVersion = true;
+            } else if (key == "configVersion") {
+                if (!p.parseInt(configVersion)) return fail("invalid configVersion");
             } else if (key == "preset") {
                 if (!p.parseString(cfg.preset)) return fail("invalid preset string");
             } else if (key == "mouseDpi") {
@@ -686,8 +747,14 @@ std::optional<SteplessKbmConfig> deserializeKbmConfigJson(std::string_view json,
                 if (!p.parseNumber(cfg.steeringRampRate)) return fail("invalid steeringRampRate");
             } else if (key == "vehicleMouseToBumpers") {
                 if (!p.parseBool(cfg.vehicleMouseToBumpers)) return fail("invalid vehicleMouseToBumpers");
+            } else if (key == "vehicleSpaceHandbrake") {
+                if (!p.parseBool(cfg.vehicleSpaceHandbrake)) return fail("invalid vehicleSpaceHandbrake");
+            } else if (key == "autoVehicleOnTriangle") {
+                if (!p.parseBool(cfg.autoVehicleOnTriangle)) return fail("invalid autoVehicleOnTriangle");
             } else if (key == "toggleCaptureKey") {
                 if (!p.parseUInt32(cfg.toggleCaptureKey)) return fail("invalid toggleCaptureKey");
+            } else if (key == "cheatsheetKey") {
+                if (!p.parseUInt32(cfg.cheatsheetKey)) return fail("invalid cheatsheetKey");
             } else if (key == "bindings") {
                 if (!p.consume('{')) return fail("expected bindings object");
                 if (!p.consume('}')) {
@@ -726,6 +793,10 @@ std::optional<SteplessKbmConfig> deserializeKbmConfigJson(std::string_view json,
     }
 
     if (!p.eof()) return fail("trailing data after JSON object");
+    // Smooth migration from pre-v2 configs: migrate old default F8 (conflicts with Veyra F8 record) -> F6.
+    if (configVersion < 2 && cfg.toggleCaptureKey == kbm_key::F8) {
+        cfg.toggleCaptureKey = kbm_key::F6;
+    }
     (void)seenVersion;
     return cfg.sanitized();
 }
@@ -832,9 +903,11 @@ bool SteplessKbmMapper::isEmergencyModifierChordHeld() const noexcept {
     return isCtrlHeld() && isAltHeld() && isShiftHeld();
 }
 
-bool SteplessKbmMapper::isActionPressed(KbmAction action, HostTime now100ns, bool suppressModifiers) const noexcept {
+bool SteplessKbmMapper::isActionPressed(
+    KbmAction action, HostTime now100ns, bool suppressModifiers, KbmKeyCode suppressedKey) const noexcept {
     const auto checkOne = [&](KbmKeyCode key) -> bool {
         if (key == kKeyUnbound) return false;
+        if (suppressedKey != kKeyUnbound && key == suppressedKey) return false;
         if (suppressModifiers && isModifierKey(key)) return false;
         // Suppress Tab while Alt is held (Alt+Tab window switch).
         if (key == kbm_key::Tab && isAltHeld()) return false;
@@ -862,12 +935,22 @@ KbmKeyResult SteplessKbmMapper::onKeyCode(KbmKeyCode key, bool down, HostTime no
             return KbmKeyResult::EmergencyReleaseRequested;
         }
 
-        // 2. Configurable toggle capture hotkey (default F8) without Ctrl/Alt modifiers.
+        // 2. Configurable toggle capture hotkey (default F6) without Ctrl/Alt modifiers.
         if (key == config_.toggleCaptureKey && !isCtrlHeld() && !isAltHeld()) {
             if (swallowedToggleUp_ != key) {
                 resetInput();
                 swallowedToggleUp_ = key;
                 return KbmKeyResult::ToggleCaptureRequested;
+            }
+            return KbmKeyResult::Consumed;
+        }
+
+        // 2b. Configurable cheatsheet overlay hotkey (default F1) without Ctrl/Alt modifiers.
+        // Intercepted cleanly without resetting held game inputs or interrupting capture.
+        if (key == config_.cheatsheetKey && !isCtrlHeld() && !isAltHeld()) {
+            if (swallowedCheatsheetUp_ != key) {
+                swallowedCheatsheetUp_ = key;
+                return KbmKeyResult::CheatsheetToggleRequested;
             }
             return KbmKeyResult::Consumed;
         }
@@ -882,6 +965,14 @@ KbmKeyResult SteplessKbmMapper::onKeyCode(KbmKeyCode key, bool down, HostTime no
                 setVehicleMode(!vehicleMode_);
                 return KbmKeyResult::ModeToggled;
             }
+            // Optional enter/exit vehicle linkage: pressing Triangle still sends Triangle while flipping vehicleMode.
+            if (config_.autoVehicleOnTriangle) {
+                const auto& triPair = config_.binding(KbmAction::Triangle);
+                if (key == triPair.primary || key == triPair.secondary) {
+                    setVehicleMode(!vehicleMode_);
+                    return KbmKeyResult::ModeToggled;
+                }
+            }
         }
         return KbmKeyResult::Consumed;
     }
@@ -893,6 +984,10 @@ KbmKeyResult SteplessKbmMapper::onKeyCode(KbmKeyCode key, bool down, HostTime no
     }
     if (swallowedToggleUp_ != kKeyUnbound && key == swallowedToggleUp_) {
         swallowedToggleUp_ = kKeyUnbound;
+        return KbmKeyResult::Consumed;
+    }
+    if (swallowedCheatsheetUp_ != kKeyUnbound && key == swallowedCheatsheetUp_) {
+        swallowedCheatsheetUp_ = kKeyUnbound;
         return KbmKeyResult::Consumed;
     }
     setRawKeyHeld(key, false);
@@ -965,6 +1060,11 @@ ControllerState SteplessKbmMapper::poll(HostTime now100ns) noexcept {
 
     // Suppress Ctrl/Alt/Shift mapped actions while the Ctrl+Alt+Shift emergency chord is held.
     const bool emergencyChord = isEmergencyModifierChordHeld();
+    // Vehicle Space handbrake: in driving mode, holding Space asserts R1 (GTA handbrake)
+    // and suppresses whatever Cross/Square/face action Space is bound to.
+    const bool spaceHandbrakeActive =
+        vehicleMode_ && config_.vehicleSpaceHandbrake && !emergencyChord && isRawKeyHeld(kbm_key::Space);
+    const KbmKeyCode suppressedDigitalKey = spaceHandbrakeActive ? kbm_key::Space : kKeyUnbound;
 
     // Digital buttons
     struct ButtonMap {
@@ -990,9 +1090,12 @@ ControllerState SteplessKbmMapper::poll(HostTime now100ns) noexcept {
         {KbmAction::PS, ControllerState::PS},
     };
     for (const auto& entry : kButtons) {
-        if (isActionPressed(entry.action, now100ns, emergencyChord)) {
+        if (isActionPressed(entry.action, now100ns, emergencyChord, suppressedDigitalKey)) {
             out.buttons |= entry.bit;
         }
+    }
+    if (spaceHandbrakeActive) {
+        out.buttons |= ControllerState::R1;
     }
     // Combo action: Special Ability / GTA 6 Slow-Mo (L3 + R3 simultaneously).
     if (isActionPressed(KbmAction::L3R3, now100ns, emergencyChord)) {

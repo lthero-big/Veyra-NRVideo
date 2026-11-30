@@ -1241,8 +1241,8 @@ VPage {
                             visible: Boolean(veyra.ps5Kbm && veyra.ps5Kbm.available === true)
                             label: qsTr("键盘鼠标无极映射")
                             hint: (veyra.ps5Kbm && veyra.ps5Kbm.captured === true)
-                                  ? qsTr("已捕获 · 按 %1 或 Ctrl+Alt+Shift+Z 释放，支持与实体手柄共存").arg((veyra.ps5Kbm && veyra.ps5Kbm.toggleCaptureKeyLabel) || "F8")
-                                  : qsTr("纯原生 250 Hz 映射到 PS5 手柄，无需虚拟驱动 · 按 %1 捕获或释放").arg((veyra.ps5Kbm && veyra.ps5Kbm.toggleCaptureKeyLabel) || "F8")
+                                  ? qsTr("已捕获 · 按 %1 或 Ctrl+Alt+Shift+Z 释放，支持与实体手柄共存").arg((veyra.ps5Kbm && veyra.ps5Kbm.toggleCaptureKeyLabel) || "F6")
+                                  : qsTr("纯原生 250 Hz 映射到 PS5 手柄，无需虚拟驱动 · 按 %1 捕获或释放").arg((veyra.ps5Kbm && veyra.ps5Kbm.toggleCaptureKeyLabel) || "F6")
                             VSwitch {
                                 objectName: "set-ps5-kbm-enabled"
                                 checked: Boolean(veyra.ps5Kbm && veyra.ps5Kbm.enabled === true)

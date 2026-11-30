@@ -59,6 +59,7 @@ bool MoonlightInputCapture::capture(bool on) {
         }
         captured_ = true;
         swallowedToggleKey_ = 0;
+        swallowedCheatsheetKey_ = 0;
         router_.reset();
         clipToWindow();
         SetCursor(nullptr);
@@ -96,11 +97,17 @@ bool MoonlightInputCapture::nativeEventFilter(const QByteArray& eventType, void*
     if (eventType != "windows_generic_MSG") return false;
     const MSG* msg = static_cast<const MSG*>(message);
 
-    // Swallow the matching key-up of a toggle-release hotkey after capture already ended.
+    // Swallow the matching key-up of a toggle-release or cheatsheet hotkey after capture ended.
     if (!captured_) {
-        if (swallowedToggleKey_ != 0 && (msg->message == WM_KEYUP || msg->message == WM_SYSKEYUP)) {
-            if (messageScanKey(msg->lParam) == swallowedToggleKey_) {
+        if (msg->message == WM_KEYUP || msg->message == WM_SYSKEYUP) {
+            const uint32_t scanKey = messageScanKey(msg->lParam);
+            if (swallowedToggleKey_ != 0 && scanKey == swallowedToggleKey_) {
                 swallowedToggleKey_ = 0;
+                if (result) *result = 0;
+                return true;
+            }
+            if (swallowedCheatsheetKey_ != 0 && scanKey == swallowedCheatsheetKey_) {
+                swallowedCheatsheetKey_ = 0;
                 if (result) *result = 0;
                 return true;
             }
@@ -137,30 +144,48 @@ bool MoonlightInputCapture::nativeEventFilter(const QByteArray& eventType, void*
         capture(false);
         return false;
     case WM_KEYDOWN: case WM_SYSKEYDOWN: {
-        if (toggleHotkey_ != 0) {
+        if (toggleHotkey_ != 0 || cheatsheetHotkey_ != 0) {
             const uint32_t scanKey = messageScanKey(msg->lParam);
             const bool ctrlDown = (GetKeyState(VK_CONTROL) & 0x8000) != 0;
             const bool altDown = (GetKeyState(VK_MENU) & 0x8000) != 0;
-            if (scanKey == toggleHotkey_ && !ctrlDown && !altDown) {
-                const bool repeat = (msg->lParam & (1L << 30)) != 0;
-                if (!repeat) {
-                    swallowedToggleKey_ = scanKey;
-                    capture(false);
-                    emit releaseRequested();
+            if (!ctrlDown && !altDown) {
+                if (toggleHotkey_ != 0 && scanKey == toggleHotkey_) {
+                    const bool repeat = (msg->lParam & (1L << 30)) != 0;
+                    if (!repeat) {
+                        swallowedToggleKey_ = scanKey;
+                        capture(false);
+                        emit releaseRequested();
+                    }
+                    if (result) *result = 0;
+                    return true;
                 }
-                if (result) *result = 0;
-                return true;
+                if (cheatsheetHotkey_ != 0 && scanKey == cheatsheetHotkey_) {
+                    const bool repeat = (msg->lParam & (1L << 30)) != 0;
+                    if (!repeat) {
+                        swallowedCheatsheetKey_ = scanKey;
+                        emit cheatsheetRequested();
+                    }
+                    if (result) *result = 0;
+                    return true;
+                }
             }
         }
         break;
     }
-    case WM_KEYUP: case WM_SYSKEYUP:
-        if (swallowedToggleKey_ != 0 && messageScanKey(msg->lParam) == swallowedToggleKey_) {
+    case WM_KEYUP: case WM_SYSKEYUP: {
+        const uint32_t scanKey = messageScanKey(msg->lParam);
+        if (swallowedToggleKey_ != 0 && scanKey == swallowedToggleKey_) {
             swallowedToggleKey_ = 0;
             if (result) *result = 0;
             return true;
         }
+        if (swallowedCheatsheetKey_ != 0 && scanKey == swallowedCheatsheetKey_) {
+            swallowedCheatsheetKey_ = 0;
+            if (result) *result = 0;
+            return true;
+        }
         break;
+    }
     default:
         break;
     }

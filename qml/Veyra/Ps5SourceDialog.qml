@@ -32,6 +32,7 @@ DialogLayer {
         case "fps": return qsTr("通用 FPS")
         case "tps": return qsTr("通用 TPS")
         case "vehicle": return qsTr("载具双模式")
+        case "gta_pc": return qsTr("GTA (PC 键位)")
         default: return qsTr("自定义")
         }
     }
@@ -161,8 +162,8 @@ DialogLayer {
         VRow {
             label: qsTr("键盘鼠标无极映射")
             hint: ps5Dialog.kbm.captured === true
-                  ? qsTr("已捕获 · 按 %1 或 Ctrl+Alt+Shift+Z 释放，支持与实体手柄共存").arg(ps5Dialog.kbm.toggleCaptureKeyLabel || "F8")
-                  : qsTr("纯原生 250 Hz 映射到 PS5 手柄，无需虚拟驱动 · 按 %1 捕获或释放").arg(ps5Dialog.kbm.toggleCaptureKeyLabel || "F8")
+                  ? qsTr("已捕获 · 按 %1 或 Ctrl+Alt+Shift+Z 释放，支持与实体手柄共存").arg(ps5Dialog.kbm.toggleCaptureKeyLabel || "F6")
+                  : qsTr("纯原生 250 Hz 映射到 PS5 手柄，无需虚拟驱动 · 按 %1 捕获或释放").arg(ps5Dialog.kbm.toggleCaptureKeyLabel || "F6")
             VSwitch {
                 objectName: "ps5-kbm-enabled"
                 checked: ps5Dialog.kbm.enabled === true

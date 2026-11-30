@@ -34,17 +34,23 @@ Item {
             walkScale: 0.50,
             steeringRampRate: 5.0,
             vehicleMouseToBumpers: true,
-            toggleCaptureKey: 0x42,
-            toggleCaptureKeyLabel: "F8",
+            vehicleSpaceHandbrake: true,
+            autoVehicleOnTriangle: false,
+            toggleCaptureKey: 0x40,
+            toggleCaptureKeyLabel: "F6",
+            cheatsheetKey: 0x3B,
+            cheatsheetKeyLabel: "F1",
             toggleModeKey: 0x30,
             toggleModeKeyLabel: "B",
             bindings: {
                 cross: { primary: 0x39, secondary: 0, primaryLabel: "Space", secondaryLabel: "" },
+                triangle: { primary: 0x21, secondary: 0, primaryLabel: "F", secondaryLabel: "" },
                 l3r3: { primary: 0x3A, secondary: 0, primaryLabel: "CapsLock", secondaryLabel: "" },
                 moveUp: { primary: 0x11, secondary: 0, primaryLabel: "W", secondaryLabel: "" },
                 toggleMode: { primary: 0x30, secondary: 0, primaryLabel: "B", secondaryLabel: "" }
             }
         })
+        property bool ps5KbmCheatsheetVisible: false
         property var ps5KbmLive: ({
             leftX: 0, leftY: -0.5, rightX: 0.4, rightY: -0.3,
             l2: 1.0, r2: 0.5, buttons: 1, adsActive: true, slowWalkActive: false,
@@ -72,6 +78,7 @@ Item {
             next.preset = id
             if (id === "tps") { next.sensitivityX = 0.95; next.sensitivityY = 0.95; next.antiDeadzone = 0.12; next.curveExponent = 1.05 }
             else if (id === "vehicle") { next.sensitivityX = 1.05; next.sensitivityY = 1.05; next.antiDeadzone = 0.14; next.curveExponent = 0.95 }
+            else if (id === "gta_pc") { next.sensitivityX = 1.60; next.sensitivityY = 2.40; next.adsMultiplier = 1.40; next.antiDeadzone = 0.14; next.axialDeadzone = 0.10; next.curveExponent = 0.90; next.autoVehicleOnTriangle = true; next.vehicleSpaceHandbrake = true; next.xyLocked = false }
             else { next.sensitivityX = 1.20; next.sensitivityY = 1.20; next.antiDeadzone = 0.14; next.curveExponent = 0.85 }
             ps5Kbm = next
             ps5KbmChanged()
@@ -139,6 +146,13 @@ Item {
         onVideoPage: true
     }
 
+    Ps5KbmCheatsheetOverlay {
+        id: cheatsheet
+        kbm: backend.ps5Kbm
+        shown: backend.ps5KbmCheatsheetVisible
+        onCloseRequested: backend.ps5KbmCheatsheetVisible = false
+    }
+
     TestCase {
         name: "Ps5KbmComponents"
         when: windowShown
@@ -150,6 +164,7 @@ Item {
         }
         function cleanupTestCase() {
             host.dialog = ""
+            backend.ps5KbmCheatsheetVisible = false
             Theme.reduced = oldMotion
         }
 
@@ -158,11 +173,11 @@ Item {
             compare(hud.passiveVideoCover, true)
             compare(hud.enabled, false)
             verify(hud.active)
-            verify(hud.statusLabel.indexOf("F8") >= 0)
+            verify(hud.statusLabel.indexOf("F6") >= 0)
 
             backend.ps5KbmSet("captured", true)
             verify(hud.statusLabel.indexOf("FPS") >= 0)
-            verify(hud.statusLabel.indexOf("F8") >= 0)
+            verify(hud.statusLabel.indexOf("F6") >= 0)
 
             backend.ps5KbmSet("vehicleMode", true)
             verify(hud.statusLabel.indexOf("B") >= 0)
@@ -173,6 +188,23 @@ Item {
             backend.ps5KbmSet("hudEnabled", true)
             backend.ps5KbmSet("vehicleMode", false)
             backend.ps5KbmSet("captured", false)
+        }
+
+        function test_cheatsheet_overlay_pass_through() {
+            compare(cheatsheet.videoCover, true)
+            compare(cheatsheet.passiveVideoCover, false)
+            compare(cheatsheet.enabled, true)
+
+            backend.ps5KbmCheatsheetVisible = true
+            wait(20)
+            compare(cheatsheet.visible, true)
+
+            backend.ps5KbmSet("captured", true)
+            compare(cheatsheet.passiveVideoCover, true)
+            compare(cheatsheet.enabled, false)
+
+            backend.ps5KbmSet("captured", false)
+            backend.ps5KbmCheatsheetVisible = false
         }
 
         function test_dialog_preview_lifecycle_and_xy_lock() {

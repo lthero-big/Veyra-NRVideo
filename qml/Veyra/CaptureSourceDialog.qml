@@ -547,8 +547,8 @@ DialogLayer {
             visible: captureDialog.pcOn && captureDialog.kbm.available === true
             label: qsTr("键盘鼠标无极映射")
             hint: captureDialog.kbm.captured === true
-                  ? qsTr("已捕获 · 按 %1 或 Ctrl+Alt+Shift+Z 释放").arg(captureDialog.kbm.toggleCaptureKeyLabel || "F8")
-                  : qsTr("与「PS5 串流」共用配置 · 画面走采集卡，键鼠经远程游玩控制 PS5，按 %1 捕获/释放").arg(captureDialog.kbm.toggleCaptureKeyLabel || "F8")
+                  ? qsTr("已捕获 · 按 %1 或 Ctrl+Alt+Shift+Z 释放").arg(captureDialog.kbm.toggleCaptureKeyLabel || "F6")
+                  : qsTr("与「PS5 串流」共用配置 · 画面走采集卡，键鼠经远程游玩控制 PS5，按 %1 捕获/释放").arg(captureDialog.kbm.toggleCaptureKeyLabel || "F6")
             VSwitch {
                 objectName: "capture-ps5-kbm-enabled"
                 checked: captureDialog.kbm.enabled === true

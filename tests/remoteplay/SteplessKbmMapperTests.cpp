@@ -366,7 +366,7 @@ KBM_TEST(vehicle_mode_steering_ramp_and_controls) {
     CHECK(!mapper.vehicleMode());
 }
 
-// 8. Emergency release chord Ctrl+Alt+Shift+Z anti-leak, Alt+Tab anti-leak, and F8 toggle.
+// 8. Emergency release chord Ctrl+Alt+Shift+Z anti-leak, Alt+Tab anti-leak, F6 toggle, and F1 cheatsheet.
 KBM_TEST(hotkeys_and_modifier_anti_leak) {
     SteplessKbmConfig cfg = makeKbmPreset(KbmPresetId::Fps);
     // In FPS preset: LCtrl = Circle, LShift = L3, LAlt = WalkSlow, Tab = Touchpad.
@@ -403,15 +403,23 @@ KBM_TEST(hotkeys_and_modifier_anti_leak) {
     const auto tabOnly = mapper.poll(ms(32));
     CHECK((tabOnly.buttons & ControllerState::Touchpad) != 0);
 
-    // Press F8 -> ToggleCaptureRequested + resets held keys.
-    CHECK(mapper.onKey(kbm_key::F8, false, true, ms(36)) == KbmKeyResult::ToggleCaptureRequested);
-    const auto afterF8 = mapper.poll(ms(40));
-    CHECK(afterF8.buttons == 0);
-    // Auto-repeat F8 while held does not re-trigger.
-    CHECK(mapper.onKey(kbm_key::F8, false, true, ms(44)) == KbmKeyResult::Consumed);
+    // Press F1 (default cheatsheet hotkey) -> CheatsheetToggleRequested WITHOUT clearing held keys!
+    CHECK(mapper.onKey(kbm_key::F1, false, true, ms(34)) == KbmKeyResult::CheatsheetToggleRequested);
+    const auto afterF1 = mapper.poll(ms(35));
+    CHECK((afterF1.buttons & ControllerState::Touchpad) != 0);
+    // Auto-repeat F1 while held does not re-trigger; key-up clears latch.
+    CHECK(mapper.onKey(kbm_key::F1, false, true, ms(35)) == KbmKeyResult::Consumed);
+    CHECK(mapper.onKey(kbm_key::F1, false, false, ms(35)) == KbmKeyResult::Consumed);
+
+    // Press F6 (default toggle capture hotkey) -> ToggleCaptureRequested + resets held keys.
+    CHECK(mapper.onKey(kbm_key::F6, false, true, ms(36)) == KbmKeyResult::ToggleCaptureRequested);
+    const auto afterF6 = mapper.poll(ms(40));
+    CHECK(afterF6.buttons == 0);
+    // Auto-repeat F6 while held does not re-trigger.
+    CHECK(mapper.onKey(kbm_key::F6, false, true, ms(44)) == KbmKeyResult::Consumed);
     // Key-up clears latch so next press triggers again.
-    CHECK(mapper.onKey(kbm_key::F8, false, false, ms(48)) == KbmKeyResult::Consumed);
-    CHECK(mapper.onKey(kbm_key::F8, false, true, ms(52)) == KbmKeyResult::ToggleCaptureRequested);
+    CHECK(mapper.onKey(kbm_key::F6, false, false, ms(48)) == KbmKeyResult::Consumed);
+    CHECK(mapper.onKey(kbm_key::F6, false, true, ms(52)) == KbmKeyResult::ToggleCaptureRequested);
 }
 
 // 9. Coexistence merge with physical DualSense gamepad.
@@ -450,12 +458,15 @@ KBM_TEST(physical_gamepad_merge_coexistence) {
     CHECK(SteplessKbmMapper::merge(pad, inactiveKbm) == pad);
 }
 
-// 10. All 3 presets, conflict-free rebinding, and JSON round-trip consistency.
+// 10. All 4 presets, conflict-free rebinding, and JSON round-trip consistency.
 KBM_TEST(presets_rebinding_and_json_roundtrip) {
-    for (const auto id : {KbmPresetId::Fps, KbmPresetId::Tps, KbmPresetId::Vehicle}) {
+    for (const auto id : {KbmPresetId::Fps, KbmPresetId::Tps, KbmPresetId::Vehicle, KbmPresetId::GtaPc}) {
         const auto preset = makeKbmPreset(id);
         CHECK(preset.preset == kbmPresetIdString(id));
+        CHECK(preset.toggleCaptureKey == kbm_key::F6);
+        CHECK(preset.cheatsheetKey == kbm_key::F1);
         const std::string json = serializeKbmConfigJson(preset);
+        CHECK(json.find("\"configVersion\": 2") != std::string::npos);
         std::string err;
         const auto parsed = deserializeKbmConfigJson(json, &err);
         CHECK(parsed.has_value());
@@ -473,7 +484,10 @@ KBM_TEST(presets_rebinding_and_json_roundtrip) {
     CHECK(fps.binding(KbmAction::R2).primary == kbm_key::MouseLeft);
     CHECK(fps.binding(KbmAction::L2).primary == kbm_key::MouseRight);
     CHECK(fps.binding(KbmAction::ToggleMode).primary == kbm_key::B);
-    CHECK(fps.toggleCaptureKey == kbm_key::F8);
+    CHECK(fps.toggleCaptureKey == kbm_key::F6);
+    CHECK(fps.cheatsheetKey == kbm_key::F1);
+    CHECK(fps.vehicleSpaceHandbrake == true);
+    CHECK(fps.autoVehicleOnTriangle == false);
 
     // Conflict-free rebinding: binding Space to Square automatically clears Cross.primary.
     auto custom = fps;
@@ -1073,6 +1087,244 @@ KBM_TEST(high_frequency_2ms_500hz_dt_normalization_consistency) {
         CHECK(last2ms.rightX > 0 && last2ms.rightY < 0);
         CHECK(std::abs(last2ms.rightX - last4ms.rightX) <= 2);
         CHECK(std::abs(last2ms.rightY - last4ms.rightY) <= 2);
+    }
+}
+
+// 22. ADS multiplier upper bound expanded to 3.00x (1.6x, 2.5x, 3.0x preserved; >3.0x clamped to 3.0x).
+KBM_TEST(ads_multiplier_expanded_to_3x) {
+    static_assert(SteplessKbmConfig::kMaxAdsMultiplier == 3.00);
+    for (const double val : {1.40, 1.60, 2.50, 3.00}) {
+        SteplessKbmConfig cfg = makeKbmPreset(KbmPresetId::Fps);
+        cfg.adsMultiplier = val;
+        const auto clean = cfg.sanitized();
+        CHECK(std::abs(clean.adsMultiplier - val) < 1e-9);
+    }
+    {
+        SteplessKbmConfig over = makeKbmPreset(KbmPresetId::Fps);
+        over.adsMultiplier = 4.50;
+        CHECK(std::abs(over.sanitized().adsMultiplier - 3.00) < 1e-9);
+    }
+    // Verify runtime ADS multiplier > 1.0 (e.g. 2.5x) actually amplifies right-stick velocity while holding L2.
+    SteplessKbmConfig cfg = makeKbmPreset(KbmPresetId::Fps);
+    cfg.sensitivityX = 1.0;
+    cfg.sensitivityY = 1.0;
+    cfg.antiDeadzone = 0.0;
+    cfg.axialDeadzone = 0.0;
+    cfg.curveExponent = 1.0;
+    cfg.emaAlpha = 1.0;
+    cfg.maxSpeed = 4000.0;
+    cfg.adsMultiplier = 2.50;
+
+    SteplessKbmMapper mapper(cfg);
+    mapper.poll(ms(0));
+    mapper.onMouseMove(4, 0, ms(4));
+    const auto hip = mapper.poll(ms(4));
+
+    mapper.onMouseButton(3, true, ms(8)); // RMB -> L2 (ADS)
+    mapper.onMouseMove(4, 0, ms(8));
+    const auto ads = mapper.poll(ms(8));
+    CHECK(ads.l2 == 255 && mapper.diagnostics().adsActive);
+    CHECK(std::abs(static_cast<double>(ads.rightX) / static_cast<double>(hip.rightX) - 2.50) < 0.02);
+}
+
+// 23. Default F6 capture key, default F1 cheatsheet key, and configVersion v1 -> v2 F8 migration.
+KBM_TEST(hotkey_defaults_and_config_v2_migration) {
+    // Struct defaults and sanitized fallbacks use F6 and F1.
+    SteplessKbmConfig def{};
+    CHECK(def.toggleCaptureKey == kbm_key::F6);
+    CHECK(def.cheatsheetKey == kbm_key::F1);
+
+    SteplessKbmConfig invalid = def;
+    invalid.toggleCaptureKey = kbm_key::MouseLeft; // invalid for capture hotkey
+    invalid.cheatsheetKey = kKeyUnbound;
+    const auto repaired = invalid.sanitized();
+    CHECK(repaired.toggleCaptureKey == kbm_key::F6);
+    CHECK(repaired.cheatsheetKey == kbm_key::F1);
+
+    // Legacy JSON without configVersion and toggleCaptureKey == F8 (0x42 = 66) auto-migrates to F6.
+    const auto legacyNoVer = deserializeKbmConfigJson(R"({"version":1,"toggleCaptureKey":66})");
+    CHECK(legacyNoVer.has_value());
+    CHECK(legacyNoVer->toggleCaptureKey == kbm_key::F6);
+    CHECK(legacyNoVer->cheatsheetKey == kbm_key::F1);
+
+    // Legacy JSON with configVersion: 1 and toggleCaptureKey == F8 also auto-migrates to F6.
+    const auto legacyV1 = deserializeKbmConfigJson(R"({"version":1,"configVersion":1,"toggleCaptureKey":66})");
+    CHECK(legacyV1.has_value());
+    CHECK(legacyV1->toggleCaptureKey == kbm_key::F6);
+
+    // Legacy JSON with user-customized non-F8 key (e.g. F9 = 0x43 = 67) is preserved.
+    const auto legacyCustom = deserializeKbmConfigJson(R"({"version":1,"toggleCaptureKey":67})");
+    CHECK(legacyCustom.has_value());
+    CHECK(legacyCustom->toggleCaptureKey == kbm_key::F9);
+
+    // Modern JSON with configVersion: 2 explicitly choosing F8 (66) respects user choice and preserves F8!
+    const auto modernF8 = deserializeKbmConfigJson(R"({"version":1,"configVersion":2,"toggleCaptureKey":66,"cheatsheetKey":60})");
+    CHECK(modernF8.has_value());
+    CHECK(modernF8->toggleCaptureKey == kbm_key::F8);
+    CHECK(modernF8->cheatsheetKey == kbm_key::F2);
+
+    // Round-trip of modern config with explicit F8 preserves F8 via serialized configVersion: 2.
+    const std::string modernJson = serializeKbmConfigJson(*modernF8);
+    CHECK(modernJson.find("\"configVersion\": 2") != std::string::npos);
+    const auto roundTripped = deserializeKbmConfigJson(modernJson);
+    CHECK(roundTripped.has_value());
+    CHECK(roundTripped->toggleCaptureKey == kbm_key::F8);
+    CHECK(roundTripped->cheatsheetKey == kbm_key::F2);
+}
+
+// 24. GTA (PC Original Layout) preset ("gta_pc") bindings and tuning defaults.
+KBM_TEST(gta_pc_preset_bindings_and_defaults) {
+    CHECK(kbmPresetFromId("gta_pc") == KbmPresetId::GtaPc);
+    CHECK(kbmPresetIdString(KbmPresetId::GtaPc) == "gta_pc");
+
+    const auto gta = makeKbmPreset(KbmPresetId::GtaPc);
+    CHECK(gta.preset == "gta_pc");
+    CHECK(std::abs(gta.sensitivityX - 1.60) < 1e-9);
+    CHECK(std::abs(gta.sensitivityY - 2.40) < 1e-9);
+    CHECK(gta.sensitivityY > gta.sensitivityX);
+    CHECK(std::abs(gta.adsMultiplier - 1.40) < 1e-9);
+    CHECK(std::abs(gta.antiDeadzone - 0.14) < 1e-9);
+    CHECK(std::abs(gta.axialDeadzone - 0.10) < 1e-9);
+    CHECK(std::abs(gta.curveExponent - 0.90) < 1e-9);
+    CHECK(std::abs(gta.maxSpeed - 4200.0) < 1e-9);
+    CHECK(std::abs(gta.emaAlpha - 1.00) < 1e-9);
+    CHECK(std::abs(gta.carryOverMaxMs - 45.0) < 1e-9);
+    CHECK(gta.stopTimeoutMs == 10);
+    CHECK(gta.vehicleMouseToBumpers == true);
+    CHECK(gta.vehicleSpaceHandbrake == true);
+    CHECK(gta.autoVehicleOnTriangle == true);
+    CHECK(gta.toggleCaptureKey == kbm_key::F6);
+    CHECK(gta.cheatsheetKey == kbm_key::F1);
+
+    // Exact GTA 5 PC original layout <-> PS5 standard bindings.
+    CHECK(gta.binding(KbmAction::MoveUp).primary == kbm_key::W);
+    CHECK(gta.binding(KbmAction::MoveDown).primary == kbm_key::S);
+    CHECK(gta.binding(KbmAction::MoveLeft).primary == kbm_key::A);
+    CHECK(gta.binding(KbmAction::MoveRight).primary == kbm_key::D);
+    CHECK(gta.binding(KbmAction::Cross).primary == kbm_key::LShift);
+    CHECK(gta.binding(KbmAction::Square).primary == kbm_key::Space);
+    CHECK(gta.binding(KbmAction::Circle).primary == kbm_key::R);
+    CHECK(gta.binding(KbmAction::Triangle).primary == kbm_key::F);
+    CHECK(gta.binding(KbmAction::R1).primary == kbm_key::Q);
+    CHECK(gta.binding(KbmAction::L1).primary == kbm_key::Tab);
+    CHECK(gta.binding(KbmAction::L2).primary == kbm_key::MouseRight);
+    CHECK(gta.binding(KbmAction::R2).primary == kbm_key::MouseLeft);
+    CHECK(gta.binding(KbmAction::L3).primary == kbm_key::LCtrl);
+    CHECK(gta.binding(KbmAction::R3).primary == kbm_key::C);
+    CHECK(gta.binding(KbmAction::L3R3).primary == kbm_key::CapsLock);
+    CHECK(gta.binding(KbmAction::Touchpad).primary == kbm_key::V);
+    CHECK(gta.binding(KbmAction::DpadRight).primary == kbm_key::E && gta.binding(KbmAction::DpadRight).secondary == kbm_key::ArrowRight);
+    CHECK(gta.binding(KbmAction::DpadLeft).primary == kbm_key::G && gta.binding(KbmAction::DpadLeft).secondary == kbm_key::ArrowLeft);
+    CHECK(gta.binding(KbmAction::DpadUp).primary == kbm_key::ArrowUp && gta.binding(KbmAction::DpadUp).secondary == kbm_key::MouseMiddle);
+    CHECK(gta.binding(KbmAction::DpadDown).primary == kbm_key::LAlt && gta.binding(KbmAction::DpadDown).secondary == kbm_key::ArrowDown);
+    CHECK(gta.binding(KbmAction::Options).primary == kbm_key::Esc && gta.binding(KbmAction::Options).secondary == kbm_key::P);
+    CHECK(gta.binding(KbmAction::Share).primary == kbm_key::F12);
+    CHECK(gta.binding(KbmAction::PS).primary == kbm_key::Home);
+    CHECK(gta.binding(KbmAction::ToggleMode).primary == kbm_key::B);
+    CHECK(gta.binding(KbmAction::WalkSlow).primary == kbm_key::Z);
+}
+
+// 25. Auto vehicle mode toggle on Triangle press (enter/exit vehicle linkage).
+KBM_TEST(auto_vehicle_mode_on_triangle) {
+    // 25a. Enabled (GtaPc default): pressing F sends ControllerState::Triangle AND toggles vehicleMode.
+    {
+        SteplessKbmConfig cfg = makeKbmPreset(KbmPresetId::GtaPc);
+        CHECK(cfg.autoVehicleOnTriangle == true);
+        SteplessKbmMapper mapper(cfg);
+        CHECK(!mapper.vehicleMode());
+
+        // Press F (enter vehicle): emits ModeToggled, flips vehicleMode -> true, AND asserts Triangle!
+        CHECK(mapper.onKey(kbm_key::F, false, true, ms(4)) == KbmKeyResult::ModeToggled);
+        CHECK(mapper.vehicleMode());
+        const auto sEnter = mapper.poll(ms(4));
+        CHECK((sEnter.buttons & ControllerState::Triangle) != 0);
+        CHECK(mapper.diagnostics().vehicleMode);
+
+        // Key-repeat F while held does NOT flip mode again.
+        CHECK(mapper.onKey(kbm_key::F, false, true, ms(8)) == KbmKeyResult::Consumed);
+        CHECK(mapper.vehicleMode());
+
+        // Release F: Triangle clears, stays in vehicle mode.
+        CHECK(mapper.onKey(kbm_key::F, false, false, ms(12)) == KbmKeyResult::Consumed);
+        const auto sDriving = mapper.poll(ms(16));
+        CHECK((sDriving.buttons & ControllerState::Triangle) == 0);
+        CHECK(mapper.vehicleMode());
+
+        // Press F again (exit vehicle): asserts Triangle AND flips back to on-foot mode!
+        CHECK(mapper.onKey(kbm_key::F, false, true, ms(20)) == KbmKeyResult::ModeToggled);
+        CHECK(!mapper.vehicleMode());
+        const auto sExit = mapper.poll(ms(20));
+        CHECK((sExit.buttons & ControllerState::Triangle) != 0);
+        CHECK(!mapper.diagnostics().vehicleMode);
+
+        // Manual B toggle still works anytime to resync.
+        CHECK(mapper.onKey(kbm_key::B, false, true, ms(24)) == KbmKeyResult::ModeToggled);
+        CHECK(mapper.vehicleMode());
+    }
+
+    // 25b. Disabled: pressing F sends Triangle without toggling vehicleMode.
+    {
+        SteplessKbmConfig cfg = makeKbmPreset(KbmPresetId::GtaPc);
+        cfg.autoVehicleOnTriangle = false;
+        SteplessKbmMapper mapper(cfg);
+        CHECK(!mapper.vehicleMode());
+
+        CHECK(mapper.onKey(kbm_key::F, false, true, ms(4)) == KbmKeyResult::Consumed);
+        CHECK(!mapper.vehicleMode());
+        const auto s = mapper.poll(ms(4));
+        CHECK((s.buttons & ControllerState::Triangle) != 0);
+    }
+}
+
+// 26. Vehicle mode Space handbrake -> R1 while suppressing Cross/Square.
+KBM_TEST(vehicle_space_handbrake_behavior) {
+    // 26a. GTA PC preset (Space -> Square on foot) with vehicleSpaceHandbrake = true.
+    {
+        SteplessKbmConfig cfg = makeKbmPreset(KbmPresetId::GtaPc);
+        CHECK(cfg.vehicleSpaceHandbrake == true);
+        SteplessKbmMapper mapper(cfg);
+
+        // On-foot: Space triggers Square, NOT R1.
+        mapper.onKey(kbm_key::Space, false, true, ms(4));
+        const auto onFoot = mapper.poll(ms(4));
+        CHECK((onFoot.buttons & ControllerState::Square) != 0);
+        CHECK((onFoot.buttons & ControllerState::R1) == 0);
+
+        // Switch to driving mode while holding Space -> R1 asserted, Square & Cross suppressed!
+        mapper.setVehicleMode(true);
+        const auto driving = mapper.poll(ms(8));
+        CHECK((driving.buttons & ControllerState::R1) != 0);
+        CHECK((driving.buttons & ControllerState::Square) == 0);
+        CHECK((driving.buttons & ControllerState::Cross) == 0);
+
+        // Release Space -> R1 clears.
+        mapper.onKey(kbm_key::Space, false, false, ms(12));
+        const auto released = mapper.poll(ms(12));
+        CHECK((released.buttons & ControllerState::R1) == 0);
+    }
+
+    // 26b. FPS preset (Space -> Cross on foot) with vehicleSpaceHandbrake = true suppresses Cross in driving mode.
+    {
+        SteplessKbmConfig cfg = makeKbmPreset(KbmPresetId::Fps);
+        SteplessKbmMapper mapper(cfg);
+        mapper.setVehicleMode(true);
+        mapper.onKey(kbm_key::Space, false, true, ms(4));
+        const auto driving = mapper.poll(ms(4));
+        CHECK((driving.buttons & ControllerState::R1) != 0);
+        CHECK((driving.buttons & ControllerState::Cross) == 0);
+        CHECK((driving.buttons & ControllerState::Square) == 0);
+    }
+
+    // 26c. Disabled (vehicleSpaceHandbrake = false): Space triggers normal Square, NOT R1.
+    {
+        SteplessKbmConfig cfg = makeKbmPreset(KbmPresetId::GtaPc);
+        cfg.vehicleSpaceHandbrake = false;
+        SteplessKbmMapper mapper(cfg);
+        mapper.setVehicleMode(true);
+        mapper.onKey(kbm_key::Space, false, true, ms(4));
+        const auto driving = mapper.poll(ms(4));
+        CHECK((driving.buttons & ControllerState::Square) != 0);
+        CHECK((driving.buttons & ControllerState::R1) == 0);
     }
 }
 

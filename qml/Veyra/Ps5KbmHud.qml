@@ -18,7 +18,7 @@ Rectangle {
     readonly property bool canCapture: kbm.canCapture === true
     readonly property bool captured: kbm.captured === true
     readonly property bool vehicleMode: kbm.vehicleMode === true
-    readonly property string captureKeyLabel: (kbm.toggleCaptureKeyLabel || "F8")
+    readonly property string captureKeyLabel: (kbm.toggleCaptureKeyLabel || "F6")
     readonly property string modeKeyLabel: (kbm.toggleModeKeyLabel || "")
 
     readonly property bool active: available && enabledFlag && hudEnabled && canCapture && onVideoPage && !dialogOpen

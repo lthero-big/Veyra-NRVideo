@@ -4,7 +4,8 @@
 // While captured, the app window's keyboard and mouse messages go to the active InputSink instead
 // of Qt: the native event filter sees them first. The mouse is read as raw relative movement
 // (WM_INPUT), the cursor is hidden and clipped inside the window. Ctrl+Alt+Shift+Z always releases
-// capture; an optional single-key toggle hotkey (e.g. F8 for PS5 KBM) can also release capture.
+// capture; an optional single-key toggle hotkey (e.g. F6 for PS5 KBM) can also release capture,
+// and an optional cheatsheet hotkey (e.g. F1) can toggle an overlay without interrupting capture.
 // Not captured: the Windows key, Alt+Tab and Ctrl+Alt+Del (losing focus releases capture and resets input).
 #include <QAbstractNativeEventFilter>
 #include <QObject>
@@ -32,6 +33,9 @@ public:
     // Optional single-key capture release hotkey (PC scan code + 0x100 extended bit; 0 disables).
     void setToggleHotkey(uint32_t scanCodeWithExt) { toggleHotkey_ = scanCodeWithExt; }
     uint32_t toggleHotkey() const { return toggleHotkey_; }
+    // Optional single-key overlay cheatsheet toggle hotkey (intercepted without interrupting capture; 0 disables).
+    void setCheatsheetHotkey(uint32_t scanCodeWithExt) { cheatsheetHotkey_ = scanCodeWithExt; }
+    uint32_t cheatsheetHotkey() const { return cheatsheetHotkey_; }
 
     void setWindow(HWND topLevel) { window_ = topLevel; }
     bool captured() const { return captured_; }
@@ -42,9 +46,10 @@ public:
 
 signals:
     void capturedChanged(bool captured);
-    void releaseRequested();   // Ctrl+Alt+Shift+Z or toggle hotkey was pressed (capture is already released)
-    void quitRequested();      // Ctrl+Alt+Shift+Q (Moonlight engine target only)
-    void statsRequested();     // Ctrl+Alt+Shift+S (Moonlight engine target only)
+    void releaseRequested();    // Ctrl+Alt+Shift+Z or toggle hotkey was pressed (capture is already released)
+    void cheatsheetRequested(); // Cheatsheet hotkey was pressed during capture (capture stays active)
+    void quitRequested();       // Ctrl+Alt+Shift+Q (Moonlight engine target only)
+    void statsRequested();      // Ctrl+Alt+Shift+S (Moonlight engine target only)
 
 private:
     void initFilter();
@@ -61,6 +66,8 @@ private:
     HWND window_ = nullptr;
     uint32_t toggleHotkey_ = 0;
     uint32_t swallowedToggleKey_ = 0;
+    uint32_t cheatsheetHotkey_ = 0;
+    uint32_t swallowedCheatsheetKey_ = 0;
     bool captured_ = false;
 };
 

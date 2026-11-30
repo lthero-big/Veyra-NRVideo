@@ -14,6 +14,7 @@ VSubGroup 1.0 VSubGroup.qml
 DialogHost 1.0 DialogHost.qml
 StreamHud 1.0 StreamHud.qml
 Ps5KbmHud 1.0 Ps5KbmHud.qml
+Ps5KbmCheatsheetOverlay 1.0 Ps5KbmCheatsheetOverlay.qml
 Ps5KbmCurveCanvas 1.0 Ps5KbmCurveCanvas.qml
 Ps5KbmVisualizer 1.0 Ps5KbmVisualizer.qml
 VBackdrop 1.0 VBackdrop.qml

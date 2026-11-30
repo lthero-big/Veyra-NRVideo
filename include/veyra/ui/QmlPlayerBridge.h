@@ -218,6 +218,7 @@ class QmlPlayerBridge : public QObject {
     Q_PROPERTY(QVariantMap ps5Kbm READ ps5Kbm NOTIFY ps5KbmChanged)
     Q_PROPERTY(bool ps5KbmCaptured READ ps5KbmCaptured NOTIFY ps5KbmChanged)
     Q_PROPERTY(QVariantMap ps5KbmLive READ ps5KbmLive NOTIFY ps5KbmLiveChanged)
+    Q_PROPERTY(bool ps5KbmCheatsheetVisible READ ps5KbmCheatsheetVisible WRITE setPs5KbmCheatsheetVisible NOTIFY ps5KbmCheatsheetVisibleChanged)
     // PC streaming (Moonlight / Sunshine): hosts, pairing, apps and stream settings live in
     // `moonlight` (null when the build has no Moonlight); capture state and the stats overlay here.
     Q_PROPERTY(QObject* moonlight READ moonlightModel CONSTANT)
@@ -881,6 +882,9 @@ public:
     QVariantMap ps5Kbm() const;
     bool ps5KbmCaptured() const;
     QVariantMap ps5KbmLive() const;
+    bool ps5KbmCheatsheetVisible() const;
+    void setPs5KbmCheatsheetVisible(bool visible);
+    Q_INVOKABLE void ps5KbmToggleCheatsheet();
     Q_INVOKABLE bool ps5KbmSet(const QString& key, const QVariant& value);
     Q_INVOKABLE bool ps5KbmApplyPreset(const QString& presetId);
     Q_INVOKABLE bool ps5KbmResetDefaults();
@@ -1569,6 +1573,7 @@ signals:
     void ps5ControlChanged();
     void ps5KbmChanged();
     void ps5KbmLiveChanged();
+    void ps5KbmCheatsheetVisibleChanged();
     void moonlightUiChanged();
     void imageBatchChanged();
     void audioDevicesChanged();

@@ -764,6 +764,16 @@ Window {
         y: root.fullscreen ? 16 : Math.max(16, videoHost.y + 14)
         z: 90
     }
+    Ps5KbmCheatsheetOverlay {
+        id: ps5KbmCheatsheet
+        kbm: veyra.ps5Kbm || ({})
+        shown: veyra.ps5KbmCheatsheetVisible === true && dialogs.dialog === ""
+        anchors.centerIn: parent
+        maxWidth: Math.max(520, Math.min(root.width - 48, 840))
+        maxHeight: Math.max(360, Math.min(root.height - 64, 620))
+        z: 95
+        onCloseRequested: veyra.ps5KbmCheatsheetVisible = false
+    }
     PlaylistWindow {
         id: playlistWindow
         owner: root

@@ -27,6 +27,7 @@ DialogLayer {
 
     // Key/mouse recording state:
     // recordTarget === "toggleCapture" records the capture hotkey (keyboard only);
+    // recordTarget === "cheatsheet" records the keybinding cheatsheet hotkey (keyboard only);
     // recordTarget === "binding" records (recordActionId, recordSlot) (keyboard, 5-button mouse, wheel).
     property string recordTarget: ""
     property string recordActionId: ""
@@ -63,6 +64,14 @@ DialogLayer {
         keyRecorder.forceActiveFocus()
     }
 
+    function startRecordCheatsheetKey() {
+        recordTarget = "cheatsheet"
+        recordActionId = ""
+        recordSlot = 0
+        setFeedback(qsTr("请按下新的键位速查表热键（仅支持键盘按键 · Esc 取消）"), false)
+        keyRecorder.forceActiveFocus()
+    }
+
     function startRecordBinding(actionId, slot) {
         recordTarget = "binding"
         recordActionId = actionId
@@ -94,6 +103,11 @@ DialogLayer {
                 setFeedback(qsTr("捕获开关热键仅支持键盘按键，请改按键盘键或按 Esc 取消"), true)
                 return
             }
+            if (code === Number(kbm.cheatsheetKey || 0)) {
+                cancelRecording()
+                setFeedback(qsTr("捕获开关热键不能与键位速查表热键相同，请改用其他按键"), true)
+                return
+            }
             const ok = veyra.ps5KbmSet("toggleCaptureKey", code)
             cancelRecording()
             if (ok) {
@@ -101,6 +115,26 @@ DialogLayer {
                 setFeedback(qsTr("已将捕获开关热键设为「%1」").arg(keyLabel), false)
             } else {
                 setFeedback(qsTr("捕获开关热键设置失败"), true)
+            }
+            return
+        }
+        if (recordTarget === "cheatsheet") {
+            if (code >= 0x1000) {
+                setFeedback(qsTr("键位速查表热键仅支持键盘按键，请改按键盘键或按 Esc 取消"), true)
+                return
+            }
+            if (code === Number(kbm.toggleCaptureKey || 0)) {
+                cancelRecording()
+                setFeedback(qsTr("键位速查表热键不能与捕获开关热键相同，请改用其他按键"), true)
+                return
+            }
+            const ok = veyra.ps5KbmSet("cheatsheetKey", code)
+            cancelRecording()
+            if (ok) {
+                const keyLabel = typeof veyra.ps5KbmKeyName === "function" ? veyra.ps5KbmKeyName(code) : String(code)
+                setFeedback(qsTr("已将键位速查表热键设为「%1」").arg(keyLabel), false)
+            } else {
+                setFeedback(qsTr("键位速查表热键设置失败"), true)
             }
             return
         }
@@ -139,6 +173,7 @@ DialogLayer {
         case "fps": return qsTr("通用 FPS")
         case "tps": return qsTr("通用 TPS")
         case "vehicle": return qsTr("载具双模式")
+        case "gta_pc": return qsTr("GTA (PC 键位)")
         default: return qsTr("自定义")
         }
     }
@@ -323,7 +358,9 @@ DialogLayer {
                             Layout.fillWidth: true
                             text: kbmDialog.recordTarget === "toggleCapture"
                                   ? qsTr("正在录制捕获开关热键")
-                                  : qsTr("正在录制自定义按键")
+                                  : kbmDialog.recordTarget === "cheatsheet"
+                                    ? qsTr("正在录制键位速查表热键")
+                                    : qsTr("正在录制自定义按键")
                             color: Theme.t1
                             font.family: Theme.fontUi
                             font.pixelSize: Theme.fsH3
@@ -334,7 +371,9 @@ DialogLayer {
                             Layout.fillWidth: true
                             text: kbmDialog.recordTarget === "toggleCapture"
                                   ? qsTr("请按下任意键盘按键作为捕获开关热键；按 Esc 取消。")
-                                  : qsTr("请按下任意键盘按键、鼠标 5 键（左/中/右/侧键）或上下滚动滚轮；按 Esc 取消。")
+                                  : kbmDialog.recordTarget === "cheatsheet"
+                                    ? qsTr("请按下任意键盘按键作为键位速查表热键；按 Esc 取消。")
+                                    : qsTr("请按下任意键盘按键、鼠标 5 键（左/中/右/侧键）或上下滚动滚轮；按 Esc 取消。")
                             color: Theme.t2
                             font.family: Theme.fontUi
                             font.pixelSize: Theme.fsSmall
@@ -359,60 +398,92 @@ DialogLayer {
         }
     }
 
-    // Top control bar: Preset switcher + reset/import/export + tab switcher
+    // Top control bar: Preset switcher + cheatsheet preview + reset/import/export
     DialogGroup {
-        RowLayout {
+        ColumnLayout {
             Layout.fillWidth: true
             spacing: 8
-            VSeg {
-                id: presetSeg
-                objectName: "ps5-kbm-presets"
-                options: [
-                    { id: "fps", label: qsTr("通用 FPS") },
-                    { id: "tps", label: qsTr("通用 TPS") },
-                    { id: "vehicle", label: qsTr("载具双模式") }
-                ]
-                current: String(kbmDialog.kbm.preset || "fps")
-                onPicked: id => {
-                    if (veyra.ps5KbmApplyPreset(id)) {
-                        kbmDialog.setFeedback(qsTr("已切换预设：%1").arg(kbmDialog.presetLabel(id)), false)
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+                VSeg {
+                    id: presetSeg
+                    objectName: "ps5-kbm-presets"
+                    options: [
+                        { id: "fps", label: qsTr("通用 FPS") },
+                        { id: "tps", label: qsTr("通用 TPS") },
+                        { id: "vehicle", label: qsTr("载具双模式") },
+                        { id: "gta_pc", label: qsTr("GTA (PC 键位)") }
+                    ]
+                    current: String(kbmDialog.kbm.preset || "fps")
+                    onPicked: id => {
+                        if (veyra.ps5KbmApplyPreset(id)) {
+                            kbmDialog.setFeedback(qsTr("已切换预设：%1（已保留当前 DPI 与热键）").arg(kbmDialog.presetLabel(id)), false)
+                        }
+                    }
+                }
+                VTag {
+                    visible: String(kbmDialog.kbm.preset || "") === "custom"
+                    text: qsTr("自定义")
+                    kind: "exp"
+                }
+                Item { Layout.fillWidth: true }
+                VButton {
+                    objectName: "ps5-kbm-open-cheatsheet"
+                    text: qsTr("键位速查表")
+                    iconName: "key"
+                    onClicked: {
+                        kbmDialog.returnDialog = ""
+                        dialogHost.close()
+                        if (typeof veyra !== "undefined" && veyra) {
+                            veyra.ps5KbmCheatsheetVisible = true
+                        }
                     }
                 }
             }
-            VTag {
-                visible: String(kbmDialog.kbm.preset || "") === "custom"
-                text: qsTr("自定义")
-                kind: "exp"
-            }
-            Item { Layout.fillWidth: true }
-            VButton {
-                objectName: "ps5-kbm-import"
-                text: qsTr("导入 JSON")
-                iconName: "import"
-                ghost: true
-                onClicked: {
-                    const ok = veyra.ps5KbmImportJsonDialog()
-                    if (ok) kbmDialog.setFeedback(qsTr("已导入键鼠配置 JSON"), false)
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+                Text {
+                    text: qsTr("捕获：%1 · 速查表：%2 · 切换预设自动保留 DPI 与热键")
+                        .arg(kbmDialog.kbm.toggleCaptureKeyLabel || "F6")
+                        .arg(kbmDialog.kbm.cheatsheetKeyLabel || "F1")
+                    color: Theme.t3
+                    font.family: Theme.fontUi
+                    font.pixelSize: 12
                 }
-            }
-            VButton {
-                objectName: "ps5-kbm-export"
-                text: qsTr("导出 JSON")
-                iconName: "upload"
-                ghost: true
-                onClicked: {
-                    const ok = veyra.ps5KbmExportJsonDialog()
-                    if (ok) kbmDialog.setFeedback(qsTr("已导出键鼠配置 JSON"), false)
+                Item { Layout.fillWidth: true }
+                VButton {
+                    objectName: "ps5-kbm-import"
+                    text: qsTr("导入 JSON")
+                    iconName: "import"
+                    ghost: true
+                    onClicked: {
+                        const ok = veyra.ps5KbmImportJsonDialog()
+                        if (ok) kbmDialog.setFeedback(qsTr("已导入键鼠配置 JSON"), false)
+                    }
                 }
-            }
-            VButton {
-                objectName: "ps5-kbm-reset"
-                text: qsTr("恢复默认")
-                iconName: "reset"
-                ghost: true
-                onClicked: {
-                    if (veyra.ps5KbmResetDefaults()) {
-                        kbmDialog.setFeedback(qsTr("已恢复默认 FPS 无极映射配置"), false)
+                VButton {
+                    objectName: "ps5-kbm-export"
+                    text: qsTr("导出 JSON")
+                    iconName: "upload"
+                    ghost: true
+                    onClicked: {
+                        const ok = veyra.ps5KbmExportJsonDialog()
+                        if (ok) kbmDialog.setFeedback(qsTr("已导出键鼠配置 JSON"), false)
+                    }
+                }
+                VButton {
+                    objectName: "ps5-kbm-reset"
+                    text: qsTr("恢复默认")
+                    iconName: "reset"
+                    ghost: true
+                    onClicked: {
+                        if (veyra.ps5KbmResetDefaults()) {
+                            kbmDialog.setFeedback(qsTr("已恢复默认 FPS 无极映射配置"), false)
+                        }
                     }
                 }
             }
@@ -645,12 +716,12 @@ DialogLayer {
             }
             VRow {
                 label: qsTr("ADS 瞄准倍率")
-                hint: qsTr("按住 L2 瞄准时的独立精细灵敏度倍率（0.10× ~ 2.00×）")
+                hint: qsTr("按住 L2 瞄准时的独立精细灵敏度倍率（0.10× ~ 3.00×）")
                 value: Number(kbmDialog.kbm.adsMultiplier !== undefined ? kbmDialog.kbm.adsMultiplier : 0.60).toFixed(2) + "×"
                 VSlider {
                     objectName: "ps5-kbm-ads-mult"
                     implicitWidth: 210
-                    from: 0.10; to: 2.00
+                    from: 0.10; to: 3.00
                     valueFromModel: true
                     inputDecimals: 2
                     value: Number(kbmDialog.kbm.adsMultiplier !== undefined ? kbmDialog.kbm.adsMultiplier : 0.60)
@@ -783,6 +854,24 @@ DialogLayer {
                 }
             }
             VRow {
+                label: qsTr("驾驶模式 Space 手刹（R1）")
+                hint: qsTr("开启后驾驶模式下按住 Space 触发 R1 手刹，并抑制该键原本映射的动作，避免误触")
+                VSwitch {
+                    objectName: "ps5-kbm-vehicle-handbrake"
+                    checked: kbmDialog.kbm.vehicleSpaceHandbrake !== false
+                    onToggled: checked => veyra.ps5KbmSet("vehicleSpaceHandbrake", checked)
+                }
+            }
+            VRow {
+                label: qsTr("按 △ 上/下车自动切换驾驶模式")
+                hint: qsTr("开启后每次按下 △（上/下车）自动翻转步行 / 驾驶模式，随时仍可按「%1」手动校正").arg(kbmDialog.kbm.toggleModeKeyLabel || "B")
+                VSwitch {
+                    objectName: "ps5-kbm-auto-vehicle-triangle"
+                    checked: kbmDialog.kbm.autoVehicleOnTriangle === true
+                    onToggled: checked => veyra.ps5KbmSet("autoVehicleOnTriangle", checked)
+                }
+            }
+            VRow {
                 label: qsTr("当前映射模式")
                 hint: qsTr("游戏中可按「%1」瞬切步行 / 驾驶模式").arg(kbmDialog.kbm.toggleModeKeyLabel || "B")
                 VSeg {
@@ -797,16 +886,31 @@ DialogLayer {
             }
             VRow {
                 label: qsTr("捕获开关热键")
-                hint: qsTr("进入或释放键鼠无限捕获的热键；紧急释放固定为 Ctrl+Alt+Shift+Z")
+                hint: qsTr("进入或释放键鼠无限捕获的热键（默认 F6，避开 Veyra F8 录像）；紧急释放固定为 Ctrl+Alt+Shift+Z")
                 RowLayout {
                     spacing: 6
                     VButton {
                         objectName: "ps5-kbm-capture-hotkey"
                         text: kbmDialog.recordTarget === "toggleCapture"
                               ? qsTr("请按键…")
-                              : (kbmDialog.kbm.toggleCaptureKeyLabel || "F8")
+                              : (kbmDialog.kbm.toggleCaptureKeyLabel || "F6")
                         primary: kbmDialog.recordTarget === "toggleCapture"
                         onClicked: kbmDialog.startRecordCaptureKey()
+                    }
+                }
+            }
+            VRow {
+                label: qsTr("键位速查表热键")
+                hint: qsTr("游戏捕获中或非捕获态按该键一键弹出/收起动态键位速查表（默认 F1，不中断鼠标捕获）")
+                RowLayout {
+                    spacing: 6
+                    VButton {
+                        objectName: "ps5-kbm-cheatsheet-hotkey"
+                        text: kbmDialog.recordTarget === "cheatsheet"
+                              ? qsTr("请按键…")
+                              : (kbmDialog.kbm.cheatsheetKeyLabel || "F1")
+                        primary: kbmDialog.recordTarget === "cheatsheet"
+                        onClicked: kbmDialog.startRecordCheatsheetKey()
                     }
                 }
             }
