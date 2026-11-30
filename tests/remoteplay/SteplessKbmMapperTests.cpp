@@ -1092,7 +1092,7 @@ KBM_TEST(high_frequency_2ms_500hz_dt_normalization_consistency) {
 
 // 22. ADS multiplier upper bound expanded to 3.00x (1.6x, 2.5x, 3.0x preserved; >3.0x clamped to 3.0x).
 KBM_TEST(ads_multiplier_expanded_to_3x) {
-    CHECK(SteplessKbmConfig::kMaxAdsMultiplier == 3.00);
+    static_assert(SteplessKbmConfig::kMaxAdsMultiplier == 3.00);
     for (const double val : {1.40, 1.60, 2.50, 3.00}) {
         SteplessKbmConfig cfg = makeKbmPreset(KbmPresetId::Fps);
         cfg.adsMultiplier = val;
